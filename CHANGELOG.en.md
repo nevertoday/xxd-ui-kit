@@ -27,6 +27,7 @@ The first public version. Not on npm yet — use it from source (see the README)
 - Packages made with `xxd-ui pack` install in projects outside the repo (CI installs them into an empty Vite project to check).
 - XXD's own React components have props tables too (the showcase's "React props" and `xxd-ui doc <component> --react`).
 - Shadow DOM version: selectors like `:root:not(…)` now become `:host(…)` correctly (before, the no-JS dark fallback didn't work inside Shadow DOM).
+- A top-bar appearance button, `.xxd-appearance-btn`: its icon is the current theme (a sun when light, a moon when dark, swapped by CSS from `<html data-theme>`, so it never flashes), and it opens `.xxd-appearance-pop`, a popover holding the appearance settings group. `xxd-ui doctor` flags pages that still use a palette, sliders or gear as the appearance button.
 
 ### What to change
 
@@ -42,3 +43,4 @@ The first public version. Not on npm yet — use it from source (see the README)
 - `@xxd/react` exports only the listed components (it no longer re-exports all of Kumo); Cloudflare brand components aren't exported.
 - Dark semantic colors are one step warmer: update screenshot baselines if you keep any.
 - Renamed (English): Panel → Details panel, Confirm twice → Two-step confirm, Write progress pill → Progress pill, Rolling text → Text swap, Glyph grid → Symbol picker. Class names are unchanged.
+- Sites that use a palette (`Palette`) as the top-bar appearance button: switch to `.xxd-appearance-btn` (markup in the example “Top-bar appearance button” on the showcase’s Appearance settings page), drop the accent dot on the button, and replace your own popover styles (320 wide, the group's frame removed) with `.xxd-appearance-pop`.

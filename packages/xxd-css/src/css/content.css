@@ -276,6 +276,32 @@
     box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink);
   }
 
+  /* 顶栏的外观按钮：图标就是现在的主题，亮是太阳、暗是月亮（§7：太阳、月亮本身是圆的，直线方角的画法里也认得出；调色板认不出）。
+   * boot.js 在首帧前把算好的主题（跟随系统也算好了）写在 <html data-theme> 上，所以只靠 CSS 换，不闪。
+   * 图标换成 <svg> 时只留下 class，所以用类名区分两个图标。 */
+  :root:not([data-theme="dark"]) .xxd-appearance-btn .xxd-appearance-btn__moon,
+  :root[data-theme="dark"] .xxd-appearance-btn .xxd-appearance-btn__sun {
+    display: none;
+  }
+
+  /* 装外观设置组的浮层：浮层本身就是框，组的框去掉，行的左右留白也交给浮层。
+   * 320 宽，窄屏上收到 100vw - 16px。和 .xxd-popover 的 max-width 一样，但写在宽度上：
+   * 页面自己的 max-width: 100%（展示站的演示格子就有）盖掉它时，fixed 的浮层会按整个视口宽，320 的手机上伸出屏幕。 */
+  .xxd-appearance-pop {
+    width: min(320px, calc(100vw - 16px));
+    padding: var(--space-3) var(--space-4) var(--space-2);
+  }
+
+  .xxd-appearance-pop .xxd-group__body {
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .xxd-appearance-pop .xxd-row {
+    --row-pad-x: 0;
+  }
+
   /* 卡片：没有阴影；hover 只把边线加深。图片卡片的角标贴着角（读作界面），不漂在画面里。 */
   .xxd-card {
     position: relative;

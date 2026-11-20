@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { buildExtension, create, docComponent, init, parseArgs, status } from "../scripts/cli.mjs";
 import { COMMANDS, GROUPS } from "../scripts/commands.mjs";
 import { findComponent, iconAs, listTokens, pageUrl, searchIcons } from "../scripts/lib/find.mjs";
-import { checkCss, checkI18n, checkMarkup, doctor } from "../scripts/lib/doctor.mjs";
+import { checkAppearanceTrigger, checkCss, checkI18n, checkMarkup, doctor } from "../scripts/lib/doctor.mjs";
 import { forgetProject, listProjects, rememberProject } from "../scripts/lib/projects.mjs";
 import { suggest, width } from "../scripts/lib/term.mjs";
 
@@ -161,6 +161,60 @@ describe("体检：MV3、写死的文字、没接入", () => {
     try {
       expect(checkCss(".a { color: #333 }")[0].message).toMatch(/use a token/);
       expect(() => docComponent("butn")).toThrow(/did you mean Button/);
+    } finally {
+      process.env.XXD_UI_LANG = "zh";
+    }
+  });
+});
+
+describe("体检：外观按钮（DESIGN-PRINCIPLES §7）", () => {
+  const appearance = (dir) => doctor(dir).findings.filter((f) => f.rule === "appearance");
+  const site = (name, files) => {
+    const dir = join(base, name);
+    for (const [rel, text] of Object.entries({ "xxd.config.json": "{}", ...files })) {
+      mkdirSync(join(dir, rel, ".."), { recursive: true });
+      writeFileSync(join(dir, rel), text);
+    }
+    return dir;
+  };
+  const script = '<script>\n  const pop = document.getElementById("look-pop");\n  X.mountAppearance(pop, {});\n</script>';
+  const pop = '<div class="xxd-popover" id="look-pop" popover></div>';
+
+  it("网站的调色板按钮报出来，指到按钮那一行；换成 .xxd-appearance-btn 的太阳 / 月亮就不报", () => {
+    const palette = `<header>\n<button class="xxd-btn site-look" data-icon-only data-xxd-popover="look-pop" aria-label="外观">\n  <i data-xxd-icon="Palette"></i>\n</button>\n${pop}\n</header>\n${script}`;
+    const found = appearance(site("look-old", { "src/layouts/Site.astro": palette }));
+    expect(found.map((f) => [f.file, f.line])).toEqual([["src/layouts/Site.astro", 2]]);
+    expect(found[0].message).toMatch(/Palette/);
+
+    const kit = `<button class="xxd-btn xxd-appearance-btn" data-icon-only data-xxd-popover="look-pop" aria-label="外观">\n  <i class="xxd-appearance-btn__sun" data-xxd-icon="Sun"></i>\n  <i class="xxd-appearance-btn__moon" data-xxd-icon="Moon"></i>\n</button>\n${pop}\n${script}`;
+    expect(appearance(site("look-new", { "src/layouts/Site.astro": kit }))).toEqual([]);
+  });
+
+  it("按钮在页面里、mountAppearance 在另一个脚本里也认得出；图标对但不是 .xxd-appearance-btn 也报", () => {
+    const dir = site("look-split", {
+      "page.html": '<button class="xxd-btn" data-xxd-popover="look"><i data-xxd-icon="Sun"></i></button><div class="xxd-popover" id="look" popover></div>',
+      "app.js": 'Xxd.mountAppearance(document.getElementById("look"));',
+    });
+    expect(appearance(dir).map((f) => f.message)).toEqual([expect.stringMatching(/不是 \.xxd-appearance-btn/)]);
+    const gear = site("look-gear", { "page.html": '<button class="xxd-btn xxd-appearance-btn" popovertarget="look"><i data-xxd-icon="Settings"></i></button>', "app.js": 'Xxd.mountAppearance(document.querySelector("#look"));' });
+    expect(appearance(gear).map((f) => f.message)).toEqual([expect.stringMatching(/Settings/)]);
+  });
+
+  it("不误报：设置页里直接挂的外观组、别的浮层的齿轮、写着字的按钮、注释里的、函数定义、xxd-ignore", () => {
+    const dir = site("look-fine", {
+      "options.html": '<section id="settings"></section><button class="xxd-btn" data-icon-only data-xxd-popover="more"><i data-xxd-icon="Settings"></i></button><div class="xxd-popover" id="more" popover></div>',
+      "options.js": 'Xxd.mountAppearance(document.getElementById("settings"));\n// Xxd.mountAppearance(document.getElementById("more"));',
+      "menu.html": '<!-- <script>Xxd.mountAppearance(document.getElementById("more"))</script> -->\n<button class="xxd-btn" data-xxd-popover="look2">外观</button><div class="xxd-popover" id="look2" popover></div><script>Xxd.mountAppearance(document.getElementById("look2"))</script>',
+      "lib.js": "export function mountAppearance(container, options = {}) {}",
+      "ignored.html": '<button class="xxd-btn" data-icon-only data-xxd-popover="look3"><i data-xxd-icon="Palette"></i></button> <!-- xxd-ignore -->\n<script>Xxd.mountAppearance(document.getElementById("look3"))</script>',
+    });
+    expect(appearance(dir)).toEqual([]);
+  });
+
+  it("说英文时消息也是英文", () => {
+    process.env.XXD_UI_LANG = "en";
+    try {
+      expect(checkAppearanceTrigger('<button data-icon-only data-xxd-popover="a"><i data-xxd-icon="Palette"></i></button>', new Set(["a"]))[0].message).toMatch(/readers don't recognize a palette/);
     } finally {
       process.env.XXD_UI_LANG = "zh";
     }

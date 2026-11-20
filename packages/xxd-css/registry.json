@@ -1361,7 +1361,11 @@
       "category": "设置",
       "classes": [
         "xxd-swatches",
-        "xxd-swatch"
+        "xxd-swatch",
+        "xxd-appearance-btn",
+        "xxd-appearance-btn__sun",
+        "xxd-appearance-btn__moon",
+        "xxd-appearance-pop"
       ],
       "markup": "<div id=\"appearance\" style=\"width:100%;max-width:440px\"></div>\n<script>Xxd.mountAppearance(document.getElementById(\"appearance\"), { showDensity: true, showFinish: true, note: true });</script>",
       "js": "Xxd.mountAppearance(el, { locale: \"zh-CN\", showDensity: false, lockCorners: false, note: true, languages, onLanguage })\n// 插件里：get/set 接 XxdExtension.createAppearanceStore({ key })",
@@ -1369,7 +1373,8 @@
         "主题 · 圆角 · 主色 ·（密度）·（语言）—— 每个插件都要的那一组",
         "会员站 lockCorners: true",
         "主色那一组带 data-balance：放不下一行时各行一样多（12 个是 6 + 6）；自己写的色块组要这样也加上",
-        "改了马上存：存的时候说「正在保存」、存好说「已保存」，存不进去退回原来的值并给重试；note: true 在组标题下写「改动自动保存」（D177）"
+        "改了马上存：存的时候说「正在保存」、存好说「已保存」，存不进去退回原来的值并给重试；note: true 在组标题下写「改动自动保存」（D177）",
+        "顶栏的外观入口用 .xxd-appearance-btn：图标是现在的主题（亮是太阳、暗是月亮），跟着 <html data-theme> 用 CSS 换；点开是装着这一组的浮层 .xxd-appearance-pop。aria-label 写「外观」：它打开设置，不直接换主题"
       ],
       "summary": "主题、圆角、主色、密度、质感的现成设置组：Xxd.mountAppearance(container)。",
       "a11y": [
@@ -1380,11 +1385,20 @@
       "react": "AppearanceSettings（@xxd/react）",
       "use": [
         "每个插件、会员站的「外观」设置：主题、圆角、主色、密度一次给齐",
-        "一行挂上：Xxd.mountAppearance(container)"
+        "一行挂上：Xxd.mountAppearance(container)",
+        "顶栏的外观入口：图标按钮 .xxd-appearance-btn 点开浮层 .xxd-appearance-pop，里面挂这一组（写法见示例「顶栏的外观按钮」）"
       ],
       "avoid": [
         "自己再写一套主题开关：用户换一个产品就要重新学一遍",
-        "只想跟随系统亮暗：不用放设置，boot.js 缺省就跟随"
+        "只想跟随系统亮暗：不用放设置，boot.js 缺省就跟随",
+        "拿调色板、滑杆或齿轮当外观入口：读者认不出那是换亮暗的地方，用太阳 / 月亮的 .xxd-appearance-btn"
+      ],
+      "examples": [
+        {
+          "title": "顶栏的外观按钮",
+          "text": "图标就是现在的主题：亮是太阳、暗是月亮，换一下主题看它跟着变。点开是这一组设置。不画主色的小圆点：太阳旁边的点像未读提醒，主色整页都看得见。",
+          "markup": "<button class=\"xxd-btn xxd-appearance-btn\" data-size=\"sm\" data-variant=\"ghost\" data-icon-only type=\"button\" data-xxd-popover=\"appearance-pop\" aria-label=\"外观\" data-tooltip=\"外观\">\n  <i class=\"xxd-appearance-btn__sun\" data-xxd-icon=\"Sun\" data-size=\"16\"></i>\n  <i class=\"xxd-appearance-btn__moon\" data-xxd-icon=\"Moon\" data-size=\"16\"></i>\n</button>\n<div class=\"xxd-popover xxd-appearance-pop\" id=\"appearance-pop\" popover data-placement=\"bottom-end\"></div>\n<script>Xxd.mountAppearance(document.getElementById(\"appearance-pop\"));</script>"
+        }
       ]
     },
     {

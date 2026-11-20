@@ -700,8 +700,8 @@ Xxd.validateForm(form)  // works without data-xxd-validate too; returns the cont
     ],
   },
   Appearance: {
-    use: ["The appearance settings of every extension and the member site: theme, corners, accent and density in one go", "Mount it with one line: Xxd.mountAppearance(container)"],
-    avoid: ["Writing your own theme switch: people would have to relearn it in each product", "Only following the system light/dark mode: no setting needed, boot.js follows the system by default"],
+    use: ["The appearance settings of every extension and the member site: theme, corners, accent and density in one go", "Mount it with one line: Xxd.mountAppearance(container)", "The appearance entry in a top bar: the icon button .xxd-appearance-btn opens the popover .xxd-appearance-pop that holds this group (see the example “Top-bar appearance button”)"],
+    avoid: ["Writing your own theme switch: people would have to relearn it in each product", "Only following the system light/dark mode: no setting needed, boot.js follows the system by default", "A palette, sliders or gear as the appearance entry: readers don’t recognize it as where light and dark live; use the sun / moon of .xxd-appearance-btn"],
     title: "Appearance settings",
     summary: "A ready-made settings group for theme, corners, accent, density and finish: Xxd.mountAppearance(container).",
     js: `Xxd.mountAppearance(el, { locale: "en", showDensity: false, lockCorners: false, note: true, languages, onLanguage })
@@ -711,10 +711,23 @@ Xxd.validateForm(form)  // works without data-xxd-validate too; returns the cont
       "The member site uses lockCorners: true",
       "The accent group has data-balance: when it wraps, every row holds the same number (12 is 6 + 6); add it to a swatch group of your own for the same",
       "Saved as soon as it changes: “Saving…” while it saves, “Saved” once it has; if it can’t be saved the control goes back and offers Retry. note: true puts “Changes save automatically” under the group title (D177)",
+      "The appearance entry in a top bar is .xxd-appearance-btn: its icon is the current theme (a sun when light, a moon when dark), swapped by CSS from <html data-theme>; it opens the popover .xxd-appearance-pop holding this group. Its aria-label is “Appearance”: it opens settings, it doesn’t switch the theme itself",
     ],
     a11y: [
       "Every option is a segmented control or a switch with an aria-label; swatches are radios with readable names",
       "Text follows <html lang> or the locale option, in three languages",
+    ],
+    examples: [
+      {
+        title: "Top-bar appearance button",
+        text: "The icon is the current theme: a sun when light, a moon when dark. Switch the theme and watch it change. It opens this group. There’s no accent dot on it: next to a sun a dot reads as an unread badge, and the accent shows across the page anyway.",
+        markup: `<button class="xxd-btn xxd-appearance-btn" data-size="sm" data-variant="ghost" data-icon-only type="button" data-xxd-popover="appearance-pop" aria-label="Appearance" data-tooltip="Appearance">
+  <i class="xxd-appearance-btn__sun" data-xxd-icon="Sun" data-size="16"></i>
+  <i class="xxd-appearance-btn__moon" data-xxd-icon="Moon" data-size="16"></i>
+</button>
+<div class="xxd-popover xxd-appearance-pop" id="appearance-pop" popover data-placement="bottom-end"></div>
+<script>Xxd.mountAppearance(document.getElementById("appearance-pop"));</script>`,
+      },
     ],
   },
   List: {

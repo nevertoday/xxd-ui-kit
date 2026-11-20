@@ -2,12 +2,12 @@
 //   接入  vendor/xxd 有没有、是不是最新、页面引用的文件在不在、manifest 和 _locales 对不对得上
 //   MV3   内联脚本、远程代码、eval、权限太宽、商店字数限制、图标尺寸、内容脚本的依赖顺序
 //   拼写  图标名、xxd- 类名有没有拼错（拼错了界面上什么都不显示，也不报错）；有 _locales 时写死的中文
-//   规则  DESIGN-PRINCIPLES 里能机器检查的：写死的颜色、阴影、字重、圆角、动效、衬线 / 网络字体
+//   规则  DESIGN-PRINCIPLES 里能机器检查的：写死的颜色、阴影、字重、圆角、动效、衬线 / 网络字体、外观按钮的图标（§7）
 // 某一行确实要例外：在那一行写 xxd-ignore（CSS 注释或 HTML 注释都行）；整条规则不查：xxd.config.json 写 { "doctor": { "ignore": ["color"] } }。
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { iconName, iconSuggestions, knownClasses } from "./find.mjs";
-import { say } from "./lang.mjs";
+import { iconName, iconSuggestions, knownClasses, pageUrl } from "./find.mjs";
+import { isEn, say } from "./lang.mjs";
 import { checkMini, isMiniProject } from "./mini.mjs";
 import { suggest } from "./term.mjs";
 
@@ -33,6 +33,7 @@ const LABELS = {
   size: ["体积", "size"],
   nav: ["导航栏", "nav bar"],
   a11y: ["读屏", "screen reader"],
+  appearance: ["外观按钮", "appearance button"],
 };
 /** 规则 id → 这种语言的名字（RULES.color 等，给命令行显示）。 */
 export const RULES = new Proxy(LABELS, { get: (t, k) => (t[k] ? say(t[k][0], t[k][1]) : undefined) });
@@ -164,6 +165,48 @@ export function checkMarkup(text, { classes = knownClasses() } = {}) {
   };
   for (const m of text.matchAll(/\bclass(?:Name)?\s*=\s*(["'`])([^"'`]*)\1/g)) checkTokens(m[2].replace(/\$\{[^}]*\}/g, " ").replace(/\S*\$\{\S*/g, " "), m.index);
   for (const m of text.matchAll(/classList\.(?:add|remove|toggle|contains)\(([^)]*)\)/g)) checkTokens(m[1], m.index);
+  return out;
+}
+
+const byId = String.raw`(?:document\.)?(?:getElementById\(\s*["']([\w-]+)["']|querySelector\(\s*["']#([\w-]+)["'])`;
+
+/** mountAppearance 挂进去的元素的 id：直接写 getElementById("x")，或者先存进一个变量。 */
+function appearanceTargets(text) {
+  const ids = [];
+  for (const m of stripJs(stripHtmlComments(text)).matchAll(/(?<!function\s*)\bmountAppearance\(\s*([^,)]*)/g)) {
+    const arg = m[1].trim();
+    const direct = arg.match(new RegExp(`^${byId}`));
+    const assigned = /^[A-Za-z_$][\w$]*$/.test(arg) && text.match(new RegExp(String.raw`\b${arg.replace(/\$/g, "\\$")}\s*=\s*${byId}`));
+    const hit = direct || assigned;
+    if (hit) ids.push(hit[1] || hit[2]);
+  }
+  return ids;
+}
+
+// 读者认不出是换亮暗的图标（DESIGN-PRINCIPLES §7）
+const NOT_APPEARANCE_ICONS = new Set(["Palette", "SlidersHorizontal", "SlidersVertical", "Settings", "Settings2", "Cog"]);
+
+/**
+ * 打开外观浮层（ids 里的 id）的按钮：图标不能是调色板、滑杆、齿轮；只有图标没有字的，要是 .xxd-appearance-btn（太阳 / 月亮）。
+ * 写着「外观」两个字的按钮读者认得出，不要求换。
+ */
+export function checkAppearanceTrigger(text, ids) {
+  const out = [];
+  if (!ids.size) return out;
+  const src = stripHtmlComments(text);
+  const starts = lineStarts(text);
+  for (const m of src.matchAll(/<([a-zA-Z][\w-]*)\b[^>]*\b(?:data-xxd-popover|popovertarget)\s*=\s*["']([\w-]+)["'][^>]*>/g)) {
+    if (!ids.has(m[2])) continue;
+    const cls = m[0].match(/\bclass(?:Name)?\s*=\s*["']([^"']*)["']/)?.[1].split(/\s+/) ?? [];
+    const end = src.indexOf(`</${m[1]}`, m.index);
+    const inner = end < 0 ? "" : src.slice(m.index + m[0].length, end);
+    const iconOnly = /\sdata-icon-only\b/.test(m[0]) || !inner.replace(/<[^>]*>/g, "").trim();
+    const bad = [...inner.matchAll(/data-xxd-icon\s*=\s*["']([A-Za-z0-9]+)["']/g)].map((x) => x[1]).find((n) => NOT_APPEARANCE_ICONS.has(n));
+    const add = (message) => out.push({ rule: "appearance", line: lineOf(starts, m.index), message });
+    const how = say(`写法见 ${pageUrl("Appearance")} 的「顶栏的外观按钮」`, `markup: “Top-bar appearance button” at ${pageUrl("Appearance", { en: isEn() })}`);
+    if (bad) add(say(`外观按钮的图标是 ${bad} —— 读者认不出调色板、滑杆、齿轮是换亮暗的地方；用 .xxd-appearance-btn，里面放 Sun 和 Moon（${how}）`, `The appearance button's icon is ${bad} — readers don't recognize a palette, sliders or gear as where light and dark live; use .xxd-appearance-btn with Sun and Moon inside (${how})`));
+    else if (iconOnly && !cls.includes("xxd-appearance-btn")) add(say(`外观浮层的按钮不是 .xxd-appearance-btn —— 图标要是现在的主题：亮是太阳、暗是月亮（${how}）`, `The appearance popover's button isn't .xxd-appearance-btn — its icon should be the current theme: a sun when light, a moon when dark (${how})`));
+  }
   return out;
 }
 
@@ -397,11 +440,15 @@ export function doctor(target, { now, bin = "xxd-ui" } = {}) {
     }
   }
   const classes = knownClasses();
+  // 外观浮层的按钮最后查：mountAppearance 常写在另一个文件里（页面 + 脚本）
+  const appearanceIds = new Set();
+  const triggers = [];
+  const addTo = (file, text, list) => {
+    for (const f of list) if (!(f.line && ignoredLine(text, f.line))) findings.push({ level: "warn", ...f, file });
+  };
   for (const file of walk(dir)) {
     const text = readFileSync(file, "utf8");
-    const add = (list) => {
-      for (const f of list) if (!(f.line && ignoredLine(text, f.line))) findings.push({ level: "warn", ...f, file });
-    };
+    const add = (list) => addTo(file, text, list);
     const isHtml = /\.html?$/.test(file);
     const isJs = /\.(m?js|jsx|tsx?)$/.test(file);
     if (file.endsWith(".css")) add(checkCss(text));
@@ -412,6 +459,8 @@ export function doctor(target, { now, bin = "xxd-ui" } = {}) {
         add(checkCss(m[1]).map((f) => ({ ...f, line: f.line + offset })));
       }
       add(checkMarkup(text, { classes }));
+      for (const id of appearanceTargets(text)) appearanceIds.add(id);
+      if (/data-xxd-popover|popovertarget/.test(text)) triggers.push([file, text]);
     }
     if (isExtension && (isHtml || isJs)) add(checkMv3(text, { html: isHtml }));
     if (multilingual && (isHtml || isJs)) add(checkI18n(text, { html: isHtml }));
@@ -431,6 +480,7 @@ export function doctor(target, { now, bin = "xxd-ui" } = {}) {
       if (boot && !/data-key=/.test(boot[0])) findings.push({ rule: "setup", level: "warn", file, line: lineOf(starts, boot.index), message: say("boot.js 没写 data-key —— 外观设置会存在默认的 xxd-ui 下，同一个网站的几个应用会互相影响", "boot.js has no data-key — appearance settings go under the default xxd-ui key, shared by every app on the same site") });
     }
   }
+  for (const [file, text] of triggers) addTo(file, text, checkAppearanceTrigger(text, appearanceIds));
   const ignore = new Set(config.doctor?.ignore || []);
   return { dir, kind, findings: findings.filter((f) => !ignore.has(f.rule)).map((f) => ({ ...f, file: relative(dir, f.file) || "." })) };
 }

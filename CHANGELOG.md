@@ -27,6 +27,7 @@
 - `xxd-ui pack` 打出来的包能装进仓库外的项目（CI 里有一步真的装进空 Vite 项目检查）。
 - 小小东自己写的 React 组件也有属性表（展示站「React 属性」和 `xxd-ui doc <组件> --react`）。
 - Shadow DOM 版：`:root:not(…)` 这类选择器现在也正确地变成 `:host(…)`（以前没有 JS 时的暗色兜底在 Shadow 里不生效）。
+- 顶栏的外观按钮 `.xxd-appearance-btn`：图标是现在的主题（亮是太阳、暗是月亮，跟着 `<html data-theme>` 用 CSS 换，不闪），点开的浮层 `.xxd-appearance-pop` 里挂外观设置组。`xxd-ui doctor` 会提醒还拿调色板、滑杆、齿轮当外观按钮的页面。
 
 ### 要改的地方
 
@@ -42,3 +43,4 @@
 - `@xxd/react` 只导出列出来的组件（不再整包转出 Kumo），Cloudflare 品牌组件不导出。
 - 暗色语义色调暖了一档：如果你截过图做对比，基线要更新。
 - 英文名：Panel → Details panel、Confirm twice → Two-step confirm、Write progress pill → Progress pill、Rolling text → Text swap、Glyph grid → Symbol picker；中文名：自绘选择 → 自定义下拉、从底部升起的面板 → 底部面板、右侧详情面板 → 详情面板。类名不变。
+- 顶栏拿调色板（`Palette`）当外观按钮的网站：换成 `.xxd-appearance-btn`（写法见展示站「外观设置组」页的示例「顶栏的外观按钮」），删掉按钮上的主色小圆点，自己写的浮层样式（320 宽、去掉组的框）换成 `.xxd-appearance-pop`。
