@@ -1076,6 +1076,11 @@
     transition: background-color var(--motion-quick) ease;
   }
 
+  /* 拼不严时补上的空白格子（Home.astro 的 fillBlanks）：只有底色和边 */
+  .site-wall__blank {
+    pointer-events: none;
+  }
+
   .site-wall__cell:hover {
     background: color-mix(in srgb, var(--wash) 50%, var(--bg));
   }
@@ -2138,5 +2143,266 @@
     color: var(--muted);
     font-size: var(--text-xs);
     line-height: var(--leading-sm);
+  }
+
+  /* 首页没有左栏（Site 的 bare）：正文用满版面框，左右贴页边 16，和顶栏的品牌、最后一个图标同一条线（D58）。
+     手机上（≤ 820）左栏本来就是抽屉，照旧 */
+  @media (min-width: 821px) {
+    .site-body.site-body--bare {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .site-body--bare > .site-nav {
+      display: none;
+    }
+
+    .site-body--bare > .site-main {
+      grid-column: 1 / -1;
+      padding-inline: var(--space-4);
+    }
+  }
+
+  /* 首页首屏：左边一句话、两个按钮、一行数字；右边一块能动手试的外观卡片。
+     标题是 display 28，不做超大标题（原则 §1）；没有自己播放的动画（§8） */
+  .site-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-8);
+    align-items: center;
+    padding-block: var(--space-6) var(--space-8);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .site-hero h1 {
+    margin: 0;
+  }
+
+  .site-hero__cap {
+    margin: 0 0 var(--space-3);
+    color: var(--muted);
+    font: var(--weight-regular) var(--text-label) / var(--leading-xs) var(--font-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: var(--case-label);
+  }
+
+  .site-hero .site-lead {
+    max-width: 36em;
+    margin-top: var(--space-3);
+  }
+
+  .site-hero__acts {
+    margin-top: var(--space-5);
+  }
+
+  .site-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+    margin: var(--space-6) 0 0;
+    padding: var(--space-4) 0 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+  }
+
+  .site-facts li {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .site-facts b {
+    color: var(--ink);
+    font: var(--weight-strong) var(--text-xl) / var(--leading-lg) var(--font-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .site-facts span {
+    color: var(--muted);
+    font: var(--weight-regular) var(--text-xs) / var(--leading-xs) var(--font-body);
+  }
+
+  /* 动手试：上面一条开关，下面的舞台自己带 data-theme / data-corners / data-finish / data-density（局部外观） */
+  .site-try {
+    min-width: 0;
+  }
+
+  /* 外框的圆角跟整页走：舞台自己可能切成了圆角，框不跟着它变 */
+  .site-try__frame {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+  }
+
+  .site-try__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--inset-sm-y) var(--inset-sm);
+    border-bottom: 1px solid var(--line);
+    background: var(--wash);
+  }
+
+  .site-try__swatches {
+    margin-inline-start: auto;
+  }
+
+  .site-try__stage {
+    padding: var(--space-6);
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .site-try__card {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 460px;
+    margin-inline: auto;
+    padding: var(--inset-lg-y) var(--inset-lg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--paper);
+  }
+
+  .site-try__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .site-try__head h2 {
+    margin: 0;
+  }
+
+  .site-try__head .xxd-badge {
+    margin-inline-start: auto;
+  }
+
+  .site-try__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    align-items: end;
+  }
+
+  .site-try__acts {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .site-try__note {
+    margin: var(--space-2) 0 0;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-sm);
+  }
+
+  /* 首页的一段：标题、一句说明，下面是内容；段和段之间一条线 */
+  .site-band {
+    padding-block: var(--space-8);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .site-band:last-child {
+    border-bottom: 0;
+  }
+
+  .site-band__head {
+    margin-bottom: var(--space-5);
+  }
+
+  .site-band__head .site-h2 {
+    margin: 0 0 var(--space-2);
+    padding-top: 0;
+  }
+
+  .site-band__head .site-p {
+    max-width: 720px;
+    margin: 0;
+  }
+
+  /* 一把尺子：四档，每档一排同样的四种控件。上下两条虚线正好贴着控件的顶和底，左边写高度；移上去那一档变成实线、墨色 */
+  .site-ruler {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-6) var(--inset-lg);
+    border: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  .site-ruler__row {
+    display: grid;
+    grid-template-columns: var(--space-8) minmax(0, 1fr) auto;
+    gap: var(--space-4);
+    align-items: center;
+    border-block: 1px dashed var(--line-strong);
+  }
+
+  .site-ruler__row:hover {
+    border-block-style: solid;
+    border-block-color: var(--ink);
+  }
+
+  .site-ruler__num,
+  .site-ruler__tag {
+    color: var(--muted);
+    font: var(--weight-regular) var(--text-xs) / var(--leading-xs) var(--font-mono);
+  }
+
+  .site-ruler__num {
+    text-align: end;
+  }
+
+  .site-ruler__row:hover .site-ruler__num,
+  .site-ruler__row:hover .site-ruler__tag {
+    color: var(--ink);
+  }
+
+  .site-ruler__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .site-ruler .xxd-input {
+    width: 140px;
+  }
+
+  .site-ruler .xxd-select {
+    min-width: 96px;
+  }
+
+  @media (max-width: 1024px) {
+    .site-hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* 手机上一排放不下四种：只留按钮和输入框，右边的标注也收起来 */
+  @media (max-width: 640px) {
+    .site-ruler__row {
+      grid-template-columns: var(--space-8) minmax(0, 1fr);
+    }
+
+    .site-ruler__controls > :nth-child(n + 3),
+    .site-ruler__tag {
+      display: none;
+    }
+
+    .site-ruler .xxd-input {
+      width: auto;
+      min-width: 0;
+      flex: 1;
+    }
+  }
+
+  /* 触屏上控件统一长到 44 高（TOUCH-REVIEW-PLAN），四档量不出来：这一段不放 */
+  @media (pointer: coarse) {
+    .site-band:has(> .site-ruler) {
+      display: none;
+    }
   }
 }

@@ -11,10 +11,12 @@ interface Props {
   description?: string;
   headings?: { slug: string; text: string; depth?: number }[];
   wide?: boolean;
+  /** 没有左栏（首页）：正文用满版面框；手机上左栏照旧是抽屉 */
+  bare?: boolean;
 }
 const lang = langOf(Astro.url.pathname);
 const L = t(lang);
-const { title, description = L.description, headings = [], wide = false, charts = false } = Astro.props;
+const { title, description = L.description, headings = [], wide = false, bare = false, charts = false } = Astro.props;
 // 当前页（不带结尾斜杠）；导航里的 href 也是这个形式，英文首页是 /en
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isCurrent = (href) => (href.replace(/\/$/, "") || "/") === path;
@@ -22,7 +24,8 @@ const isCurrent = (href) => (href.replace(/\/$/, "") || "/") === path;
 const section = sectionOf(path);
 const sections = sectionsFor(lang);
 const nav = navFor(lang).filter((g) => g.section === section);
-const searchIndex = JSON.stringify(flatPagesFor(lang).map((p) => ({ label: p.label, hint: p.sub ? `${p.sub} · ${p.group}` : p.group, href: p.href, keywords: p.keywords })));
+// 搜索：分组标题就是左栏的组名；hint 只放英文名（组名不再塞进 hint 里重复一遍）
+const searchIndex = JSON.stringify(flatPagesFor(lang).map((p) => ({ label: p.label, hint: p.sub ?? "", group: p.group, href: p.href, keywords: p.keywords })));
 const mdHref = mdOf(path, lang);
 const other = counterpart(path, lang);
 const otherLang = lang === "en" ? "zh" : "en";
@@ -121,7 +124,7 @@ const strings = JSON.stringify({ placeholder: L.searchPlaceholder, empty: L.sear
       </div>
     </header>
 
-    <div class="site-body">
+    <div class:list={["site-body", { "site-body--bare": bare }]}>
       <nav class="site-nav" id="site-nav" aria-label={L.nav}>
         {/* 窄屏（≤ 820）顶栏放不下栏目条：抽屉最上面一排切栏目 */}
         <ul class="site-nav__sections" aria-label={L.sections}>
@@ -146,7 +149,7 @@ const strings = JSON.stringify({ placeholder: L.searchPlaceholder, empty: L.sear
         }
       </nav>
 
-      <main id="main" class:list={["site-main", { "site-main--wide": wide }]}>
+      <main id="main" class:list={["site-main", { "site-main--wide": wide || bare }]}>
         <slot />
       </main>
 
@@ -220,10 +223,12 @@ const strings = JSON.stringify({ placeholder: L.searchPlaceholder, empty: L.sear
         window.addEventListener("xxd:settings", sync);
 
         // 搜索：⌘K / 点按钮，用小小东自己的命令面板
-        const items = pages.map((p) => ({ label: p.label, hint: p.hint, keywords: p.keywords, run: () => { location.href = p.href; } }));
-        const open = () => X.openCommandPalette({ items, placeholder: S.placeholder, empty: S.empty });
+        // 分组 + 「最近使用」（没输入时最近打开的 5 页排最前）
+        const items = pages.map((p) => ({ id: p.href, label: p.label, hint: p.hint, group: p.group, keywords: p.keywords, run: () => { location.href = p.href; } }));
+        const opts = { placeholder: S.placeholder, empty: S.empty, recentKey: "xxd-site-recent" };
+        const open = () => X.openCommandPalette({ items, ...opts });
         document.getElementById("site-search").addEventListener("click", open);
-        X.bindCommandPalette(items, { placeholder: S.placeholder, empty: S.empty });
+        X.bindCommandPalette(items, opts);
 
         // 窄屏导航抽屉
         const nav = document.getElementById("site-nav");

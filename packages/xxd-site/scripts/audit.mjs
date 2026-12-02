@@ -422,7 +422,7 @@ async function polishAudit() {
   // 首页组件墙：每格按组件大小占几列几行（Home.astro 的脚本）。格子 overflow:hidden，被裁掉的东西上面查不到，单独查：
   // 不截（内容超出格子）、不挤（一个元素比它的自然宽度窄，而墙上明明还有更宽的位置）、不留空洞（格子拼满整面墙）
   for (const lang of ["", "/en"]) {
-    for (const [w, look] of [[1440, ""], [1100, ""], [820, ""], [1280, "rounded-compact"], [390, ""]]) {
+    for (const [w, look] of [[1680, ""], [1440, ""], [1100, ""], [820, ""], [1280, "rounded-compact"], [390, ""]]) {
       const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, reducedMotion: "reduce" });
       const tab = await ctx.newPage();
       await tab.goto(`${origin}${lang}/`, { waitUntil: "networkidle" });
@@ -444,6 +444,7 @@ async function polishAudit() {
           const st = cell.querySelector(".site-wall__stage");
           const r = cell.getBoundingClientRect();
           area += r.width * r.height;
+          if (!st) continue; // 拼不严时补的空白格子（fillBlanks）：算面积，不当组件查
           if (st.scrollHeight > st.clientHeight + 1 || st.scrollWidth > st.clientWidth + 1) out.push(`${name(cell)} 被格子截掉（高 ${st.scrollHeight - st.clientHeight}px / 宽 ${st.scrollWidth - st.clientWidth}px）`);
           if (st.hasAttribute("data-block")) continue;
           const cs = getComputedStyle(st);
@@ -486,7 +487,7 @@ async function polishAudit() {
       await ctx.close();
     }
   }
-  console.log(`细节：${pages.length} 页 × 2 种宽度，每个组件和模式 × 中英 × 3 种格子宽，首页组件墙 × 中英 × 5 种宽度 / 外观`);
+  console.log(`细节：${pages.length} 页 × 2 种宽度，每个组件和模式 × 中英 × 3 种格子宽，首页组件墙 × 中英 × 6 种宽度 / 外观`);
 }
 
 /* ── 7. 浮层：真的打开每一个 ── */

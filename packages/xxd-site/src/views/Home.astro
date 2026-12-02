@@ -1,35 +1,61 @@
 ---
-// 首页：组件墙。每格一个真的组件（能点、能切外观），点名字进组件页。中文 / 英文共用。
+// 首页：首屏（一句话 + 动手试的外观卡片）、一把尺子（四档控件高度）、全部组件墙（每格一个真组件，点名字进组件页）、拼成一个产品。中文 / 英文共用。
+// 首页没有左栏：首屏和组件墙用满版面框（左栏的栏目在顶栏，手机上在抽屉里）
 import Site from "../layouts/Site.astro";
-import { componentsFor } from "../lib/data.js";
+import { ACCENT_PRESETS, CDN_VERSION, componentsFor } from "../lib/data.js";
 import { embed } from "../lib/markup.js";
 import { langOf, t, withLang } from "../i18n/index.js";
 import { WALL, WALL_FULL, WALL_HIDE, WALL_WIDE } from "../data/wall.js";
 import { WALL as WALL_EN } from "../data/wall.en.js";
 import { richWall, WALL_MINW } from "../data/wall-rich.js";
 import { templatesFor } from "../data/templates.js";
+import { patternsFor } from "../data/patterns.js";
 const lang = langOf(Astro.url.pathname);
 const L = t(lang);
 const T = {
   zh: {
-    lead: "中文优先、不依赖框架的界面组件：一个 CSS 加一个 JS 就能用，专门照顾 Chrome 插件。黑白灰、默认直角、强调靠墨色；右上角切换主题、圆角、主色、密度和按钮质感，下面每一格都跟着变。",
+    cap: `${L.brand} · ${CDN_VERSION} · 源码公开`,
+    title: "给 Chrome 插件用的中文界面组件",
+    lead: "一个 CSS 加一个 JS，不依赖框架。黑白灰、默认直角、强调靠墨色。",
     start: "开始使用",
-    principles: "设计原则",
-    cli: "命令行",
+    seeAll: "看全部组件",
+    facts: (n, p) => [[n, "个组件"], [p, "个模式"], [3, "种写法：网页 / React / 小程序"], [4, "档控件高度"]],
+    tryLabel: "动手试：这一块的外观",
+    tryNote: "亮暗、圆角、质感、密度只改这一块；主色是整站的，点了整页一起换。",
+    card: { title: "写入设置", ok: "已连接", name: "标题", value: "设计系统的一把尺子", quality: "图片质量", high: "高", std: "标准", kind: "类型", text: "文本", image: "图片", sound: "写完播放提示音", punct: "智能标点", cancel: "取消", save: "保存", saved: "已保存" },
+    ruler: "一把尺子",
+    rulerLead: "控件只有四档高度。同一档的按钮、输入框、下拉、分段一样高，新组件也照这把尺。",
+    rulerSave: "保存",
+    rulerInput: "输入框",
+    rulerSelect: "下拉",
+    rulerDefault: "默认",
     wall: "全部组件",
+    wallLead: "每一格都是真组件，能点；跟着右上角的外观一起变。",
+    byCategory: "按分类看",
     showcase: "拼成一个产品",
     showcaseLead: "下面几块都是真组件拼的整页（和模板页同一份），跟着右上角的外观一起变。",
-    open: "打开模板",
   },
   en: {
-    lead: "A Chinese-first, framework-free UI kit — one CSS file and one JS file, built with Chrome extensions in mind. Black, white and gray, square corners by default, ink for emphasis. Switch the theme, corners, accent, density and button style in the top right — every cell below follows.",
+    cap: `${L.brand} · ${CDN_VERSION} · Source-available`,
+    title: "Chinese-first UI components for Chrome extensions",
+    lead: "One CSS file and one JS file, no framework. Black, white and gray, square corners by default, ink for emphasis.",
     start: "Get started",
-    principles: "Design principles",
-    cli: "CLI",
+    seeAll: "See all components",
+    facts: (n, p) => [[n, "components"], [p, "patterns"], [3, "ways to use: HTML / React / mini program"], [4, "control heights"]],
+    tryLabel: "Try it: the look of this block",
+    tryNote: "Theme, corners, button style and density change only this block. The accent is site-wide, so picking one changes the whole page.",
+    card: { title: "Write settings", ok: "Connected", name: "Title", value: "One ruler for the whole system", quality: "Image quality", high: "High", std: "Standard", kind: "Type", text: "Text", image: "Image", sound: "Play a sound when done", punct: "Smart punctuation", cancel: "Cancel", save: "Save", saved: "Saved" },
+    ruler: "One ruler",
+    rulerLead: "Controls come in four heights. Buttons, inputs, selects and segmented controls of the same size are the same height, and new components follow the same ruler.",
+    rulerSave: "Save",
+    rulerInput: "Input",
+    rulerSelect: "Select",
+    rulerDefault: "default",
     wall: "All components",
+    wallLead: "Every cell is a real component you can click. They follow the appearance switches in the top right.",
+    byCategory: "Browse by category",
     showcase: "Put together as a product",
     showcaseLead: "The screens below are whole pages built from the real components (the same markup as the template pages); they follow the appearance switches in the top right.",
-    open: "Open the template",
   },
 }[lang];
 // 墙上的样子：浮层画成静态展开的（WALL），稀疏的换成几种变体放在一格（richWall）
@@ -44,22 +70,113 @@ const showcase = [
 ];
 // 示例里写死的高度（侧栏 420px）缩到 320px：墙上不用那么高，但子菜单要露出来
 const fitWall = (markup) => markup.replace(/height:\s*4\d\dpx/g, "height:320px");
-const wall = componentsFor(lang).filter((c) => c.wall !== false && !WALL_HIDE.has(c.name));
+const all = componentsFor(lang);
+const wall = all.filter((c) => c.wall !== false && !WALL_HIDE.has(c.name));
+const facts = T.facts(all.length, patternsFor(lang).length);
+// 动手试的四组开关（主色另算：只能设在整页上）
+const tryGroups = [
+  ["theme", L.theme, [["light", L.light], ["dark", L.dark]]],
+  ["corners", L.corners, [["square", L.square], ["rounded", L.rounded]]],
+  ["finish", L.finish, [["flat", L.flat], ["material", L.material]]],
+  ["density", L.density, [["comfortable", L.comfortable], ["compact", L.compact]]],
+];
+// 尺子：四档，每档同样四种控件
+const SIZES = [["xs", 24], ["sm", 32], ["", 40], ["lg", 48]];
+const C = T.card;
 ---
 
-<Site title={L.brand} wide charts>
-  <header class="site-head" style="max-width:760px">
-    <h1 class="xxd-text" data-variant="display">{L.brand}</h1>
-    <p class="site-lead">{T.lead}</p>
-    <div class="xxd-cluster" style="margin-top:var(--space-5)">
-      <a class="xxd-btn" data-variant="primary" href={withLang("/start", lang)}>{T.start}</a>
-      <a class="xxd-btn" href={withLang("/principles", lang)}>{T.principles}</a>
-      <a class="xxd-btn" data-variant="ghost" href={withLang("/tools", lang)}>{T.cli}</a>
+<Site title={L.brand} bare charts>
+  <section class="site-hero" aria-labelledby="home-title">
+    <div class="site-hero__text">
+      <p class="site-hero__cap">{T.cap}</p>
+      <h1 class="xxd-text" data-variant="display" id="home-title">{T.title}</h1>
+      <p class="site-lead">{T.lead}</p>
+      <div class="xxd-cluster site-hero__acts">
+        <a class="xxd-btn" data-variant="primary" href={withLang("/start", lang)}>{T.start}</a>
+        <a class="xxd-btn" href="#wall-title">{T.seeAll}</a>
+      </div>
+      <ul class="site-facts">
+        {facts.map(([n, label]) => <li><b>{n}</b><span>{label}</span></li>)}
+      </ul>
     </div>
-  </header>
-  <section class="site-showcase" aria-labelledby="showcase-title">
-    <h2 class="site-h2" id="showcase-title">{T.showcase}</h2>
-    <p class="site-p">{T.showcaseLead}</p>
+    <div class="site-try" role="group" aria-label={T.tryLabel}>
+      <div class="site-try__frame">
+      <div class="site-try__bar">
+        {tryGroups.map(([name, label, options]) => (
+          <div class="xxd-segmented" data-size="sm" data-xxd-segmented data-name={name} aria-label={label}>
+            {options.map(([value, text]) => <button role="radio" data-value={value} aria-checked="false">{text}</button>)}
+          </div>
+        ))}
+        <div class="xxd-swatches site-try__swatches" role="radiogroup" aria-label={L.accent}>
+          {ACCENT_PRESETS.map((p) => (
+            <button type="button" class="xxd-swatch" role="radio" aria-checked="false" data-value={p.id} aria-label={lang === "en" ? p.name : p.zh} data-tooltip={lang === "en" ? p.name : p.zh} style={p.id ? `--swatch:${p.id}` : undefined} />
+          ))}
+        </div>
+      </div>
+      <div class="site-try__stage" id="site-try-stage">
+        <div class="site-try__card">
+          <div class="site-try__head"><h2 class="xxd-text" data-variant="heading3">{C.title}</h2><span class="xxd-badge" data-tone="success">{C.ok}</span></div>
+          <div class="xxd-field"><label class="xxd-label" for="try-title">{C.name}</label><input class="xxd-input" id="try-title" value={C.value} /></div>
+          <div class="site-try__row">
+            <div class="xxd-field"><label class="xxd-label" for="try-quality">{C.quality}</label><label class="xxd-select"><select id="try-quality"><option>{C.high}</option><option>{C.std}</option></select></label></div>
+            <div class="xxd-segmented" data-xxd-segmented aria-label={C.kind}><button role="radio" aria-checked="true">{C.text}</button><button role="radio" aria-checked="false">{C.image}</button></div>
+          </div>
+          <label class="xxd-choice"><input type="checkbox" role="switch" class="xxd-switch" checked />{C.sound}</label>
+          <label class="xxd-choice"><input type="checkbox" class="xxd-check" checked />{C.punct}</label>
+          <div class="site-try__acts"><button class="xxd-btn" type="button">{C.cancel}</button><button class="xxd-btn" type="button" data-variant="primary" id="try-save">{C.save}</button></div>
+        </div>
+      </div>
+      </div>
+      <p class="site-try__note">{T.tryNote}</p>
+    </div>
+  </section>
+
+  <section class="site-band" aria-labelledby="ruler-title">
+    <div class="site-band__head">
+      <h2 class="site-h2" id="ruler-title">{T.ruler}</h2>
+      <p class="site-p">{T.rulerLead}</p>
+    </div>
+    <div class="site-ruler">
+      {SIZES.map(([size, h]) => (
+        <div class="site-ruler__row">
+          <span class="site-ruler__num">{h}</span>
+          <div class="site-ruler__controls">
+            <button class="xxd-btn" type="button" data-variant="primary" data-size={size || undefined}>{T.rulerSave}</button>
+            <input class="xxd-input" data-size={size || undefined} placeholder={T.rulerInput} aria-label={`${T.rulerInput} ${h}`} />
+            <label class="xxd-select" data-size={size || undefined}><select aria-label={`${T.rulerSelect} ${h}`}><option>{T.rulerSelect}</option></select></label>
+            <div class="xxd-segmented" data-size={size || undefined} data-xxd-segmented aria-label={`${C.kind} ${h}`}><button role="radio" aria-checked="true">{C.text}</button><button role="radio" aria-checked="false">{C.image}</button></div>
+          </div>
+          <code class="site-ruler__tag">{size ? `data-size="${size}"` : T.rulerDefault}</code>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="site-band" aria-labelledby="wall-title">
+    <div class="site-band__head">
+      <h2 class="site-h2" id="wall-title">{T.wall}</h2>
+      <p class="site-p">{T.wallLead} <a class="xxd-link" href={withLang("/components", lang)}>{T.byCategory}</a></p>
+    </div>
+    <div class="site-wall">
+      {
+        wall.map((c) => (
+          <div class="site-wall__cell" data-wide={WALL_WIDE.has(c.name) ? "" : undefined} data-full={WALL_FULL.has(c.name) ? "" : undefined} data-minw={WALL_MINW[c.name]}>
+            <a class="site-wall__name" href={withLang(`/components/${c.slug}`, lang)}>
+              {c.label}
+              {lang !== "en" && <span>{c.name}</span>}
+            </a>
+            <div class="site-wall__stage xxd-page" data-block={c.block && !staticForms[c.name] ? "" : undefined} data-spread={WALL_FULL.has(c.name) ? "" : undefined} set:html={embed(staticForms[c.name] ?? c.wall ?? fitWall(c.markup))} />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="site-band site-showcase" aria-labelledby="showcase-title">
+    <div class="site-band__head">
+      <h2 class="site-h2" id="showcase-title">{T.showcase}</h2>
+      <p class="site-p">{T.showcaseLead}</p>
+    </div>
     {showcase.map((row, r) => (
       <div class="site-showcase__row" data-row={r}>
         {row.map(([slug, height]) => (
@@ -73,20 +190,41 @@ const wall = componentsFor(lang).filter((c) => c.wall !== false && !WALL_HIDE.ha
       </div>
     ))}
   </section>
-  <h2 class="site-h2" id="wall-title">{T.wall}</h2>
-  <section class="site-wall" aria-labelledby="wall-title">
-    {
-      wall.map((c) => (
-        <div class="site-wall__cell" data-wide={WALL_WIDE.has(c.name) ? "" : undefined} data-full={WALL_FULL.has(c.name) ? "" : undefined} data-minw={WALL_MINW[c.name]}>
-          <a class="site-wall__name" href={withLang(`/components/${c.slug}`, lang)}>
-            {c.label}
-            {lang !== "en" && <span>{c.name}</span>}
-          </a>
-          <div class="site-wall__stage xxd-page" data-block={c.block && !staticForms[c.name] ? "" : undefined} data-spread={WALL_FULL.has(c.name) ? "" : undefined} set:html={embed(staticForms[c.name] ?? c.wall ?? fitWall(c.markup))} />
-        </div>
-      ))
-    }
-  </section>
+  <script is:inline define:vars={{ saved: C.saved }}>
+    // 动手试：四组开关只改这一块（写在这一块上的 data-theme / data-corners / data-finish / data-density）；
+    // 主色只能设在整页的根上（:root[data-accent]），点了整站一起换，和右上角的外观弹层同一份设置
+    (() => {
+      const box = document.querySelector(".site-try");
+      const stage = document.getElementById("site-try-stage");
+      const T = window.XxdTheme;
+      if (!box || !T || !window.Xxd) return;
+      const html = document.documentElement;
+      const check = (group, value) => {
+        for (const b of group.querySelectorAll('[role="radio"]')) {
+          const on = b.dataset.value === value;
+          b.setAttribute("aria-checked", String(on));
+          b.tabIndex = on ? 0 : -1;
+        }
+      };
+      // 开关显示这一块现在的样子：自己改过的看自己，没改过的看整页
+      const sync = () => {
+        for (const g of box.querySelectorAll(".site-try__bar [data-name]")) {
+          const n = g.dataset.name;
+          check(g, stage.getAttribute(`data-${n}`) ?? html.getAttribute(`data-${n}`) ?? T.DEFAULT_SETTINGS[n]);
+        }
+        const accent = { ...T.DEFAULT_SETTINGS, ...T.read() }.accent || "";
+        for (const b of box.querySelectorAll(".site-try__swatches .xxd-swatch")) b.setAttribute("aria-checked", String(b.dataset.value === accent));
+      };
+      box.querySelector(".site-try__bar").addEventListener("xxd:change", (e) => {
+        const n = e.target.dataset && e.target.dataset.name;
+        if (n) stage.setAttribute(`data-${n}`, e.detail.value);
+      });
+      for (const b of box.querySelectorAll(".site-try__swatches .xxd-swatch")) b.addEventListener("click", () => { T.set({ accent: b.dataset.value }); sync(); });
+      document.getElementById("try-save").addEventListener("click", (e) => window.Xxd.runBusy(e.currentTarget, () => new Promise((r) => setTimeout(r, 900)), { done: saved }));
+      addEventListener("xxd:settings", sync);
+      sync();
+    })();
+  </script>
   <script is:inline>
     // 组件墙排版：每格占几列、几行按组件自己的大小算。
     //   列：格子里每个元素都放得下自己的自然宽度（不被挤窄、不截字）；整行宽的组件（data-block）至少按 data-wide 给的列数。
@@ -181,10 +319,32 @@ const wall = componentsFor(lang).filter((c) => c.wall !== false && !WALL_HIDE.ha
         }
         // 补不上的洞：记下四周的格子，排第二遍时让其中一格高一行再试
         holeNeighbors = new Set();
-        grid.forEach((r, y) => r.forEach((v, x) => { if (!v) for (const n of [grid[y - 1]?.[x], grid[y + 1]?.[x], r[x - 1], r[x + 1]]) if (n) holeNeighbors.add(n.cell); }));
-        return grid.reduce((n, r) => n + r.filter((v) => !v).length, 0);
+        lastHoles = [];
+        grid.forEach((r, y) => r.forEach((v, x) => { if (!v) { lastHoles.push([x, y]); for (const n of [grid[y - 1]?.[x], grid[y + 1]?.[x], r[x - 1], r[x + 1]]) if (n) holeNeighbors.add(n.cell); } }));
+        return lastHoles.length;
+      }
+      // 上面都补不上的洞（格子大小不一，总有某个宽度拼不严，2026-12-01 英文页 1680 宽）：放一块空白格子把格子线补齐。
+      // 只是一块底色和边，不能点、读屏不念；每次重排前先拿掉
+      let lastHoles = [];
+      function fillBlanks() {
+        const runs = [];
+        for (const [x, y] of [...lastHoles].sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
+          const r = runs.at(-1);
+          if (r && r.x === x && r.y + r.n === y) r.n += 1;
+          else runs.push({ x, y, n: 1 });
+        }
+        for (const r of runs) {
+          const blank = document.createElement("div");
+          blank.className = "site-wall__cell site-wall__blank";
+          blank.setAttribute("aria-hidden", "true");
+          blank.style.gridColumn = `${r.x + 1} / span 1`;
+          blank.style.gridRow = `${r.y + 1} / span ${r.n}`;
+          wall.append(blank);
+        }
       }
       function layout() {
+        for (const b of wall.querySelectorAll(":scope > .site-wall__blank")) b.remove();
+        lastHoles = [];
         const cols = getComputedStyle(wall).gridTemplateColumns.split(" ").filter(Boolean).length;
         if (cols < 2) {
           wall.removeAttribute("data-packed");
@@ -212,7 +372,9 @@ const wall = componentsFor(lang).filter((c) => c.wall !== false && !WALL_HIDE.ha
           const inner = span * colW - padX - 1;
           const name = cell.querySelector(".site-wall__name");
           const h = heightAt(stage, inner) + padY + name.getBoundingClientRect().height;
-          const need = Math.ceil(h / row);
+          // 上一次在同样的列宽下真格子比估算高（下面「最后核一遍」记的）：这次一开始就按真的高度排
+          const known = learned.get(cell);
+          const need = Math.ceil(h / row) + (known && known.colW === Math.round(colW) ? known.more : 0);
           spans.push([cell, span, Math.max(MIN_ROWS, need), Math.max(3, need)]);
         }
         probe.remove();
@@ -243,18 +405,21 @@ const wall = componentsFor(lang).filter((c) => c.wall !== false && !WALL_HIDE.ha
           if (holes < best[0]) best = [holes, q];
           if (!holes) break;
         }
-        if (last !== best[1]) place(best[1]);
-        // 还有洞（洞四周的格子都已经最矮、让不出来）：洞旁边的格子挨个高一行，重排一次，哪次没洞就用哪次
-        if (best[0]) {
-          let filled = false;
-          for (const cell of [...holeNeighbors]) {
-            const s = spans.find((x) => x[0] === cell);
-            s[2] += 1;
-            if (!place(best[1])) { filled = true; break; }
-            s[2] -= 1;
+        // 还有洞（洞四周的格子都已经最矮、让不出来）：洞旁边的格子挨个高一行、两行、三行，重排一次，哪次没洞就用哪次
+        const patch = (holes) => {
+          if (!holes) return 0;
+          const around = [...holeNeighbors];
+          for (let more = 1; more <= 3; more += 1) {
+            for (const cell of around) {
+              const s = spans.find((x) => x[0] === cell);
+              s[2] += more;
+              if (!place(best[1])) return 0;
+              s[2] -= more;
+            }
           }
-          if (!filled) place(best[1]);
-        }
+          return place(best[1]);
+        };
+        patch(last !== best[1] ? place(best[1]) : best[0]);
         // 最后在真格子里核一遍：补洞会把格子缩回估算的行数，估算比真实矮就会截掉（Windows 字体下截过 55 处，2026-11-12）。
         // 截到的格子按差多少加高、重排，最多三轮
         for (let round = 0; round < 3; round += 1) {
@@ -265,10 +430,16 @@ const wall = componentsFor(lang).filter((c) => c.wall !== false && !WALL_HIDE.ha
             const more = Math.ceil((st.scrollHeight - st.clientHeight) / row);
             s[2] += more;
             s[3] += more;
+            const known = learned.get(s[0]);
+            learned.set(s[0], { colW: Math.round(colW), more: (known && known.colW === Math.round(colW) ? known.more : 0) + more });
           }
-          place(best[1]);
+          // 加高后重排也会留洞（英文页 1680 宽时「折叠面板」加高一行，留下一个三行高的洞，2026-12-01）：照样补
+          patch(place(best[1]));
         }
+        fillBlanks();
       }
+      // 每格比估算多要几行（按列宽记）：内容一变就重排，下一次不用再从矮的估算开始
+      const learned = new WeakMap();
       // 排完以后格子里的内容又变了尺寸（字体晚到、图后画）：再排一次。每次排完记下每块内容的大小，真变了才排；
       // 由它接连触发的重排最多 3 次，两种排法来回倒也停得下来（2026-10-23 卡死过一次）
       const sizes = new WeakMap();
