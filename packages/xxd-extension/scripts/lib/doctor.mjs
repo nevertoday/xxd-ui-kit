@@ -40,10 +40,11 @@ export const RULES = new Proxy(LABELS, { get: (t, k) => (t[k] ? say(t[k][0], t[k
 
 const CJK = /[㐀-鿿豈-﫿]/;
 
-function walk(dir, out = []) {
+function walk(dir, out = [], skip = new Set()) {
   for (const name of readdirSync(dir)) {
     if (name.startsWith(".") && name !== ".") continue;
     const p = join(dir, name);
+    if (skip.has(p)) continue;
     let st;
     try {
       st = statSync(p);
@@ -51,7 +52,7 @@ function walk(dir, out = []) {
       continue;
     }
     if (st.isDirectory()) {
-      if (!SKIP_DIRS.test(name)) walk(p, out);
+      if (!SKIP_DIRS.test(name)) walk(p, out, skip);
     } else if (/\.(html?|css|m?js|jsx|tsx?|astro|vue|svelte)$/.test(name) && !/\.min\.(js|css)$|\.[a-f0-9]{8,}\.(js|css)$/.test(name) && st.size < 2_000_000) out.push(p);
   }
   return out;
@@ -407,6 +408,11 @@ export function doctor(target, { now, bin = "xxd-ui" } = {}) {
   if (kind === "unknown") findings.push({ rule: "setup", level: "warn", file: dir, message: say(`这里还没接入（没有 manifest.json，也没有 xxd.config.json）—— 先运行 ${bin} init`, `This folder isn't set up yet (no manifest.json or xxd.config.json) — run ${bin} init first`) });
   const fixCmd = kind === "unknown" ? `${bin} init` : `${bin} sync`;
   const vendorRel = config.vendorDir ?? (isExtension ? "vendor/xxd" : false);
+  const skipPaths = new Set([
+    ...(vendorRel ? [resolve(dir, vendorRel)] : []),
+    ...(config.tokensTargets ?? []).map((p) => resolve(dir, p)),
+    ...(config.iconNodesTargets ?? []).map((p) => resolve(dir, p)),
+  ]);
   // 还没接入时只报一次，不再逐个报 vendor/xxd 里的文件不在
   let vendorMissing = false;
   if (vendorRel) {
@@ -429,7 +435,7 @@ export function doctor(target, { now, bin = "xxd-ui" } = {}) {
     // data-i18n 用到的键都要在 default_locale 里
     const base = manifest && messages[manifest.default_locale];
     if (base) {
-      for (const file of walk(dir).filter((f) => /\.html?$/.test(f))) {
+      for (const file of walk(dir, [], skipPaths).filter((f) => /\.html?$/.test(f))) {
         const text = readFileSync(file, "utf8");
         const starts = lineStarts(text);
         for (const m of text.matchAll(/data-i18n\s*=\s*["'](\w+)["']|data-i18n-attr\s*=\s*["']([^"']+)["']/g)) {
@@ -446,7 +452,7 @@ export function doctor(target, { now, bin = "xxd-ui" } = {}) {
   const addTo = (file, text, list) => {
     for (const f of list) if (!(f.line && ignoredLine(text, f.line))) findings.push({ level: "warn", ...f, file });
   };
-  for (const file of walk(dir)) {
+  for (const file of walk(dir, [], skipPaths)) {
     const text = readFileSync(file, "utf8");
     const add = (list) => addTo(file, text, list);
     const isHtml = /\.html?$/.test(file);
