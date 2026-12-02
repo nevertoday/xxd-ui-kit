@@ -28,6 +28,7 @@ The first public version. Not on npm yet — use it from source (see the README)
 - XXD's own React components have props tables too (the showcase's "React props" and `xxd-ui doc <component> --react`).
 - Shadow DOM version: selectors like `:root:not(…)` now become `:host(…)` correctly (before, the no-JS dark fallback didn't work inside Shadow DOM).
 - A top-bar appearance button, `.xxd-appearance-btn`: its icon is the current theme (a sun when light, a moon when dark, swapped by CSS from `<html data-theme>`, so it never flashes), and it opens `.xxd-appearance-pop`, a popover holding the appearance settings group. `xxd-ui doctor` flags pages that still use a palette, sliders or gear as the appearance button.
+- Command palette results are ranked by name: an exact name first, then names that start with the query, then names that contain it, and keyword-only matches last (before, results kept their original order). With `bindCommandPalette`, pressing ⌘K while the palette is open closes it (before, it stacked a second palette).
 
 ### What to change
 

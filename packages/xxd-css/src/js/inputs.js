@@ -365,6 +365,18 @@ export function openCommandPalette({ items = [], placeholder = t("commandPlaceho
       const hay = `${it.label} ${it.keywords ?? ""} ${it.hint ?? ""} ${it.group ?? ""}`.toLowerCase();
       return words.every((w) => hay.includes(w));
     });
+    // 排序：名字完全一样 → 名字开头一样 → 名字里有 → 关键词里有整个词 → 只是包含；同一档保持原来的顺序
+    if (q) {
+      const rank = (it) => {
+        const label = String(it.label).toLowerCase();
+        if (label === q) return 0;
+        if (label.startsWith(q)) return 1;
+        if (words.every((w) => label.includes(w))) return 2;
+        const tokens = `${it.keywords ?? ""} ${it.hint ?? ""}`.toLowerCase().split(/[\s·,，、/()（）]+/);
+        return words.every((w) => tokens.includes(w)) ? 3 : 4;
+      };
+      shown = shown.map((it) => [rank(it), it]).sort((a, b) => a[0] - b[0]).map(([, it]) => it);
+    }
     if (!q && recentKey) {
       const recent = readRecent();
       const recentItems = recent.map((key) => items.find((it) => (it.id ?? it.label) === key)).filter(Boolean).map((it) => ({ ...it, group: recentLabel }));
@@ -474,12 +486,18 @@ export function openCommandPalette({ items = [], placeholder = t("commandPlaceho
   return dialog;
 }
 
-/** ⌘K / Ctrl+K 打开命令面板。返回解绑函数。 */
+/** ⌘K / Ctrl+K 打开命令面板，开着时再按是关掉。返回解绑函数。 */
 export function bindCommandPalette(getItems, { key = "k", ...options } = {}) {
+  let palette = null;
   const handler = (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === key) {
       event.preventDefault();
-      openCommandPalette({ items: typeof getItems === "function" ? getItems() : getItems, ...options });
+      if (palette?.open) {
+        closeDialog(palette);
+        palette = null;
+        return;
+      }
+      palette = openCommandPalette({ items: typeof getItems === "function" ? getItems() : getItems, ...options });
     }
   };
   globalThis.addEventListener("keydown", handler);

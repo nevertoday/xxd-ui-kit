@@ -1002,6 +1002,39 @@ describe("R4 无障碍", () => {
     dialog.close?.();
     void palette;
   });
+
+  it("命令面板：名字完全一样的排最前，其次名字开头一样、名字里有，最后才是只在关键词里有", () => {
+    const items = [
+      { label: "质感（平面 / 立体）", keywords: "finish 按钮质感" },
+      { label: "文字链接按钮", keywords: "link" },
+      { label: "按钮组", keywords: "buttongroup" },
+      { label: "按钮", keywords: "button xxd-btn" },
+    ];
+    const dialog = Xxd.openCommandPalette({ items });
+    const input = dialog.querySelector("input");
+    input.value = "按钮";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const labels = () => [...dialog.querySelectorAll(".xxd-option")].map((o) => o.firstChild.textContent);
+    expect(labels()).toEqual(["按钮", "按钮组", "文字链接按钮", "质感（平面 / 立体）"]);
+    // 关键词里整个词对上的，排在只是包含的前面
+    input.value = "button";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(labels()).toEqual(["按钮", "按钮组"]);
+    dialog.close();
+  });
+
+  it("⌘K：面板开着时再按一次是关掉，不会叠出第二个", () => {
+    const unbind = Xxd.bindCommandPalette([{ label: "新建" }]);
+    const press = () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }));
+    press();
+    expect(document.querySelectorAll("dialog.xxd-palette[open]").length).toBe(1);
+    press();
+    expect(document.querySelectorAll("dialog.xxd-palette[open]").length).toBe(0);
+    press();
+    expect(document.querySelectorAll("dialog.xxd-palette[open]").length).toBe(1);
+    document.querySelector("dialog.xxd-palette[open]").close();
+    unbind();
+  });
 });
 
 

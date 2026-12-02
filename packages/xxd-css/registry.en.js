@@ -958,6 +958,8 @@ Xxd.bindCommandPalette(items)  // ⌘K / Ctrl+K`,
       "Grouped by group, with group titles",
       "recentKey: with no input, “Recent” comes first",
       "loading: shows “Loading…” first, then call setItems",
+      "Results are ranked by name: an exact name first, then names that start with the query, then names that contain it, keyword-only matches last",
+      "bindCommandPalette: pressing ⌘K while it is open closes it",
     ],
     a11y: [
       "The input is role=combobox, the list role=listbox, and the highlight uses aria-activedescendant",

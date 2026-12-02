@@ -28,6 +28,7 @@
 - 小小东自己写的 React 组件也有属性表（展示站「React 属性」和 `xxd-ui doc <组件> --react`）。
 - Shadow DOM 版：`:root:not(…)` 这类选择器现在也正确地变成 `:host(…)`（以前没有 JS 时的暗色兜底在 Shadow 里不生效）。
 - 顶栏的外观按钮 `.xxd-appearance-btn`：图标是现在的主题（亮是太阳、暗是月亮，跟着 `<html data-theme>` 用 CSS 换，不闪），点开的浮层 `.xxd-appearance-pop` 里挂外观设置组。`xxd-ui doctor` 会提醒还拿调色板、滑杆、齿轮当外观按钮的页面。
+- 命令面板的结果按名字排：名字完全一样的最前，其次名字开头一样、名字里有，只在关键词里有的最后（以前按原来的顺序，搜「按钮」第一条是「质感」）。`bindCommandPalette` 的 ⌘K 在面板开着时再按是关掉（以前会叠出第二个面板）。
 
 ### 要改的地方
 

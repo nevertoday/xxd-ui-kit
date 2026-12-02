@@ -1883,7 +1883,9 @@
       "rules": [
         "按 group 分组，带组标题",
         "recentKey：没有输入时「最近使用」排最前",
-        "loading：先显示「正在加载…」，再 setItems"
+        "loading：先显示「正在加载…」，再 setItems",
+        "结果按名字排：名字完全一样的最前，其次开头一样、名字里有，只在关键词里有的最后",
+        "bindCommandPalette：开着时再按 ⌘K 是关掉"
       ],
       "summary": "⌘K：搜命令、跳页面；支持分组、最近使用、异步加载。",
       "a11y": [
