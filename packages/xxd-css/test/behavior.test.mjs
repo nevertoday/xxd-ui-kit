@@ -1035,6 +1035,14 @@ describe("R4 无障碍", () => {
     document.querySelector("dialog.xxd-palette[open]").close();
     unbind();
   });
+
+  it("⌘K：点按钮开的面板，按 ⌘K 也是关掉", () => {
+    const unbind = Xxd.bindCommandPalette([{ label: "新建" }]);
+    Xxd.openCommandPalette({ items: [{ label: "新建" }] });
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }));
+    expect(document.querySelectorAll("dialog.xxd-palette[open]").length).toBe(0);
+    unbind();
+  });
 });
 
 

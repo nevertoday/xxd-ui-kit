@@ -486,14 +486,15 @@ export function openCommandPalette({ items = [], placeholder = t("commandPlaceho
   return dialog;
 }
 
-/** ⌘K / Ctrl+K 打开命令面板，开着时再按是关掉。返回解绑函数。 */
+/** ⌘K / Ctrl+K 打开命令面板，开着时再按是关掉（别处打开的面板，比如点搜索按钮开的，也关掉）。返回解绑函数。 */
 export function bindCommandPalette(getItems, { key = "k", ...options } = {}) {
   let palette = null;
   const handler = (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === key) {
       event.preventDefault();
-      if (palette?.open) {
-        closeDialog(palette);
+      const open = palette?.open ? palette : (options.within ?? defaultLayerRoot()).querySelector("dialog.xxd-palette[open]");
+      if (open) {
+        closeDialog(open);
         palette = null;
         return;
       }
