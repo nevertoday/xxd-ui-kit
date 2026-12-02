@@ -985,20 +985,12 @@
     min-width: 14em;
   }
 
-  /* 首页「拼成一个产品」：模板页的整页缩在框里，两行：插件侧边栏 | 资源列表；设置页 | 删除确认 */
-  .site-showcase {
-    margin: 0 0 var(--space-8);
-  }
-
+  /* 首页的产品图：模板页的整页缩在框里，插件侧边栏 | 资源列表；「气质」一章的设置页也用这个框 */
   .site-showcase__row {
     display: grid;
     grid-template-columns: 380px minmax(0, 1fr);
     gap: var(--space-4);
     margin-top: var(--space-4);
-  }
-
-  .site-showcase__row[data-row="1"] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
   }
 
   .site-showcase__item {
@@ -1029,22 +1021,9 @@
     pointer-events: none;
   }
 
-  .site-showcase__item figcaption {
-    color: var(--muted);
-    font-size: var(--text-xs);
-  }
-
   @media (max-width: 1024px) {
-    .site-showcase__row,
-    .site-showcase__row[data-row="1"] {
+    .site-showcase__row {
       grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  /* 手机上四块竖着排太长：只留第一行（插件侧边栏、资源列表），其余点进模板页看 */
-  @media (max-width: 640px) {
-    .site-showcase__row[data-row="1"] {
-      display: none;
     }
   }
 
@@ -2162,22 +2141,19 @@
     }
   }
 
-  /* 首页首屏：左边一句话、两个按钮、一行数字；右边一块能动手试的外观卡片。
-     标题是 display 28，不做超大标题（原则 §1）；没有自己播放的动画（§8） */
-  .site-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--space-8);
-    align-items: center;
+  /* 首页是一篇文章（Home.astro）：开头一句话 + 一张产品图，下面六章。每章左边一栏文字（宽屏上跟着滚），右边一个能动手的例子。
+     标题用 display 28，不做超大标题（原则 §1）；没有自己播放的动画（§8）。章和章之间一条线、留足白，读起来一段是一段 */
+  .site-intro {
+    max-width: 720px;
     padding-block: var(--space-6) var(--space-8);
-    border-bottom: 1px solid var(--line);
   }
 
-  .site-hero h1 {
+  .site-intro h1 {
     margin: 0;
   }
 
-  .site-hero__cap {
+  .site-intro__cap,
+  .site-chapter__no {
     margin: 0 0 var(--space-3);
     color: var(--muted);
     font: var(--weight-regular) var(--text-label) / var(--leading-xs) var(--font-label);
@@ -2185,12 +2161,11 @@
     text-transform: var(--case-label);
   }
 
-  .site-hero .site-lead {
-    max-width: 36em;
+  .site-intro .site-lead {
     margin-top: var(--space-3);
   }
 
-  .site-hero__acts {
+  .site-intro__acts {
     margin-top: var(--space-5);
   }
 
@@ -2218,6 +2193,73 @@
   .site-facts span {
     color: var(--muted);
     font: var(--weight-regular) var(--text-xs) / var(--leading-xs) var(--font-body);
+  }
+
+  /* 开头的产品图：两块整页并排，下面一句说明 */
+  .site-plate {
+    margin: 0 0 var(--space-8);
+  }
+
+  .site-plate figcaption,
+  .site-figure__note {
+    max-width: 720px;
+    margin: var(--space-3) 0 0;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-sm);
+  }
+
+  .site-plate__name {
+    font-size: var(--text-xs);
+  }
+
+  .site-chapter {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-5) var(--space-8);
+    align-items: start;
+    padding-block: var(--space-8) calc(var(--space-8) * 2);
+    border-top: 1px solid var(--line);
+  }
+
+  /* 文字一栏跟着滚：例子比文字长时，读到哪都看得见这一章在说什么 */
+  .site-chapter__text {
+    position: sticky;
+    top: calc(56px + var(--space-6));
+    max-width: 32em;
+  }
+
+  .site-chapter__no span {
+    margin-inline-end: var(--space-2);
+    color: var(--ink);
+    font-family: var(--font-mono);
+  }
+
+  .site-chapter .site-h2 {
+    margin: 0 0 var(--space-3);
+    padding-top: 0;
+  }
+
+  .site-chapter .site-p {
+    margin: 0 0 var(--space-3);
+  }
+
+  .site-chapter__figure {
+    min-width: 0;
+  }
+
+  /* 最后一章是整面组件墙：文字在上，墙铺满版面框 */
+  .site-chapter[data-figure="wall"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-chapter[data-figure="wall"] .site-chapter__text {
+    position: static;
+    max-width: 720px;
+  }
+
+  .site-chapter[data-figure="wall"] .site-chapter__figure {
+    display: none;
   }
 
   /* 动手试：上面一条开关，下面的舞台自己带 data-theme / data-corners / data-finish / data-density（局部外观） */
@@ -2292,37 +2334,6 @@
     border-top: 1px solid var(--line);
   }
 
-  .site-try__note {
-    margin: var(--space-2) 0 0;
-    color: var(--muted);
-    font-size: var(--text-xs);
-    line-height: var(--leading-sm);
-  }
-
-  /* 首页的一段：标题、一句说明，下面是内容；段和段之间一条线 */
-  .site-band {
-    padding-block: var(--space-8);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .site-band:last-child {
-    border-bottom: 0;
-  }
-
-  .site-band__head {
-    margin-bottom: var(--space-5);
-  }
-
-  .site-band__head .site-h2 {
-    margin: 0 0 var(--space-2);
-    padding-top: 0;
-  }
-
-  .site-band__head .site-p {
-    max-width: 720px;
-    margin: 0;
-  }
-
   /* 一把尺子：四档，每档一排同样的四种控件。上下两条虚线正好贴着控件的顶和底，左边写高度；移上去那一档变成实线、墨色 */
   .site-ruler {
     display: grid;
@@ -2375,13 +2386,54 @@
     min-width: 96px;
   }
 
+  /* 反馈：三格，每格一个能点的小例子，下面一句说明它替你做了什么 */
+  .site-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  .site-details__cell {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-width: 0;
+    padding: var(--inset-md-y) var(--inset-md);
+  }
+
+  .site-details__cell + .site-details__cell {
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .site-details__stage {
+    display: grid;
+    place-items: center;
+    min-height: calc(var(--space-8) * 4);
+  }
+
+  .site-details__field {
+    width: 100%;
+  }
+
+  /* 三种写法：标签页切代码 */
+  .site-codeset .site-code {
+    margin-top: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+  }
+
   @media (max-width: 1024px) {
-    .site-hero {
+    .site-chapter {
       grid-template-columns: minmax(0, 1fr);
+      padding-block: var(--space-6) var(--space-8);
+    }
+
+    .site-chapter__text {
+      position: static;
     }
   }
 
-  /* 手机上一排放不下四种：只留按钮和输入框，右边的标注也收起来 */
+  /* 手机上：尺子一排放不下四种，只留按钮和输入框；反馈三格竖着排 */
   @media (max-width: 640px) {
     .site-ruler__row {
       grid-template-columns: var(--space-8) minmax(0, 1fr);
@@ -2397,11 +2449,20 @@
       min-width: 0;
       flex: 1;
     }
+
+    .site-details {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .site-details__cell + .site-details__cell {
+      border-inline-start: 0;
+      border-top: 1px solid var(--line);
+    }
   }
 
-  /* 触屏上控件统一长到 44 高（TOUCH-REVIEW-PLAN），四档量不出来：这一段不放 */
+  /* 触屏上控件统一长到 44 高（TOUCH-REVIEW-PLAN），四档量不出来：这一章不放 */
   @media (pointer: coarse) {
-    .site-band:has(> .site-ruler) {
+    .site-chapter[data-figure="ruler"] {
       display: none;
     }
   }
