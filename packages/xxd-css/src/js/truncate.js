@@ -53,7 +53,12 @@ export function initTruncation(root, signal) {
           if (fit) todo.add(fit);
           for (const n of r.addedNodes) if (n.nodeType === 1) [n, ...n.querySelectorAll(FIT)].forEach((x) => x.matches(FIT) && todo.add(x));
         }
-        todo.forEach((el) => (watch(state, el), fitText(el)));
+        // 不当场量：这时页面刚改完，一量就逼浏览器整页重排一次。重新观察一下，尺寸观察会在浏览器自己排版之后报一次（尺寸没变也报），在那里量。
+        todo.forEach((el) => {
+          state.seen.add(el);
+          state.resize.unobserve(el);
+          state.resize.observe(el);
+        });
       }).observe(root, { subtree: true, childList: true, characterData: true });
     }
   }
