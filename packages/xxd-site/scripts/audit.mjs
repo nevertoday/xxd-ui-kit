@@ -26,7 +26,8 @@
 //   17. 截断（TRUNCATION-REVIEW-PLAN D96）：长文字不硬裁、内容和数字不省略、省略的悬停能看到全文、字不互相压；React 不伸出格子。
 //   22. 点了有没有结果（FEEDBACK-ALIGN-PLAN D182）：组件页、模式页每个演示（原生和 React）里能点的都点一下，0 / 100 / 1100ms 取样：
 //       1.1 秒内看不到变化、焦点掉到 body、进行中在 150ms 前露出来、toast 时长短于 D87、React 出错的 toast 不是 assertive。
-// 用法：pnpm --filter @xxd/site build && pnpm --filter @xxd/site run audit [--only=axe|long|shadow|forced|en|polish|overlay|smoke|sr|parity|spec|inset|contrast|focus|motion|states|trunc|form|dark|touch|chart|diagram|sizes|feedback]
+//   23. 重排：xxd.js 初始化时 JS 逼浏览器同步排版的次数不随示例份数涨（循环里边写边量，每个实例重排一次）。
+// 用法：pnpm --filter @xxd/site build && pnpm --filter @xxd/site run audit [--only=axe|long|shadow|forced|en|polish|overlay|smoke|sr|parity|spec|inset|contrast|focus|motion|states|trunc|form|dark|touch|chart|diagram|sizes|feedback|reflow]
 // 需要 Chromium：CHROME_EXE=<chrome-headless-shell 路径>（缺省用 Playwright 自带的）。
 import { createServer } from "node:http";
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -52,7 +53,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": 
 const PAGES = {
   "/__audit/long": () => longPage(),
   "/__audit/hostile": () => hostilePage(),
-  "/__audit/cells": (q) => cellsPage(q.get("lang"), Number(q.get("w"))),
+  "/__audit/cells": (q) => cellsPage(q.get("lang"), Number(q.get("w")), Number(q.get("k") || 1)),
   "/__audit/smoke": () => smokePage(),
 };
 const server = createServer((req, res) => {
@@ -353,14 +354,15 @@ const POLISH = readFileSync(join(root, "scripts/polish.js"), "utf8");
 // 侧栏本身是 232px 的桌面组件，比它窄的格子里本来就该折叠；图表要 ECharts，格子里没有
 const POLISH_EXEMPT = new Set(["Sidebar", "Chart"]);
 
-async function cellsPage(lang, w) {
+async function cellsPage(lang, w, copies = 1) {
   const reg = JSON.parse(readFileSync(join(pkgs, "xxd-css/registry.json"), "utf8")).components;
   const pat = JSON.parse(readFileSync(join(pkgs, "xxd-css/patterns.json"), "utf8")).patterns;
   const en = await import(pathToFileURL(join(pkgs, "xxd-css/registry.en.js")).href);
   const enp = await import(pathToFileURL(join(pkgs, "xxd-css/patterns.en.js")).href);
   // 每个格子里的 id 加上序号，几个示例放在一页上也不会互相抢（对话框、tab、sheet 都按 id 找）
   const uniq = (m, i) => m.replace(/\b(id|for|aria-controls|aria-labelledby|data-sidebar-sub|data-submenu|data-xxd-dialog-open|data-xxd-sheet-open|data-xxd-panel-open|data-xxd-menu|data-xxd-popover|data-xxd-sidebar-toggle|data-copy-target)="([^"]+)"/g, (_, a, v) => `${a}="${v.split(" ").map((x) => (x.startsWith("#") ? x.replace(/^#([\w-]+)/, `#$1-${i}`) : `${x}-${i}`)).join(" ")}"`).replace(/getElementById\("([\w-]+)"\)/g, `getElementById("$1-${i}")`);
-  const cells = [...reg, ...pat].filter((c) => !POLISH_EXEMPT.has(c.name)).map((c, i) => {
+  const all = [...reg, ...pat].filter((c) => !POLISH_EXEMPT.has(c.name));
+  const cells = Array.from({ length: copies }, () => all).flat().map((c, i) => {
     const isPat = pat.includes(c);
     const e = (isPat ? enp.patterns : en.components)[c.name] ?? {};
     const markup = lang === "en" ? e.markup ?? c.markup : c.markup;
@@ -596,6 +598,7 @@ function smokePage() {
 <body class="xxd-page">
   <button id="kumo" class="font-medium">Kumo 风格的按钮</button>
   <dialog class="xxd-dialog" id="dlg"><div class="xxd-dialog__body">居中？</div></dialog>
+  <div id="tw" style="width:900px"><div class="xxd-table-wrap"><table class="xxd-table" style="min-width:800px"><tr>${"<td>内容</td>".repeat(8)}</tr></table></div></div>
 </body></html>`;
 }
 
@@ -620,9 +623,17 @@ async function smokeAudit() {
     await window.XxdExtension.mountXxdUI(host, { cssText: ":host{}", install: false });
     const s = getComputedStyle(host);
     out.host定位 = `${s.position} ${s.right} ${s.zIndex} ${s.display}`;
+    // 表格装得下时右边没有阴影；窗口变窄、表格要横着滚了，右边的阴影要出来（以前只在加载和滚动时量）
+    const wrap = document.querySelector("#tw .xxd-table-wrap");
+    const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await frames();
+    const wide = wrap.hasAttribute("data-scrollable-end");
+    document.getElementById("tw").style.width = "300px";
+    await frames();
+    out.表格变窄后右边有阴影 = !wide && wrap.hasAttribute("data-scrollable-end");
     return out;
   });
-  const expect = { 工具类盖得住xxd: "500", 对话框居中: true, host定位: "fixed 16px 2147483000 block" };
+  const expect = { 工具类盖得住xxd: "500", 对话框居中: true, host定位: "fixed 16px 2147483000 block", 表格变窄后右边有阴影: true };
   for (const [k, v] of Object.entries(expect)) if (r[k] !== v) fail("冒烟", `${k}：期望 ${JSON.stringify(v)}，实际 ${JSON.stringify(r[k])}`);
   for (const e of errors) fail("冒烟", `脚本错误 ${e}`);
   await ctx.close();
@@ -705,6 +716,37 @@ async function smokeAudit() {
     await c.close();
   }
   console.log("冒烟：层叠层顺序、reset 下的对话框、注入宿主的定位；首页 1000–2600 宽都排得完；顶栏 821–2600 宽中英都排得下、各项对齐页面的列，左栏只列当前栏目");
+}
+
+/* ── 23. 重排（2026-12-06）：xxd.js 初始化时不许一个组件一个组件地逼浏览器重排（循环里边写属性边量尺寸）。
+ * 同一页放 1 份和 3 份全部示例，数 JS 引起的同步排版；份数多了次数跟着涨，就是有循环在边写边量。量尺寸挪到尺寸观察里，或者先量完再写。 */
+async function reflowAudit() {
+  const count = async (copies) => {
+    const tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const cdp = await tab.context().newCDPSession(tab);
+    const events = [];
+    cdp.on("Tracing.dataCollected", (e) => events.push(...e.value));
+    const done = new Promise((r) => cdp.once("Tracing.tracingComplete", r));
+    await cdp.send("Tracing.start", { categories: "devtools.timeline,disabled-by-default-devtools.timeline.stack", transferMode: "ReportEvents" });
+    await tab.goto(`${origin}/__audit/cells?w=360&k=${copies}`, { waitUntil: "load" });
+    await tab.waitForTimeout(500);
+    await cdp.send("Tracing.end");
+    await done;
+    await tab.close();
+    const sites = new Map();
+    for (const e of events) {
+      const f = e.name === "Layout" && e.args?.beginData?.stackTrace?.[0];
+      if (!f) continue;
+      const key = `${f.url.split("/").pop()}:${f.lineNumber}:${f.columnNumber}（${f.functionName || "匿名"}）`;
+      sites.set(key, (sites.get(key) ?? 0) + 1);
+    }
+    return sites;
+  };
+  const one = await count(1);
+  const three = await count(3);
+  for (const [site, n] of three) if (n > (one.get(site) ?? 0) + 1) fail("重排", `${site} 初始化时逼浏览器重排：示例 1 份 ${one.get(site) ?? 0} 次，3 份 ${n} 次（循环里边写边量）`);
+  const total = (m) => [...m.values()].reduce((a, b) => a + b, 0);
+  console.log(`重排：全部示例 1 份时 JS 逼了 ${total(one)} 次排版，3 份时 ${total(three)} 次`);
 }
 
 /* ── 9. 读屏：键盘走关键流程，读无障碍树和播报区（scripts/sr.mjs） ── */
@@ -2291,7 +2333,7 @@ async function feedbackAudit() {
   console.log(`反馈：${list.length} 页、${clicked} 个操作点了一遍（原生 + React），量了 ${checkedToasts} 张 toast 的时长`);
 }
 
-const sections = { sizes: sizesAudit, axe: axeAudit, long: longAudit, shadow: hostileAudit, forced: forcedAudit, en: englishAudit, polish: polishAudit, overlay: overlayAudit, smoke: smokeAudit, sr: srSection, parity: paritySection, spec: specSection, inset: insetAudit, contrast: contrastAudit, focus: focusAudit, motion: motionAudit, states: statesAudit, trunc: truncAudit, form: formAudit, dark: darkAudit, touch: touchAudit, chart: chartAudit, diagram: diagramAudit, feedback: feedbackAudit };
+const sections = { sizes: sizesAudit, axe: axeAudit, long: longAudit, shadow: hostileAudit, forced: forcedAudit, en: englishAudit, polish: polishAudit, overlay: overlayAudit, smoke: smokeAudit, sr: srSection, parity: paritySection, spec: specSection, inset: insetAudit, contrast: contrastAudit, focus: focusAudit, motion: motionAudit, states: statesAudit, trunc: truncAudit, form: formAudit, dark: darkAudit, touch: touchAudit, chart: chartAudit, diagram: diagramAudit, feedback: feedbackAudit, reflow: reflowAudit };
 // --only 拼错了：以前一项都不跑，照样打印「全部通过」、退出码 0
 if (only && !Object.hasOwn(sections, only)) {
   console.error(`没有叫 ${only} 的检查。可以用：${Object.keys(sections).join(" ")}`);

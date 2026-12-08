@@ -31,6 +31,10 @@
     background: var(--accent-bg);
   }
 
+  :where([data-xxd-drop]) {
+    position: relative;
+  }
+
   .xxd-dropveil {
     position: absolute;
     inset: 8px;

@@ -99,6 +99,8 @@
   .site-search {
     display: inline-flex;
     flex: 0 1 240px;
+    /* 能缩：英文的栏目名长，1181 宽时搜索框缩不下去会伸进目录那一列、压住第一个图标（占位字在末尾省略） */
+    min-width: 0;
     margin-left: auto;
     align-items: center;
     gap: var(--space-2);
@@ -394,6 +396,11 @@
   /* 正文 */
   .site-head {
     margin-bottom: var(--space-8);
+  }
+
+  /* 顶上那行小字是会折行的 12 / 20，左栏、目录的组名是一行的 12 / 16：往上提半个行距差，三列的第一行字在一条线上（G13） */
+  .site-head > .xxd-text[data-variant="caption"]:first-child {
+    margin-top: calc((var(--leading-xs) - var(--leading-sm)) / 2);
   }
 
   .site-head .xxd-text[data-variant="display"] {

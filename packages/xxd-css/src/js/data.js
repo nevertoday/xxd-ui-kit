@@ -27,9 +27,12 @@ const COL_MIN = 48;
 const COL_MAX = 800;
 /** 拖列宽的把手：键盘也能用（role=separator，← → 每次 16px，Home / End 最窄 / 最宽，双击恢复）。 */
 function initColumnResizers(root) {
-  for (const h of root.querySelectorAll(".xxd-th-resize")) {
-    const th = h.closest("th");
-    if (!th) continue;
+  // 先把列宽都量完再写属性（同上，边量边写每列重排一次）
+  const handles = [...root.querySelectorAll(".xxd-th-resize")]
+    .map((h) => [h, h.closest("th")])
+    .filter(([, th]) => th)
+    .map(([h, th]) => [h, th, Math.round(th.getBoundingClientRect().width)]);
+  for (const [h, th, width] of handles) {
     h.setAttribute("role", "separator");
     h.setAttribute("aria-orientation", "vertical");
     h.tabIndex = 0;
@@ -37,7 +40,7 @@ function initColumnResizers(root) {
     if (!h.hasAttribute("aria-label")) h.setAttribute("aria-label", t("resizeColumn", { name }, th));
     h.setAttribute("aria-valuemin", String(COL_MIN));
     h.setAttribute("aria-valuemax", String(COL_MAX));
-    h.setAttribute("aria-valuenow", String(Math.round(th.getBoundingClientRect().width) || COL_MIN));
+    h.setAttribute("aria-valuenow", String(width || COL_MIN));
   }
 }
 
@@ -70,7 +73,9 @@ function watchStickyEdges(wrap) {
     wrap.toggleAttribute("data-scrolled-x", wrap.scrollLeft > 0);
     wrap.toggleAttribute("data-scrollable-end", wrap.scrollWidth - wrap.clientWidth - wrap.scrollLeft > 1);
   };
-  update();
+  // 尺寸观察：第一次在排版之后量（不当场逼重排），窗口变窄、表格变宽以后右边的阴影也跟着出来
+  if (typeof ResizeObserver === "function") new ResizeObserver(update).observe(wrap);
+  else update();
   wrap.addEventListener("scroll", update, { passive: true });
 }
 

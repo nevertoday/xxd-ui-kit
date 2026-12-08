@@ -577,6 +577,9 @@ describe("O4 小小东模式", () => {
     expect(onFiles).toHaveBeenCalledWith([file]);
     expect(target.querySelector(".xxd-dropveil").hasAttribute("data-open")).toBe(false);
     off();
+    expect(target.querySelector(".xxd-dropveil")).toBe(null);
+    expect(target.hasAttribute("data-xxd-drop")).toBe(false);
+    expect(target.getAttribute("style")).toBe(null);
   });
 
   it("状态行：有字显示、一个动作；空字符串藏起来", () => {

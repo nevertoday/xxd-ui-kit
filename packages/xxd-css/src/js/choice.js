@@ -74,8 +74,9 @@ export function initChoices(root) {
       ink.setAttribute("aria-hidden", "true");
       list.append(ink);
     }
-    moveInk(list);
+    // 尺寸观察第一次报在浏览器排版之后、画之前：在那里量，不在这里一个一个逼浏览器重排
     if (typeof ResizeObserver === "function" && firstTime(inkWatched, list)) new ResizeObserver(() => moveInk(list)).observe(list);
+    else moveInk(list);
   }
   for (const group of root.querySelectorAll("[data-xxd-segmented]")) {
     group.setAttribute("role", "radiogroup");

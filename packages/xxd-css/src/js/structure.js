@@ -53,16 +53,19 @@ export function initStructure(root) {
     }
   }
   // 拖侧栏宽度的把手：键盘也能用
-  for (const h of root.querySelectorAll("[data-sidebar-resize]")) {
-    const sidebar = h.closest("[data-xxd-sidebar]");
-    if (!sidebar) continue;
+  // 先把宽度都量完再写属性：边量边写，每个把手都要逼浏览器重排一次
+  const handles = [...root.querySelectorAll("[data-sidebar-resize]")]
+    .map((h) => [h, h.closest("[data-xxd-sidebar]")])
+    .filter(([, sidebar]) => sidebar)
+    .map(([h, sidebar]) => [h, sidebar, Math.round(sidebar.getBoundingClientRect().width)]);
+  for (const [h, sidebar, width] of handles) {
     h.setAttribute("role", "separator");
     h.setAttribute("aria-orientation", "vertical");
     h.tabIndex = 0;
     if (!h.hasAttribute("aria-label")) h.setAttribute("aria-label", t("resizeSidebar", null, sidebar));
     h.setAttribute("aria-valuemin", String(Number(sidebar.dataset.min) || 200));
     h.setAttribute("aria-valuemax", String(Number(sidebar.dataset.max) || 400));
-    h.setAttribute("aria-valuenow", String(Math.round(sidebar.getBoundingClientRect().width) || Number(sidebar.dataset.min) || 200));
+    h.setAttribute("aria-valuenow", String(width || Number(sidebar.dataset.min) || 200));
   }
   for (const list of root.querySelectorAll(".xxd-tabs")) watchTabsOverflow(list);
   for (const crumbs of root.querySelectorAll(".xxd-breadcrumbs[data-collapse]")) collapseBreadcrumbs(crumbs);

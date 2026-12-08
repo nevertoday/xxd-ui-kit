@@ -18,8 +18,10 @@ export function bindDrop(target, { onFiles, onText, veil = t("dropVeil", null, t
     veilEl.className = "xxd-dropveil";
     veilEl.setAttribute("aria-hidden", "true");
     target.append(veilEl);
-    if (getComputedStyle(target).position === "static") target.style.position = "relative";
   }
+  // 遮罩按它定位：CSS 里 :where([data-xxd-drop]) 给 relative（零优先级，作者自己写的定位照旧）。
+  // 以前在这里读 getComputedStyle 再写行内样式：每调用一次逼浏览器排一次，解绑以后行内的 relative 还留在作者的元素上
+  target.setAttribute("data-xxd-drop", "");
   veilEl.textContent = veil;
   const show = (on) => {
     veilEl.toggleAttribute("data-open", on);
@@ -69,6 +71,7 @@ export function bindDrop(target, { onFiles, onText, veil = t("dropVeil", null, t
     target.removeEventListener("drop", drop);
     doc.removeEventListener("paste", paste);
     veilEl.remove();
+    target.removeAttribute("data-xxd-drop");
   };
 }
 
