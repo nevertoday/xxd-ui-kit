@@ -452,15 +452,15 @@
     margin: 0;
   }
 
-  /* 段距：段落之间 16px；代码块、引用、列表、表格、图前后都是 20px（设计师评审 V3-6：以前代码块像挂在段落上）。
-     标题的上距更大、和自己的内容靠得更近，写在后面的规则里 */
-  .xxd-prose > * + * {
-    margin-top: var(--space-4);
+  /* 段距（PROSE-RHYTHM-PLAN）：块和块之间只有一个数 --read-gap-block，段落、列表、代码块、引用、表格、图、提示框都一样。
+     标题的上距更大、和自己的内容靠得更近，写在后面的规则里。
+     标签页的面板（.xxd-tabpanel）里是同一篇正文，用同一套间距；面板自己的第一块贴着标签条，不加上距 */
+  .xxd-prose .xxd-tabpanel > * {
+    margin: 0;
   }
 
-  .xxd-prose > * + :is(pre, blockquote, table, figure, ul, ol, img, video),
-  .xxd-prose > :is(pre, blockquote, table, figure, ul, ol, img, video) + * {
-    margin-top: var(--space-5);
+  :is(.xxd-prose, .xxd-prose .xxd-tabpanel) > * + * {
+    margin-top: var(--read-gap-block);
   }
 
   .xxd-prose h1,
@@ -484,19 +484,30 @@
   }
 
   .xxd-prose h2 {
-    margin-top: var(--space-8);
     font-size: var(--text-xl);
   }
 
   .xxd-prose h3 {
-    margin-top: var(--space-6);
     font-size: var(--text-lg);
     line-height: var(--leading-md);
   }
 
-  .xxd-prose h2 + *,
-  .xxd-prose h3 + * {
-    margin-top: var(--space-2);
+  /* 标题：上方按层级留宽（节 56、小节 40），下方贴着自己的正文（12、8）。分隔线上下和小节一样 */
+  :is(.xxd-prose, .xxd-prose .xxd-tabpanel) > * + h2 {
+    margin-top: var(--read-gap-section);
+  }
+
+  :is(.xxd-prose, .xxd-prose .xxd-tabpanel) > * + :is(h3, hr),
+  :is(.xxd-prose, .xxd-prose .xxd-tabpanel) > hr + * {
+    margin-top: var(--read-gap-sub);
+  }
+
+  :is(.xxd-prose, .xxd-prose .xxd-tabpanel) > :is(h1, h2) + * {
+    margin-top: var(--read-gap-head);
+  }
+
+  :is(.xxd-prose, .xxd-prose .xxd-tabpanel) > h3 + * {
+    margin-top: var(--read-gap-item);
   }
 
   .xxd-prose a {
@@ -532,7 +543,7 @@
   }
 
   .xxd-prose :is(ul, ol):not([class]) > li + li {
-    margin-top: var(--space-1);
+    margin-top: var(--read-gap-item);
   }
 
   .xxd-prose blockquote {
@@ -543,7 +554,6 @@
 
   .xxd-prose hr {
     height: 1px;
-    margin: var(--space-6) 0;
     border: 0;
     background: var(--accent-border);
   }

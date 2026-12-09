@@ -40,6 +40,7 @@
    失败能重试、读屏听得到，设置说存没存上，焦点不掉到 body，禁用说为什么；audit 加 `--only=feedback`（真的点一遍），「细节」加「控件和标题不在一条线」；D171–D182）。
    2026-11-13：`EN-TYPE-PLAN.md`（英文页的字：整屏标题和导语用系统衬线 500、-0.01em，表头这类一行的小标签用等宽大写 11 / 16、+0.08em；控件、正文、中文页都不动；
    都在 `tokens.css` 的 `:lang(en)` 块里换值，组件只写 `--font-title` / `--weight-title` / `--tracking-title` / `--font-label` / `--text-label` / `--case-label` / `--tracking-label`；对照门禁加比字体、字距、大小写；D183–D194）。
+   2026-12-09：`PROSE-RHYTHM-PLAN.md`（读长文的间距：`--read-gap-*` 只给 `.xxd-prose`，块和块之间只有一个数 24，标题上方 56 / 40、下方 12 / 8；D195–D198）。
 2. `docs/DESIGN-PRINCIPLES.md` —— 审美宪法。任何视觉决定都要能对应到其中一条；对应不上就先问。
 3. 改 Kumo 组件前读 `docs/upstream/KUMO-AGENTS.md` 和 `packages/kumo/AGENTS.md`（上游的工程约定仍然有效）。
 
