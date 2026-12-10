@@ -1,13 +1,9 @@
 // 对标 Phosphor：communications（沟通）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
-import { bubble, circle, disc, draw, frame, path, phone, rect, smallStar } from "../shapes.js";
+import { bubble, circle, crossAt, disc, draw, frame, handset, path, phone, rect, roundBubble, slash, smallStar } from "../shapes.js";
 
 // —— 这一批共用的底子（shapes.js 里没有，按同样的坐标在这里画一份，不改 shapes.js）——
-// 圆气泡：和核心图标 MessageCircle 同一条路径，变体在它上面加笔画
-const roundBubble = "M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z";
 // 爱心：和核心图标 Heart 同一条路径
 const heart = "M12 20 4.5 12.5a4.8 4.8 0 0 1 6.8-6.8l.7.7.7-.7a4.8 4.8 0 0 1 6.8 6.8Z";
-// 听筒缩到左下角（shapes.js 的 phone 按 0.68 缩），右上 13–22 让给修饰符
-const handset = "M4.5 9.5H7l1.5 3.5-2 1a7.5 7.5 0 0 0 4 4l1-2 3.5 1.5V20a1.5 1.5 0 0 1-1.5 1.5A11.5 11.5 0 0 1 3 11a1.5 1.5 0 0 1 1.5-1.5Z";
 // 通讯簿：书脊在左，封面上一个人
 const addressBook = [rect(6.5, 3.5, 13, 17), path("M10 3.5v17"), circle(14.5, 10, 2), path("M11.5 16.5a3 3 0 0 1 6 0")];
 // 戏剧面具：上沿是直的，下半是半圆；眼窝两点
@@ -19,10 +15,10 @@ export const NODES = {
   Browsers: draw("M18 4H5v13", rect(8.5, 7.5, 12, 13), "M8.5 11.5h12"),
   MessageSquareDots: draw(bubble, "M8 10.5h.01M12 10.5h.01M16 10.5h.01"),
   // 斜线走过的地方把气泡断开（照 CalendarOff），不然整块看着像一面旗
-  MessageSquareOff: draw("M6 4h14.5v13h-3", "M15.5 17H9l-5.5 4V5.5", "m3 3 18 18"),
+  MessageSquareOff: draw("M6 4h14.5v13h-3", "M15.5 17H9l-5.5 4V5.5", slash),
   MessageCircleDots: draw(roundBubble, "M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"),
   MessageCircleText: draw(roundBubble, "M8 9.5h8M8 13.5h5"),
-  MessageCircleOff: draw(roundBubble, "m3 3 18 18"),
+  MessageCircleOff: draw(roundBubble, slash),
   // 两个圆气泡：后面那个在左上角画全，前面那个只画露出来的一段（尾巴朝右下）
   MessagesCircle: draw("M9 3.5a5.5 5.5 0 0 0-4.8 8.2L3.5 15l3-.7A5.5 5.5 0 1 0 9 3.5Z", "M14.5 9.5A5.5 5.5 0 0 1 19.8 17.7L20.5 20.5 17.7 19.8A5.5 5.5 0 0 1 9.5 14.5"),
   HashStraight: draw("M4 9h16M4 15h16M9.5 3.5v17M14.5 3.5v17"),
@@ -39,7 +35,7 @@ export const NODES = {
   Peace: [disc, path("M12 3.5v17M6.5 17.5 12 12l5.5 5.5")],
   PhoneIncoming: draw(handset, "m20.5 3.5-5 5m0-4.5v4.5H20"),
   PhoneOutgoing: draw(handset, "m15.5 8.5 5-5m-4.5 0H20.5V8"),
-  PhoneX: draw(handset, "m16 4 5 5m0-5-5 5"),
+  PhoneX: draw(handset, crossAt(16, 4)),
   PhonePlus: draw(handset, "M18.5 3.5V8.5M16 6h5"),
   PhonePause: draw(handset, "M17 3.5v5M20.5 3.5v5"),
   PhoneTransfer: draw(handset, "M15 4.5h6m-2-2 2 2-2 2M21 9h-6m2-2-2 2 2 2"),
@@ -61,7 +57,7 @@ export const NODES = {
   StarAndCrescent: draw("M14.8 5.9A7.5 7.5 0 1 0 14.8 18.1A6.15 6.15 0 1 1 14.8 5.9Z", smallStar(18, 11, 0.38)),
   StarHalf: draw("M12 3 9.2 8.8 2.8 9.7 7.4 14.2 6.3 20.5 12 17.5Z"),
   StarOfDavid: draw("m12 2.5 8 14H4Z", "M4 7.5h16l-8 14Z"),
-  WebcamOff: [circle(12, 10, 7), path("M12 17v4M8 21h8"), path("m3 3 18 18")],
+  WebcamOff: [circle(12, 10, 7), path("M12 17v4M8 21h8"), slash],
   YinYang: [disc, path("M12 3.5a4.25 4.25 0 0 1 0 8.5 4.25 4.25 0 0 0 0 8.5"), path("M12 7.75h.01M12 16.25h.01")],
 };
 

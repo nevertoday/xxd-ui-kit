@@ -1,5 +1,5 @@
 // 对标 Phosphor：maps & travel（地图和出行）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
-import { circle, draw, fmt, path, rect } from "../shapes.js";
+import { circle, draw, fmt, path, rect, slash } from "../shapes.js";
 
 // 飞机：一个多边形（机头朝上、原点在机身中心），转角度、按比例缩小，坐标落回半像素。
 // 倾斜 / 起飞 / 降落 / 滑行共用这一个底子，不复制路径。
@@ -48,7 +48,7 @@ export const NODES = {
   GasPump: draw("M5.5 20.5V3.5H14v17", "M14 9.5h3.5v11", "M4 20.5h15"),
   GlobeStand: [circle(12, 9.5, 6.5), path("M5.5 9.5h13"), path("M12 3c-3.6 3.6-3.6 8.8 0 13 3.6-3.6 3.6-8.8 0-13Z"), path("M12 16v3.5M8 19.5h8")],
   GlobeX: [circle(10, 10, 6.5), path("M3.5 10h13"), path("M10 3.5c-3.6 3.6-3.6 8.8 0 13 3.6-3.6 3.6-8.8 0-13Z"), path("m15.5 15.5 5.5 5.5m0-5.5-5.5 5.5")],
-  LocateOff: [circle(12, 12, 6.5), path("M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"), path("m3 3 18 18")],
+  LocateOff: [circle(12, 12, 6.5), path("M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"), slash],
   GraduationCap: draw("m2.5 8.5 9.5-4 9.5 4-9.5 4Z", "M7 10.5V15l5 2 5-2v-4.5", "M19.5 9.5v6m0 1.5h.01"),
   Headlights: draw("M4.5 6.5h3.5a7.5 7.5 0 0 1 0 11H4.5Z", "M13 9h5M13 12h6M13 15h5"),
   Hospital: draw("M4.5 20.5V3.5h15v17", "M12 7v5M9.5 9.5h5", "M10 20.5V16h4v4.5"),

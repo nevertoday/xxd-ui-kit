@@ -1,5 +1,5 @@
 // 对标 Phosphor：office（办公）。ICON-PLAN P3 试点，2026-12-10。画法见 docs/maintainers/ICON-DRAWING.md。
-import { archiveBox, briefcase, cal, circle, draw, fileType, folder, page, path, pin, rect, smallStar, tray, trolley } from "../shapes.js";
+import { archiveBox, briefcase, cal, circle, draw, fileType, folder, page, path, pin, rect, slash, smallStar, tray, trolley } from "../shapes.js";
 
 export const NODES = {
   Bookmarks: draw("M4.5 7h11v13.5l-5.5-3.5-5.5 3.5Z", "M8 7V3.5h11.5V18l-4-2.5"),
@@ -15,7 +15,7 @@ export const NODES = {
   CalendarHeart: [...cal, path("M12 18l-2.8-2.8a1.75 1.75 0 0 1 2.45-2.45l.35.35.35-.35a1.75 1.75 0 0 1 2.45 2.45Z")],
   CalendarMinus: [...cal, path("M9 15.5h6")],
   CalendarStar: [...cal, smallStar(12, 15.5, 0.42)],
-  CalendarOff: draw("M9 5h11.5v11.5M3.5 9v11.5h12", "M16 3v4M3.5 10h4m5 0h8", "m3 3 18 18"),
+  CalendarOff: draw("M9 5h11.5v11.5M3.5 9v11.5h12", "M16 3v4M3.5 10h4m5 0h8", slash),
   FileC: fileType("C"),
   FileCSharp: fileType("C#"),
   FileCpp: fileType("C++"),
@@ -48,7 +48,7 @@ export const NODES = {
   FolderUser: draw(folder, circle(12, 11.5, 1.75), "M8.5 19.5a3.5 3.5 0 0 1 7 0"),
   Graph: draw(circle(6, 6, 2), circle(18, 8, 2), circle(8, 18, 2), circle(18.5, 18.5, 2), "M8 6.3L16 7.7M6.3 8L7.7 16M16.6 9.4L9.4 16.6M18.1 10L18.4 16.5"),
   Notepad: draw(rect(5, 5, 14, 15.5), "M8.5 3v4M12 3v4M15.5 3v4", "M8.5 11h7M8.5 14.5h7M8.5 18h4"),
-  PinOff: [...pin, path("m3 3 18 18")],
+  PinOff: [...pin, slash],
   InboxDown: [...tray, path("M12 3v9m-3.5-3.5L12 12l3.5-3.5")],
   InboxUp: [...tray, path("M12 12V3M8.5 6.5 12 3l3.5 3.5")],
 };

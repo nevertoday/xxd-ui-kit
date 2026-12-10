@@ -1,11 +1,10 @@
 // 对标 Phosphor：media（媒体）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
-import { circle, disc, draw, frame, lettering, path, rect, speaker } from "../shapes.js";
+import { circle, disc, draw, frame, lettering, path, rect, slash, speaker } from "../shapes.js";
 
 // 本批共用的底子。shapes.js 里没有的，在这里照同样的坐标画一份（几批同时在画，shapes.js 由维护者合并时再收）
 const cameraBody = path("M3.5 7.5h4l2-3h5l2 3h4v12h-17Z");          // 和核心 Camera 一样的机身
 const cameraCut = path("M14 19.5H3.5V7.5h4l2-3h5l2 3h1.5v4");        // 右下角让给修饰符（照 ImagePlus 的做法）
 const lens = circle(12, 13, 3.5);
-const slash = path("m3 3 18 18");                                    // 停用：照 MicOff / WifiOff
 const repeat = draw("M4 11V7h15m-3-3 3 3-3 3", "M20 13v4H5m3 3-3-3 3-3"); // 和核心 Repeat 一样的环
 const ear = draw("M8.5 20.5a3.5 3.5 0 0 1-3.5-3.5v-5a6.5 6.5 0 0 1 13 0c0 4-3.5 4.5-4.5 6.5-.8 1.6-1.6 2-3 2Z", "M9.5 12.5a2.5 2.5 0 0 1 4.5 1.5");
 // 两个连杆音符：加号 / 减号的底子，右下角 14.5–21.5 留给修饰符
@@ -23,7 +22,7 @@ export const NODES = {
   CameraRotate: [cameraBody, path("M15.5 12a3.5 3.5 0 1 0-1 3.5"), path("M15.5 9.5v2.5h-2.5")],
   CameraOff: [cameraBody, lens, slash],
   CassetteTape: [rect(3.5, 5.5, 17, 13), circle(8.5, 13, 2), circle(15.5, 13, 2), path("M6.5 9h11M10.5 13h3")],
-  CaptionsOff: draw("M8 5h13v10M3 9v10h13", "M6.5 11.5h4M6.5 15h6", "m3 3 18 18"),
+  CaptionsOff: draw("M8 5h13v10M3 9v10h13", "M6.5 11.5h4M6.5 15h6", slash),
   Ear: ear,
   EarOff: [...ear, slash],
   Eject: draw("m12 4.5 7.5 9.5h-15Z", "M4.5 18.5h15"),
@@ -57,7 +56,7 @@ export const NODES = {
   WaveSquare: draw("M3.5 17.5V6.5h5v11h5V6.5h5v11h2"),
   WaveTriangle: draw("m3.5 17 4.25-10 4.25 10 4.25-10 4.25 10"),
   Waveform: draw("M4 10v4M8 7v10M12 4.5v15M16 8v8M20 10.5v3"),
-  WaveformOff: draw("M4 10v4M8 8v8M12 5.5v13M16 9v6M20 10.5v3", "m3 3 18 18"),
+  WaveformOff: draw("M4 10v4M8 8v8M12 5.5v13M16 9v6M20 10.5v3", slash),
 };
 
 // 分类（meta.js 里 ICON_GROUPS 的 id）和中文关键词

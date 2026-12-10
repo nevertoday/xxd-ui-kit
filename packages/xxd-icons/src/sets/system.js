@@ -1,5 +1,5 @@
 // 对标 Phosphor：system（系统）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
-import { GLYPHS, battery, circle, cloud, disc, draw, fileType, monitor, path, rect, shield, shift, wifi } from "../shapes.js";
+import { GLYPHS, battery, circle, cloud, crossAt, disc, draw, fileType, monitor, path, rect, shield, shift, slash, wifi } from "../shapes.js";
 
 // 这一批的共用底子（shapes.js 没有的，照原样在这里画一份；几批同时在画，不改 shapes.js）
 // 竖电池：壳 + 顶上的小帽；横版用 shapes.js 的 battery
@@ -29,9 +29,6 @@ const mouseBody = path("M6 9a6 6 0 0 1 12 0v6a6 6 0 0 1-12 0Z");
 // top 是指尖的高度：摊开的手指尖高、攥起来的拳头指尖低，同一个轮廓
 const handAt = (top, crease) => draw(`M17 ${top}v${20.5 - top}h-7l-4.5-6.5L7 12.5l3 2.5V${top}Z`, `M13.5 ${top}v${crease}`);
 const hand = handAt(5.5, 7);
-// 叉：修饰符统一画在右下角（照核心 MailX、PackageX）
-const crossAt = (x, y, k = 5) => path(`m${x} ${y} ${k} ${k}m0-${k}-${k} ${k}`);
-const slash = path("m3 3 18 18");
 
 export const NODES = {
   BatteryHigh: [...battery, barsH(3)],
@@ -84,7 +81,7 @@ export const NODES = {
   HourglassLow: [...hourglass, path("M10 14.5h4")],
   LightbulbFilament: draw("M9 17v-2a6 6 0 1 1 6 0v2Z", "M9 20.5h6", "m10.5 14.5 1.5-3 1.5 3"),
   ZapAuto: [path("M10 3 4 10.5h5.5l-1 6 5.5-8h-4.5Z"), path(shift(GLYPHS.A[1], 16.5, 14.5))],
-  ZapOff: draw("M13 2.5 4.5 13.5H12l-1 8 8.5-11H12Z", "m3 3 18 18"),
+  ZapOff: draw("M13 2.5 4.5 13.5H12l-1 8 8.5-11H12Z", slash),
   MonitorUp: [...monitor, path("M12 13.5V7m-2.5 2.5L12 7l2.5 2.5")],
   MouseLeftClick: [mouseBody, path("M12 3.5v6.5H6.5")],
   MouseMiddleClick: [mouseBody, rect(10.5, 5.5, 3, 5)],
