@@ -51,13 +51,15 @@ const median = (xs) => {
   return s[Math.floor(s.length / 2)];
 };
 
-/** 墨量：比同类的中位数重 1.8 倍以上的报出来（线挤在一起，看起来比别的粗）。只有一两笔的（勾、减号、箭头尖）本来就轻，不查轻的。一样的外形：不是别名、也不在 SAME_ON_PURPOSE 里。 */
+/** 墨量：比同类的中位数重 1.8 倍以上的报出来（线挤在一起，看起来比别的粗）。同类都是细细两笔的（箭头）时，
+ *  拿全部图标的中位数当底：框里放个箭头和 SquarePlus 一样重，不算重。只有一两笔的（勾、减号、箭头尖）本来就轻，不查轻的。一样的外形：不是别名、也不在 SAME_ON_PURPOSE 里。 */
 export function iconFindings(measured) {
   const findings = [];
   const byGroup = {};
   for (const [name, m] of Object.entries(measured)) (byGroup[GROUP_OF[name] ?? "?"] ??= []).push([name, m.ink]);
+  const all = median(Object.values(measured).map((m) => m.ink));
   for (const [group, list] of Object.entries(byGroup)) {
-    const mid = median(list.map(([, ink]) => ink));
+    const mid = Math.max(median(list.map(([, ink]) => ink)), all);
     for (const [name, ink] of list) {
       if (ink > mid * 1.8 && !HEAVY_ON_PURPOSE.has(name)) findings.push(`${name} 比同类（${group}）重：墨量 ${(ink * 100).toFixed(1)}%，同类中位数 ${(mid * 100).toFixed(1)}%`);
     }
