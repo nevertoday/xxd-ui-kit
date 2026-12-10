@@ -1,6 +1,6 @@
 // 对标 Phosphor：finances（钱）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
 // 这一批是数学符号、数字牌子和几种图表：笔画少、形状大，16px 下也认得出。
-import { circle, disc, draw, fmt, frame, path, rect } from "../shapes.js";
+import { DIGITS9, circle, digit9, disc, draw, frame, path, rect } from "../shapes.js";
 
 // 图表的坐标轴：和 nodes.js 的 ChartLine / ChartBar 同一条
 const axes = "M4 3v17h17";
@@ -21,34 +21,14 @@ const superset = "M6.5 3.5h11v13h-11M6.5 19.5h11";
 // 「不」的那一撇，四个否定符号共用
 const slash = "m8 19.5 8-15";
 
-// 数字：和 shapes.js 的 GLYPHS 同一套笔画字形，重画在 5 × 9 的格子里。
-// （牌子里的数字要 9 高——圈的直径一半多一点；GLYPHS 是 6 高，乘 1.5 会把横竖的端点甩到四分之一像素上。）
+// 数字牌子：笔画字形和放大都在 shapes.js（DIGITS9 / digit9）。
 // 光秃秃的数字放大一倍（10 × 18），圈里、方框里的原样（5 × 9）。
 const CHARS = { Zero: "0", One: "1", Two: "2", Three: "3", Four: "4", Five: "5", Six: "6", Seven: "7", Eight: "8", Nine: "9" };
-const DIGITS = {
-  Zero: "M0 0H5V9H0ZM3.5 3 1.5 6", One: "M0 1.5 1.5 0H2.5V9M0 9H5", Two: "M0 0H5V4.5H0V9H5",
-  Three: "M0 0H5V9H0M1.5 4.5H5", Four: "M0 0V5H5M5 0V9", Five: "M5 0H0V4.5H3.5L5 6V7.5L3.5 9H0",
-  Six: "M5 0H0V9H5V4.5H0", Seven: "M0 0H5L1.5 9", Eight: "M0 0H5V9H0ZM0 4.5H5", Nine: "M5 4.5H0V0H5V9H0",
-};
-// 放大整数倍（只有整数倍，横竖的端点才还在半像素上）再摆到正中间
-const digit = (d, k) => {
-  let cmd = "";
-  let i = 0;
-  return path(d.replace(/[MLHVZ]|\d*\.?\d+/g, (t) => {
-    if (/[A-Z]/.test(t)) {
-      cmd = t;
-      i = 0;
-      return t;
-    }
-    const isY = cmd === "V" || (cmd !== "H" && i++ % 2 === 1);
-    return fmt(Number(t) * k + (isY ? 12 - 4.5 * k : 12 - 2.5 * k));
-  }));
-};
 const numbers = {};
-for (const [word, d] of Object.entries(DIGITS)) {
-  numbers[`Number${word}`] = [digit(d, 2)];
-  numbers[`NumberCircle${word}`] = [disc, digit(d, 1)];
-  numbers[`NumberSquare${word}`] = [frame, digit(d, 1)];
+for (const [word, d] of Object.entries(DIGITS9)) {
+  numbers[`Number${word}`] = [digit9(d, 2)];
+  numbers[`NumberCircle${word}`] = [disc, digit9(d, 1)];
+  numbers[`NumberSquare${word}`] = [frame, digit9(d, 1)];
 }
 
 export const NODES = {
@@ -84,7 +64,8 @@ export const NODES = {
   SupersetOf: draw(superset),
   NotSubsetOf: draw(subsetProper, slash),
   NotSupersetOf: draw(superset, slash),
-  Pi: draw("M4.5 6.5h15M9 6.5v13M15 6.5v13"),
+  // 两条腿往外撇，不然两根直竖加一道横看成 TT
+  Pi: draw("M4.5 6.5h15M8.5 6.5 7 19.5M15 6.5l1.5 13"),
   // 数字、圈里的数字、方框里的数字
   ...numbers,
 };

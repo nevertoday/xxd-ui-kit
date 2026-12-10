@@ -2,8 +2,8 @@
 import { circle, corners, disc, draw, frame, path, rect, smallStar } from "../shapes.js";
 
 // 这一批自己的共用底子（shapes.js 由维护者合并时再收）
-// 骰子：一个方框 + 点，点用极短的线段画
-const die = (pips) => [frame, path(pips)];
+// 骰子：一个方框 + 点。点用小圆画——极短的线段只有一个线宽粗，16px 下看不见
+const die = (...pips) => [frame, ...pips.map(([x, y]) => circle(x, y, 0.75))];
 // 扑克花色的柄：梅花和黑桃共用
 const suitStem = path("M12 15c0 2.75-1 4.5-2.5 5.5h5c-1.5-1-2.5-2.75-2.5-5.5");
 // 头盔的壳：半圆顶 + 平底（棒球盔加帽檐和护耳，橄榄球盔加面罩）
@@ -15,7 +15,7 @@ export const NODES = {
   BaseballHelmet: [helmetShell(5, 7), path("M2.5 16.5h19"), path("M7.5 16.5v3.5h4v-3.5")],
   Basketball: [disc, path("M12 3.5v17M3.5 12h17"), path("M6.5 5.6a9 9 0 0 1 0 12.8M17.5 5.6a9 9 0 0 0 0 12.8")],
   BeachBall: [disc, path("M12 3.5v17"), path("M12 3.5c-4.5 4.5-4.5 12.5 0 17M12 3.5c4.5 4.5 4.5 12.5 0 17")],
-  Bomb: [circle(10.5, 14, 7), path("M15.5 9c1-1.2 1.5-2.2 2.5-2.7"), smallStar(19.5, 5.5, 0.25)],
+  Bomb: [circle(12, 14.5, 6.5), rect(10, 6.5, 4, 2.5), path("M14 7c2 0 2.5-1 3-2"), smallStar(18.5, 4.5, 0.26)],
   Boules: [circle(8, 15, 6), circle(17.5, 15.5, 4.5), circle(14.5, 7, 2.5)],
   BowlingBall: [disc, path("M9.5 9.5h.01M14.5 9.5h.01M12 13.5h.01")],
   BoxingGlove: draw("M7 20.5v-9a5 5 0 0 1 10 0v9Z", "M17 13.5h1.5a2.5 2.5 0 0 1 0 5H17", "M7 17.5h10"),
@@ -25,12 +25,12 @@ export const NODES = {
   Cricket: [path("M10.6 5.6 13.4 8.4 6.9 14.9 4.1 12.1Z"), path("m12 7 4.5-4.5"), circle(17.5, 17.5, 3.5)],
   CrownCross: draw("m3.5 9.5 4 4 4.5-6.5 4.5 6.5 4-4-1.5 10.5h-14Z", "M12 7V3.5M10.5 5h3"),
   CubeFocus: [corners, path("m7.5 9.5 4.5-2.5 4.5 2.5v5L12 17l-4.5-2.5Z"), path("m7.5 9.5 4.5 2.5 4.5-2.5M12 12v5")],
-  DiceOne: die("M12 12h.01"),
-  DiceTwo: die("M8 8h.01M16 16h.01"),
-  DiceThree: die("M8 8h.01M12 12h.01M16 16h.01"),
-  DiceFour: die("M8 8h.01M16 8h.01M8 16h.01M16 16h.01"),
-  DiceFive: die("M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"),
-  DiceSix: die("M8 8h.01M16 8h.01M8 12h.01M16 12h.01M8 16h.01M16 16h.01"),
+  DiceOne: die([12, 12]),
+  DiceTwo: die([8, 8], [16, 16]),
+  DiceThree: die([8, 8], [12, 12], [16, 16]),
+  DiceFour: die([8, 8], [16, 8], [8, 16], [16, 16]),
+  DiceFive: die([8, 8], [16, 8], [12, 12], [8, 16], [16, 16]),
+  DiceSix: die([8, 8], [16, 8], [8, 12], [16, 12], [8, 16], [16, 16]),
   DiscoBall: [circle(12, 13.5, 7), path("M12 3v17.5"), path("M6 10h12M5 13.5h14M6 17h12")],
   Drone: [rect(9.5, 9.5, 5, 5), path("m7 7 2.5 2.5M17 7l-2.5 2.5M7 17l2.5-2.5M17 17l-2.5-2.5"), circle(5, 5, 2.8), circle(19, 5, 2.8), circle(5, 19, 2.8), circle(19, 19, 2.8)],
   FlyingSaucer: draw("M7.5 12.5a4.5 4.5 0 0 1 9 0", "M3.5 12.5h17l-3.5 4h-10Z", "M9.5 19.5h.01M14.5 19.5h.01"),
@@ -38,7 +38,7 @@ export const NODES = {
   FootballHelmet: [helmetShell(5, 7), path("M6 12.5H3v4h3M3 14.5h3")],
   Ghost: draw("M5 20.5V12a7 7 0 0 1 14 0v8.5l-3.5-2-3.5 2-3.5-2-3.5 2Z", "M9.5 11h.01M14.5 11h.01"),
   Golf: [circle(12, 8.5, 5), path("M9.5 14.5h5l-1.5 2v4m-2 0v-4l-1.5-2"), path("M4 20.5h16")],
-  Hockey: [path("M15 3.5h-2.5L9 16.5H4v2.5h8Z"), circle(18.5, 18.5, 2.5)],
+  Hockey: [path("M7 4 14 17.5h5"), circle(6.5, 17.5, 2.5)],
   Horse: [path("M6.5 20.5 9 14 4.5 11.5 6.5 8.5 10.5 10.5 12 6 15 9.5 16.5 11.5c1.5 3 1 6.5-1 9h-9Z"), path("M10.5 9.5h.01")],
   Joystick: [circle(12, 6, 3), path("M12 9v5.5"), path("M5.5 20.5 7.5 14.5h9l2 6Z")],
   Lego: [rect(4, 7.5, 16, 11), rect(7, 5, 3.5, 2.5), rect(13.5, 5, 3.5, 2.5)],
@@ -176,5 +176,5 @@ export const PHOSPHOR = {
   "yarn": "Yarn",
 };
 
-// 东西本身是圆的，允许画 <circle>（test/rules.test.mjs）：各种球、筹码、滚球、炸弹、摇杆的球头、眼窝、梅花的三瓣、井字棋的 O、线团
-export const ROUND = ["Baseball", "Basketball", "Club", "Drone", "BeachBall", "Bomb", "Boules", "BowlingBall", "CourtBasketball", "Cricket", "DiscoBall", "Golf", "Hockey", "Joystick", "PersonSki", "PersonSnowboard", "PingPong", "PokerChip", "Racquet", "Skull", "SoccerBall", "Strategy", "TennisBall", "Volleyball", "Yarn"];
+// 东西本身是圆的，允许画 <circle>（test/rules.test.mjs）：各种球、筹码、滚球、炸弹、摇杆的球头、眼窝、梅花的三瓣、井字棋的 O、线团、骰子的点
+export const ROUND = ["Baseball", "Basketball", "Club", "Drone", "DiceOne", "DiceTwo", "DiceThree", "DiceFour", "DiceFive", "DiceSix", "BeachBall", "Bomb", "Boules", "BowlingBall", "CourtBasketball", "Cricket", "DiscoBall", "Golf", "Hockey", "Joystick", "PersonSki", "PersonSnowboard", "PingPong", "PokerChip", "Racquet", "Skull", "SoccerBall", "Strategy", "TennisBall", "Volleyball", "Yarn"];

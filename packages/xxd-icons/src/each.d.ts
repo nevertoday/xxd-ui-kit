@@ -1036,6 +1036,7 @@ export declare const HandArrowUp: readonly IconNode[];
 export declare const HandCoins: readonly IconNode[];
 export declare const HandDeposit: readonly IconNode[];
 export declare const HandWithdraw: readonly IconNode[];
+export declare const Handshake: readonly IconNode[];
 export declare const HandEye: readonly IconNode[];
 export declare const HandHeart: readonly IconNode[];
 export declare const HandFist: readonly IconNode[];

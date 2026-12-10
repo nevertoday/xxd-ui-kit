@@ -1,5 +1,5 @@
 // 对标 Phosphor：objects（物件）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
-import { circle, draw, frame, page, path, rect, shield, smallStar } from "../shapes.js";
+import { circle, draw, frame, hexagon, page, path, rect, shield, slash, smallStar } from "../shapes.js";
 
 // 同一种东西共用底子：锁身和开着的锁梁（和核心图标 Lock / LockOpen 一样的坐标）
 const lockBody = rect(5, 10, 14, 10.5);
@@ -12,12 +12,13 @@ const tablet = rect(4.5, 3, 15, 18);
 const tabletHome = path("M11 17.5h2");
 
 export const NODES = {
-  // 家具：靠背 + 坐面 + 腿，一把尺子量出来的同一张椅子
-  Chair: draw("M8.5 12V3.5h7V12", "M4.5 12h15", "M6.5 12v8.5M17.5 12v8.5"),
+  // 家具：靠背 + 坐面 + 腿，一把尺子量出来的同一张椅子。
+  // 椅子和办公椅改成侧面：正面的「口字靠背 + 长坐面 + 两条腿」看成「开」「关」
+  Chair: draw("m5 4 3 8.5h11", "M8 12.5v8M19 12.5v8"),
   Armchair: draw("M7 16.5V4.5h10v12", "M3.5 16.5v-6h3.5M20.5 16.5v-6h-3.5", "M3.5 16.5h17", "M6 16.5v4M18 16.5v4"),
   Couch: draw("M5 11.5V6h14v5.5", "M3.5 11.5h17v5h-17Z", "M12 11.5v5", "M6 16.5v3.5M18 16.5v3.5"),
   Stool: draw("M4.5 9.5h15", "m7 9.5-2.5 11M17 9.5l2.5 11", "M5.5 15.5h13"),
-  OfficeChair: draw("M8 11.5V4h8v7.5", "M4.5 11.5h15", "M12 11.5v5", "m6.5 20.5 5.5-4 5.5 4"),
+  OfficeChair: draw("m6.5 4 2.5 8.5h8.5", "M9.5 9h6v3.5", "M13 12.5v4", "m8.5 19.5 4.5-3 4.5 3"),
   Rug: [rect(4.5, 7, 15, 10), path("M7 4.5V7M12 4.5V7M17 4.5V7M7 17v2.5M12 17v2.5M17 17v2.5"), path("M7.5 12h9")],
   Lamp: draw("M6 12.5 9.5 5h5L18 12.5Z", "M12 12.5V20", "M8.5 20h7"),
   Lectern: draw("M5 8.5 19 5.5v3l-14 3Z", "M12 10v10.5", "M8 20.5h8"),
@@ -28,7 +29,7 @@ export const NODES = {
   SprayBottle: [rect(7, 10, 8, 10.5), path("M9 10V6.5h4.5V10M9 8.5H6.5"), path("M13.5 7.5h3"), path("m17.5 5 1.5-1M17.5 7.5h2m-2 2.5 1.5 1")],
   CookingPot: draw("M2.5 10.5h19", "M5 10.5v5.5l1.5 2.5h11l1.5-2.5v-5.5", "M9.5 7.5V5.5M14.5 7.5V5.5"),
   Cake: [rect(4.5, 12.5, 15, 8), path("M4.5 16.5h15"), path("M12 12.5V8"), path("m12 5 1.25 1.5L12 8l-1.25-1.5Z")],
-  Ladder: draw("M7.5 20.5V3.5M16.5 20.5V3.5", "M7.5 7.5h9M7.5 12h9M7.5 16.5h9"),
+  Ladder: draw("M4.5 20.5 10 4M11.5 20.5 17 4", "M6 16h7M7.5 11.5h7M9 7h7"),
   TShirt: draw("M9 3.5 4 6.5l2 4 2-1v10h8V9.5l2 1 2-4-5-3Z", "M9 3.5a3 3 0 0 0 6 0"),
   Needle: [path("M12 21 11 8h2Z"), circle(12, 6, 2)],
   Parachute: draw("M3.5 11.5a8.5 8.5 0 0 1 17 0Z", "M8.5 11.5 12 20.5l3.5-9", "M12 11.5v9"),
@@ -40,7 +41,7 @@ export const NODES = {
   Wall: [frame, path("M3.5 9.5h17M3.5 15h17"), path("M12 3.5v6M8 9.5V15M16 9.5V15M12 15v5.5")],
   // 工具与器材
   Toolbox: [rect(3.5, 11.5, 17, 8), path("M6 11.5V8h12v3.5"), path("M10 8V6h4v2")],
-  Nut: [path("m12 2.5 8.5 5v9l-8.5 5-8.5-5v-9Z"), circle(12, 12, 3.5)],
+  Nut: [hexagon, circle(12, 12, 3.5)],
   FireExtinguisher: [rect(7.5, 9, 8, 11.5), path("M10 9V5.5h3.5V9"), path("M13.5 7h3v5.5"), path("M8.5 13h6")],
   Siren: draw("M5 18v-4h2a5 5 0 0 1 10 0h2v4Z", "M12 7V5M6 9.5 4.5 8M18 9.5 19.5 8"),
   // 旗与奖章
@@ -61,7 +62,7 @@ export const NODES = {
   // 设备
   SmartphoneCamera: [mobile, path("M12 5.5h.01"), mobileHome],
   SmartphoneSpeaker: [mobile, path("M10.5 5.5h3"), mobileHome],
-  SmartphoneOff: [mobile, path("m3 3 18 18")],
+  SmartphoneOff: [mobile, slash],
   TabletCamera: [tablet, path("M12 6h.01"), tabletHome],
   TabletSpeaker: [tablet, path("M10.5 6h3"), tabletHome],
   DeviceRotate: [rect(3.5, 3.5, 8, 13), path("M21.5 16.5a4 4 0 1 0-2 3.5"), path("M21.5 12.5v4h-4")],
