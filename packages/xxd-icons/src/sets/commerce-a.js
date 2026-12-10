@@ -50,8 +50,8 @@ export const NODES = {
   CurrencyBtc: draw("M9.5 18.5V5.5h4l2 2v2l-2 2h-4", "M9.5 11.5h4.5l2 2v2.5l-2 2.5H9.5", "M11.5 3.5v2M13.5 3.5v2M11.5 18.5v2M13.5 18.5v2"),
   CurrencyYen: draw("M7.5 5.5 12 11.5 16.5 5.5M12 11.5V19.5", bars(13.5, 16.5, 7.5, 9)),
   CurrencyDollar: draw("M16 7.5H10.5a2.5 2.5 0 0 0 0 5h3a2.5 2.5 0 0 1 0 5H8", "M12 4.5v15"),
-  // 以太坊：正着写的 Ξ 就是「三」，斜过来写（硬币里塞三条横线，16px 下糊成一块；菱形是品牌，不画）
-  CurrencyEth: draw("M6.5 9.5 17 6M8.5 13 15.5 10.5M6.5 17.5 17 14"),
+  // 以太坊：裸着的 Ξ 是「三」，斜过来写是「彡」，所以和坚戈一样放进一枚硬币里，中间一横短一截（菱形是品牌，不画）
+  CurrencyEth: [disc, path("M8 7h8M9.5 12h5M8 17h8")],
   CurrencyEur: draw("M16.5 7.5a6 6 0 1 0 0 9", bars(10.5, 14, 6.5, 8.5)),
   CurrencyGbp: draw("M16.5 7.5a3.75 3.75 0 0 0-6.5 2.5v8.5h7", "M7.5 13.5h7"),
   CurrencyInr: draw("M8 6h8M8 9.5h8", "M8 13h2.5a3.5 3.5 0 0 0 0-7M8 13l6.5 6"),
@@ -69,8 +69,8 @@ export const NODES = {
   Fan: [circle(12, 9.5, 6.5), path("M12 9.5V4a5.5 5.5 0 0 1 5.5 5.5ZM12 9.5V15a5.5 5.5 0 0 1-5.5-5.5Z"), path("M12 16v3M8.5 20.5h7")],
   Axe: draw("M11.5 3.5a7 7 0 0 1 9 9l-3 3-9-9Z", "m13 11-9 9"),
   // 家什
-  // 书桌：一块桌面、左边一条腿、右边一组抽屉（两条腿加一道横梁会变成「开」）
-  Desk: [path("M2.5 8h19"), path("M5 8v12.5"), rect(12.5, 8, 6.5, 12.5), path("M12.5 14h6.5M15.5 11h.01M15.5 17h.01")],
+  // 书桌：斜着看的桌面（平着画是一条横线加两竖，16px 下读成「耳」「TE」）+ 左前腿、右后腿、右边一组抽屉
+  Desk: [path("M2.5 11 7 7.5H21.5L17 11Z"), path("M2.5 11v9.5M21.5 7.5v9.5"), rect(11, 11, 6, 9.5), path("M11 15.5h6")],
   // 抽屉柜：两个抽屉加四条腿（三条隔板的柜子是「目」）
   Dresser: [rect(4, 4.5, 16, 13), path("M4 11h16"), path("M12 8h.01M12 14h.01"), path("M7 17.5v3M17 17.5v3")],
   Blueprint: [frame, path("M3.5 9.5h6V3.5"), path("M14.5 20.5v-6h6")],
@@ -210,5 +210,5 @@ export const PHOSPHOR = {
   "fan": "Fan",
 };
 
-// 东西本身是圆的，允许画 <circle>（test/rules.test.mjs）：牛油果核、气球、婴儿车的轮子、铜钱（坚戈的符号也放在一枚硬币里）、风扇的网罩、版权的圈
-export const ROUND = ["Avocado", "Balloon", "BabyCarriage", "Coin", "CurrencyKzt", "Fan", "Copyright", "Copyleft"];
+// 东西本身是圆的，允许画 <circle>（test/rules.test.mjs）：牛油果核、气球、婴儿车的轮子、铜钱（坚戈和以太币的符号也放在一枚硬币里）、风扇的网罩、版权的圈
+export const ROUND = ["Avocado", "Balloon", "BabyCarriage", "Coin", "CurrencyEth", "CurrencyKzt", "Fan", "Copyright", "Copyleft"];
