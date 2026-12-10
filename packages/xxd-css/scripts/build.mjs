@@ -6,7 +6,8 @@
 //   dist/xxd.js           经典脚本 window.Xxd（自动 install）
 //   dist/xxd.esm.js       ESM 打包版
 //   dist/boot.js          @xxd/tokens 首帧脚本（方便一起拷进插件）
-//   dist/icons.js         @xxd/icons 经典脚本 window.XxdIcons
+//   dist/icons.js         @xxd/icons 经典脚本 window.XxdIcons（常用的那一套）
+//   dist/icons-all.js     同上，全部图标
 import { build } from "esbuild";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -83,6 +84,8 @@ await build({ ...js, entryPoints: [join(root, "src/js/viz-global.js")], format: 
 
 copyFileSync(join(tokensDir, "dist/boot.js"), join(dist, "boot.js"));
 copyFileSync(join(iconsDir, "dist/icons.iife.js"), join(dist, "icons.js"));
+// 全部图标（加上对标 Phosphor 补画的几批，ICON-PLAN I7）：要用的页面换成这一份，不另外加载 icons.js
+copyFileSync(join(iconsDir, "dist/icons-all.iife.js"), join(dist, "icons-all.js"));
 
 const size = (f) => {
   const buf = readFileSync(join(dist, f));

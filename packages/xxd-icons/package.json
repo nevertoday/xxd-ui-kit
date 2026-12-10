@@ -49,6 +49,7 @@
       "import": "./src/meta.js"
     },
     "./dist/icons.iife.js": "./dist/icons.iife.js",
+    "./dist/icons-all.iife.js": "./dist/icons-all.iife.js",
     "./dist/sprite.svg": "./dist/sprite.svg",
     "./dist/svg/*": "./dist/svg/*",
     "./package.json": "./package.json"

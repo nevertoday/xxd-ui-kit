@@ -4,6 +4,42 @@ import assert from "node:assert/strict";
 import { ICON_ALIASES, ICON_ATTRIBUTES, ICON_NODES, iconSVG, resolveIcon } from "../src/svg.js";
 import * as phosphor from "../src/phosphor.js";
 
+/** path 的 d 换成绝对坐标的端点：[命令, x, y]（曲线和弧只取终点）。 */
+function endpoints(d) {
+  const toks = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? [];
+  const count = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 };
+  const out = [];
+  let i = 0, cmd = "", x = 0, y = 0, sx = 0, sy = 0;
+  while (i < toks.length) {
+    if (/[a-zA-Z]/.test(toks[i])) cmd = toks[i++];
+    const lc = cmd.toLowerCase();
+    const rel = cmd !== cmd.toUpperCase();
+    if (lc === "z") {
+      [x, y] = [sx, sy];
+      out.push(["z", x, y]);
+      continue;
+    }
+    const a = Array.from({ length: count[lc] }, () => Number(toks[i++]));
+    if (lc === "h") x = rel ? x + a[0] : a[0];
+    else if (lc === "v") y = rel ? y + a[0] : a[0];
+    else [x, y] = rel ? [x + a.at(-2), y + a.at(-1)] : [a.at(-2), a.at(-1)];
+    out.push([lc, x, y]);
+    if (lc === "m") {
+      [sx, sy] = [x, y];
+      cmd = rel ? "l" : "L";
+    }
+  }
+  return out;
+}
+
+/** 每个图标用到的所有点（path 端点、矩形两角、圆的外切框）。 */
+function extent(nodes) {
+  return nodes.flatMap(([tag, a]) =>
+    tag === "path" ? endpoints(a.d).map(([, x, y]) => [x, y])
+    : tag === "rect" ? [[a.x, a.y], [a.x + a.width, a.y + a.height]]
+    : [[a.cx - a.r, a.cy - a.r], [a.cx + a.r, a.cy + a.r]]);
+}
+
 // 东西本身是圆的才允许画圆。
 const ROUND_ALLOWED = new Set([
   "Search", "SearchX", "Clock", "Clock3", "History", "CircleCheck", "CircleAlert", "CircleX", "CirclePause", "Info",
@@ -18,6 +54,8 @@ const ROUND_ALLOWED = new Set([
   "Webcam", "ShoppingCart", "Banknote", "Coins", "CircleDollarSign", "Truck", "UserMinus", "UserSearch", "CircleUser",
   "SquareUser", "PersonStanding", "MapPin", "Compass", "Locate", "LocateFixed", "Route", "Car", "Bike", "Shapes",
   "EllipsisVertical", "GripHorizontal", "GitBranch", "GitCommit", "GitMerge", "GitPullRequest", "GitFork",
+  // 对标 Phosphor office：头、日历上的圆点、软盘背面的转轴、图的节点、推车的轮子
+  "BookOpenUser", "FolderUser", "CalendarDot", "FloppyDiskBack", "Graph", "Trolley", "TrolleySuitcase",
 ]);
 
 test("全局属性：1.5 线宽、圆头、斜接角、不填充", () => {
@@ -73,4 +111,31 @@ test("Phosphor 兼容层导出 Kumo 需要的全部名字", () => {
     "EyeSlash", "GlobeHemisphereWestIcon", "Info", "MagnifyingGlassIcon", "MinusIcon", "WarningCircleIcon", "X", "XIcon",
     "IconContext"];
   for (const name of needed) assert.ok(phosphor[name], name);
+});
+
+// 齿轮的齿按角度算出来、汽车底盘按轮子让位，不在半像素上（ICON-PLAN I6）
+const OFF_GRID = new Set(["Cog", "Car"]);
+
+test("横竖的直线落在半像素上（极短的一段是画圆点，不算）", () => {
+  const half = (v) => Math.abs(v * 2 - Math.round(v * 2)) < 1e-6;
+  for (const [name, nodes] of Object.entries(ICON_NODES)) {
+    if (OFF_GRID.has(name)) continue;
+    for (const [tag, a] of nodes) {
+      if (tag !== "path") continue;
+      const pts = endpoints(a.d);
+      for (let i = 1; i < pts.length; i++) {
+        const [cmd, x, y] = pts[i];
+        const [, px, py] = pts[i - 1];
+        const axis = Math.abs(x - px) < 1e-9 || Math.abs(y - py) < 1e-9;
+        if (!"lhvz".includes(cmd) || !axis || Math.hypot(x - px, y - py) <= 0.1) continue;
+        assert.ok(half(x) && half(y) && half(px) && half(py), `${name}: (${px}, ${py}) → (${x}, ${y}) 不在半像素上`);
+      }
+    }
+  }
+});
+
+test("图形在 2–22 的安全区里（加上半个线宽，离边至少 1.25）", () => {
+  for (const [name, nodes] of Object.entries(ICON_NODES)) {
+    for (const [x, y] of extent(nodes)) assert.ok(x >= 2 && x <= 22 && y >= 2 && y <= 22, `${name}: (${x}, ${y}) 出了安全区`);
+  }
 });

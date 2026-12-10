@@ -26,8 +26,9 @@
 //   17. 截断（TRUNCATION-REVIEW-PLAN D96）：长文字不硬裁、内容和数字不省略、省略的悬停能看到全文、字不互相压；React 不伸出格子。
 //   22. 点了有没有结果（FEEDBACK-ALIGN-PLAN D182）：组件页、模式页每个演示（原生和 React）里能点的都点一下，0 / 100 / 1100ms 取样：
 //       1.1 秒内看不到变化、焦点掉到 body、进行中在 150ms 前露出来、toast 时长短于 D87、React 出错的 toast 不是 assertive。
+//   24. 图标（ICON-PLAN I6）：每个图标在 48px 下量墨量，比同类重得多的报出来；两个名字画出来一模一样、又不是别名的报出来（scripts/icon-sheet.mjs）。
 //   23. 重排：xxd.js 初始化时 JS 逼浏览器同步排版的次数不随示例份数涨（循环里边写边量，每个实例重排一次）。
-// 用法：pnpm --filter @xxd/site build && pnpm --filter @xxd/site run audit [--only=axe|long|shadow|forced|en|polish|overlay|smoke|sr|parity|spec|inset|contrast|focus|motion|states|trunc|form|dark|touch|chart|diagram|sizes|feedback|reflow]
+// 用法：pnpm --filter @xxd/site build && pnpm --filter @xxd/site run audit [--only=axe|long|shadow|forced|en|polish|overlay|smoke|sr|parity|spec|inset|contrast|focus|motion|states|trunc|form|dark|touch|chart|diagram|sizes|feedback|reflow|icons]
 // 需要 Chromium：CHROME_EXE=<chrome-headless-shell 路径>（缺省用 Playwright 自带的）。
 import { createServer } from "node:http";
 import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -747,6 +748,14 @@ async function reflowAudit() {
   for (const [site, n] of three) if (n > (one.get(site) ?? 0) + 1) fail("重排", `${site} 初始化时逼浏览器重排：示例 1 份 ${one.get(site) ?? 0} 次，3 份 ${n} 次（循环里边写边量）`);
   const total = (m) => [...m.values()].reduce((a, b) => a + b, 0);
   console.log(`重排：全部示例 1 份时 JS 逼了 ${total(one)} 次排版，3 份时 ${total(three)} 次`);
+}
+
+/* ── 24. 图标（ICON-PLAN I6）：静态规则在 xxd-icons 的测试里；这里是要画出来才量得到的 ── */
+async function iconsAudit() {
+  const { measureIcons, iconFindings } = await import("./icon-sheet.mjs");
+  const measured = await measureIcons(browser);
+  for (const f of iconFindings(measured)) fail("图标", f);
+  console.log(`图标：${Object.keys(measured).length} 个，量了墨量、比了外形`);
 }
 
 /* ── 9. 读屏：键盘走关键流程，读无障碍树和播报区（scripts/sr.mjs） ── */
@@ -2333,7 +2342,7 @@ async function feedbackAudit() {
   console.log(`反馈：${list.length} 页、${clicked} 个操作点了一遍（原生 + React），量了 ${checkedToasts} 张 toast 的时长`);
 }
 
-const sections = { sizes: sizesAudit, axe: axeAudit, long: longAudit, shadow: hostileAudit, forced: forcedAudit, en: englishAudit, polish: polishAudit, overlay: overlayAudit, smoke: smokeAudit, sr: srSection, parity: paritySection, spec: specSection, inset: insetAudit, contrast: contrastAudit, focus: focusAudit, motion: motionAudit, states: statesAudit, trunc: truncAudit, form: formAudit, dark: darkAudit, touch: touchAudit, chart: chartAudit, diagram: diagramAudit, feedback: feedbackAudit, reflow: reflowAudit };
+const sections = { sizes: sizesAudit, axe: axeAudit, long: longAudit, shadow: hostileAudit, forced: forcedAudit, en: englishAudit, polish: polishAudit, overlay: overlayAudit, smoke: smokeAudit, sr: srSection, parity: paritySection, spec: specSection, inset: insetAudit, contrast: contrastAudit, focus: focusAudit, motion: motionAudit, states: statesAudit, trunc: truncAudit, form: formAudit, dark: darkAudit, touch: touchAudit, chart: chartAudit, diagram: diagramAudit, feedback: feedbackAudit, reflow: reflowAudit, icons: iconsAudit };
 // --only 拼错了：以前一项都不跑，照样打印「全部通过」、退出码 0
 if (only && !Object.hasOwn(sections, only)) {
   console.error(`没有叫 ${only} 的检查。可以用：${Object.keys(sections).join(" ")}`);

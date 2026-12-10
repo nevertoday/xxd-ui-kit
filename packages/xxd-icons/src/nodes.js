@@ -62,6 +62,112 @@ const gear = (() => {
   return path(`M${pts.join("L")}Z`);
 })();
 
+// —— 对标 Phosphor：office ——
+// 描边字：大写字母、数字和 # +。字高 6（字顶 0、中线 3、字底 6），一般宽 3；只用绝对坐标的 M L H V Z，横竖的端点都在半像素上。
+// 斜接角遇到锐角会冒尖：M、W、1 在尖角处留一小段平的；S 切了角，免得和 5 一样。
+const GLYPHS = {
+  A: [3, "M0 6 1.5 0 3 6M.5 4H2.5"], B: [3, "M0 0H2L3 1V2L2 3 3 4V5L2 6H0ZM0 3H2"], C: [3, "M3 0H0V6H3"],
+  D: [3, "M0 0H2L3 1V5L2 6H0Z"], E: [3, "M3 0H0V6H3M0 3H2.5"], F: [3, "M3 0H0V6M0 3H2.5"], G: [3, "M3 0H0V6H3V3H1.5"],
+  H: [3, "M0 0V6M3 0V6M0 3H3"], I: [2, "M0 0H2M1 0V6M0 6H2"], J: [3, "M3 0V6H0V4"], K: [3, "M0 0V6M3 0 0 3 3 6"],
+  L: [2.5, "M0 0V6H2.5"], M: [4, "M0 6V0H.5L2 3 3.5 0H4V6"], N: [3, "M0 6V0L3 6V0"], O: [3, "M0 0H3V6H0Z"], P: [3, "M0 6V0H3V3H0"],
+  Q: [3, "M0 0H3V6H0ZM1.5 4.5 3 6"], R: [3, "M0 6V0H3V3H0M1.5 3 3 6"], S: [3, "M3 0H1L0 1V2L1 3H2L3 4V5L2 6H0"], T: [3, "M0 0H3M1.5 0V6"],
+  U: [3, "M0 0V6H3V0"], V: [3, "M0 0 1.5 6 3 0"], W: [4, "M0 0V6H.5L2 3 3.5 6H4V0"], X: [3, "M0 0 3 6M3 0 0 6"],
+  Y: [3, "M0 0 1.5 3 3 0M1.5 3V6"], Z: [3, "M0 0H3L0 6H3"],
+  0: [3, "M0 0H3V6H0ZM3 0 0 6"], 1: [3, "M0 1 1 0H1.5V6M0 6H3"], 2: [3, "M0 0H3V3H0V6H3"], 3: [3, "M0 0H3V6H0M1 3H3"],
+  4: [3, "M0 0V3.5H3M3 0V6"], 5: [3, "M3 0H0V3H2L3 4V5L2 6H0"], 6: [3, "M3 0H0V6H3V3H0"], 7: [3, "M0 0H3L1 6"],
+  8: [3, "M0 0H3V6H0ZM0 3H3"], 9: [3, "M3 3H0V0H3V6H0"],
+  "#": [4.5, "M1.5 0 1 6M4 0 3.5 6M0 1.5H4.5M0 4.5H4.5"], "+": [3, "M0 3H3M1.5 1.5V4.5"],
+};
+const LETTER_GAP = 2.5;
+// 把只用绝对坐标的字形平移到 (dx, dy)
+const shift = (d, dx, dy) => {
+  let cmd = "";
+  let i = 0;
+  return d.replace(/[MLHVZ]|\d*\.?\d+/g, (t) => {
+    if (/[A-Z]/.test(t)) {
+      cmd = t;
+      i = 0;
+      return t;
+    }
+    const isY = cmd === "V" || (cmd !== "H" && i++ % 2 === 1);
+    return fmt(Number(t) + (isY ? dy : dx));
+  });
+};
+// 一行字，水平居中在 12，字顶在 top
+const lettering = (text, top) => {
+  const glyphs = [...text].map((c) => GLYPHS[c]);
+  const width = glyphs.reduce((sum, [w]) => sum + w, 0) + LETTER_GAP * (glyphs.length - 1);
+  let x = Math.round((12 - width / 2) * 2) / 2;
+  return path(glyphs.map(([w, d]) => {
+    const placed = shift(d, x, top);
+    x += w + LETTER_GAP;
+    return placed;
+  }).join(""));
+};
+// 带格式名的文件：纸的上半截（折角照旧），下面一行字（14.5–20.5）
+const pageTop = path("M5 11V3.5h9.5L19 8v3M14.5 3.5V8H19");
+const fileType = (text) => [pageTop, lettering(text, 14.5)];
+// 小星星：STAR_PATH 按比例缩到 (cx, cy)
+const STAR_POINTS = [[12, 3], [14.8, 8.8], [21.2, 9.7], [16.6, 14.2], [17.7, 20.5], [12, 17.5], [6.3, 20.5], [7.4, 14.2], [2.8, 9.7], [9.2, 8.8]];
+const smallStar = (cx, cy, k) => path(`M${STAR_POINTS.map(([x, y]) => `${fmt(cx + (x - 12) * k)} ${fmt(cy + (y - 12.2) * k)}`).join("L")}Z`);
+const pin = draw("M8 3.5h8v6l3 3v2H5v-2l3-3Z", "M12 14.5v6");
+const archiveBox = [rect(3, 3.5, 18, 5), rect(5, 8.5, 14, 12)];
+const traySlot = path("M3.5 13H8l1.5 2.5h5L16 13h4.5");
+const tray = draw("M5 8.5 3.5 13v7.5h17V13L19 8.5", traySlot);
+const briefcase = draw("M8.5 7V3.5h7V7", rect(3.5, 7, 17, 13.5), "M3.5 11.5h17");
+const trolley = draw("M3.5 4h3v12.5h14", circle(9.5, 19, 2), circle(17.5, 19, 2));
+const OFFICE = {
+  Bookmarks: draw("M4.5 7h11v13.5l-5.5-3.5-5.5 3.5Z", "M8 7V3.5h11.5V18l-4-2.5"),
+  BookOpenUser: draw(circle(12, 5.5, 2.5), "M12 12C9 10 6 10 3.5 10.5V19c3-.5 5.5-.5 8.5 1.5 3-2 5.5-2 8.5-1.5v-8.5c-2.5-.5-5.5-.5-8.5 1.5Z", "M12 12v8.5"),
+  ArchiveDown: [...archiveBox, path("M12 11v6.5m-3-3 3 3 3-3")],
+  ArchiveUp: [...archiveBox, path("M12 17.5V11m-3 3 3-3 3 3")],
+  Briefcase: briefcase,
+  BriefcaseMetal: [...briefcase, path("M7.5 10v3M16.5 10v3")],
+  Suitcase: draw("M10 6.5v-3h4v3", rect(5.5, 6.5, 13, 14), "M9 6.5v14M15 6.5v14"),
+  Trolley: trolley,
+  TrolleySuitcase: [...trolley, path("M10 16.5V8h8.5v8.5M12.5 8V5.5h3.5V8")],
+  CalendarDot: [...cal, circle(12, 15.25, 1.75)],
+  CalendarHeart: [...cal, path("M12 18l-2.8-2.8a1.75 1.75 0 0 1 2.45-2.45l.35.35.35-.35a1.75 1.75 0 0 1 2.45 2.45Z")],
+  CalendarMinus: [...cal, path("M9 15.5h6")],
+  CalendarStar: [...cal, smallStar(12, 15.5, 0.42)],
+  CalendarOff: draw("M9 5h11.5v11.5M3.5 9v11.5h12", "M16 3v4M3.5 10h4m5 0h8", "m3 3 18 18"),
+  FileC: fileType("C"),
+  FileCSharp: fileType("C#"),
+  FileCpp: fileType("C++"),
+  FileCss: fileType("CSS"),
+  FileCsv: fileType("CSV"),
+  FileDoc: fileType("DOC"),
+  FileHtml: fileType("HTML"),
+  FileIni: fileType("INI"),
+  FileJpg: fileType("JPG"),
+  FileJs: fileType("JS"),
+  FileJsx: fileType("JSX"),
+  FileMd: fileType("MD"),
+  FilePdf: fileType("PDF"),
+  FilePng: fileType("PNG"),
+  FilePpt: fileType("PPT"),
+  FilePy: fileType("PY"),
+  FileRs: fileType("RS"),
+  FileTs: fileType("TS"),
+  FileTsx: fileType("TSX"),
+  FileTxt: fileType("TXT"),
+  FileVue: fileType("VUE"),
+  FileXls: fileType("XLS"),
+  FileZip: fileType("ZIP"),
+  FileCloud: draw(page, "M9.5 17a1.75 1.75 0 0 1-.5-3.5 3.25 3.25 0 0 1 5.5-1 2.25 2.25 0 0 1 .5 4.5Z"),
+  FileDashed: draw("M8 3.5H5V8M5 11v2M5 16v4.5h3M11 20.5h2M16 20.5h3V16M19 13v-2", "M11 3.5h3.5L19 8M14.5 3.5V8H19"),
+  FilmScript: draw(rect(5, 3.5, 14, 17), "M5 8h14", "m8.5 3.5 2 4.5m3-4.5 2 4.5", "M8.5 12.5h7M8.5 16.5h5"),
+  FloppyDiskBack: draw("M20 3.5H7l-3 3v14h16Z", rect(9, 3.5, 7, 5.5), circle(12, 14.5, 3)),
+  FolderDashed: draw("M3.5 8V4.5h6L12 7h1.5M3.5 11v2M3.5 16v3.5H8M11 19.5h2M16 19.5h4.5v-3M20.5 14v-2M20.5 9.5V7h-4"),
+  FolderStar: draw(folder, smallStar(12, 13.5, 0.38)),
+  FolderUser: draw(folder, circle(12, 11.5, 1.75), "M8.5 19.5a3.5 3.5 0 0 1 7 0"),
+  Graph: draw(circle(6, 6, 2), circle(18, 8, 2), circle(8, 18, 2), circle(18.5, 18.5, 2), "M8 6.3L16 7.7M6.3 8L7.7 16M16.6 9.4L9.4 16.6M18.1 10L18.4 16.5"),
+  Notepad: draw(rect(5, 5, 14, 15.5), "M8.5 3v4M12 3v4M15.5 3v4", "M8.5 11h7M8.5 14.5h7M8.5 18h4"),
+  PinOff: [...pin, path("m3 3 18 18")],
+  InboxDown: [...tray, path("M12 3v9m-3.5-3.5L12 12l3.5-3.5")],
+  InboxUp: [...tray, path("M12 12V3M8.5 6.5 12 3l3.5 3.5")],
+};
+
 // Common controls are redrawn, not merely given a thinner stroke. Related
 // destinations use the same silhouette as the compact rail.
 export const ICON_NODES = {
@@ -132,7 +238,7 @@ export const ICON_NODES = {
   Trash: trash,
   Trash2: trash,
   Delete: draw("m3 12 6-8h12v16H9Z", "m12 9 6 6m0-6-6 6"),
-  Pin: draw("M8 3.5h8v6l3 3v2H5v-2l3-3Z", "M12 14.5v6"),
+  Pin: pin,
   Menu: draw("M4 6h16M4 12h16M4 18h16"),
   List: draw("M4 6h.01M4 12h.01M4 18h.01M9 6h11M9 12h11M9 18h11"),
   ListFilter: draw("M4 6h16M7 12h13M11 18h9"),
@@ -144,7 +250,7 @@ export const ICON_NODES = {
   GripVertical: [circle(9, 5, .75), circle(15, 5, .75), circle(9, 12, .75), circle(15, 12, .75), circle(9, 19, .75), circle(15, 19, .75)],
   User: person,
   UserRound: person,
-  UserPlus: draw(circle(9, 7, 3.5), "M3.5 20v-3a5.5 5.5 0 0 1 11 0v3", "M19 7v8m-4-4h8"),
+  UserPlus: draw(circle(9, 7, 3.5), "M3.5 20v-3a5.5 5.5 0 0 1 11 0v3", "M19 8v6m-3-3h6"),
   UserRoundCheck: draw(circle(9, 7, 3.5), "M3.5 20v-3a5.5 5.5 0 0 1 11 0v3", "m16 11 2 2 4-5"),
   UserRoundX: draw(circle(9, 7, 3.5), "M3.5 20v-3a5.5 5.5 0 0 1 11 0v3", "m17 8 5 5m0-5-5 5"),
   Users: draw(circle(9, 7, 3.5), "M3.5 20v-3a5.5 5.5 0 0 1 11 0v3", "M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v2"),
@@ -178,7 +284,7 @@ export const ICON_NODES = {
   TicketCheck: draw("M3.5 5h17v4a3 3 0 0 0 0 6v4h-17v-4a3 3 0 0 0 0-6Z", "m8 12 3 3 5-6"),
   TicketPlus: draw("M3.5 5h17v4a3 3 0 0 0 0 6v4h-17v-4a3 3 0 0 0 0-6Z", "M8 12h8m-4-4v8"),
   Save: draw("M4 3.5h13l3 3V21H4Z", rect(8, 3.5, 7, 6), rect(8, 14, 8, 7)),
-  Archive: draw(rect(3, 3.5, 18, 5), rect(5, 8.5, 14, 12), "M9 12h6"),
+  Archive: [...archiveBox, path("M9 12h6")],
   Library: draw(rect(3.5, 4, 4, 16), rect(10, 4, 4, 16), "m17 4 4 15-3.5 1-4-15Z"),
   BookOpen: book,
   BookOpenText: [...book, ...draw("M6.5 8h2m-2 4h2m7-4h2m-2 4h2")],
@@ -196,7 +302,7 @@ export const ICON_NODES = {
   Text: draw("M4 5h16M4 10h16M4 15h16M4 20h10"),
   Type: draw("M4 7V4h16v3M12 4v16m-4 0h8"),
   Tag: draw("M3.5 4h8l9 9-8 8-9-9Z", circle(8, 8.5, 1)),
-  Tags: draw("M3 4h7l9 9-7 7-9-9Z", "M14 4h2l7 7-3 3", circle(7, 8, 1)),
+  Tags: draw("M3 4h7l9 9-7 7-9-9Z", "M14 4h2l6 6-3 3", circle(7, 8, 1)),
   Package: draw("m3.5 7 8.5-4 8.5 4v10L12 21l-8.5-4Z", "m3.5 7 8.5 4 8.5-4M12 11v10M8 5l8 4"),
   Gift: draw(rect(3.5, 8, 17, 4), rect(5, 12, 14, 8.5), "M12 8v12.5M12 8H7a2.5 2.5 0 1 1 2.5-2.5L12 8h5a2.5 2.5 0 1 0-2.5-2.5Z"),
   CircleCheck: draw(circle(12, 12, 8.5), "m7.5 12 3 3 6-6"),
@@ -434,7 +540,7 @@ export const ICON_NODES = {
   CloudDownload: draw("M7 17.5H6a3.5 3.5 0 0 1-1-7 7 7 0 0 1 13.5-2 4.5 4.5 0 0 1-.5 9h-1", "M12 12v9m-3-3 3 3 3-3"),
   CloudCheck: draw(cloud, "m9 12.5 2 2 4-4"),
   CloudOff: draw("M9 5a7 7 0 0 1 9.5 3.5 4.5 4.5 0 0 1 2 7.5M16 17.5H6a3.5 3.5 0 0 1-1-7 7 7 0 0 1 .7-3", "m3 3 18 18"),
-  Inbox: draw("M3.5 13 6 4.5h12l2.5 8.5v7.5h-17Z", "M3.5 13H8l1.5 2.5h5L16 13h4.5"),
+  Inbox: draw("M3.5 13 6 4.5h12l2.5 8.5v7.5h-17Z", traySlot),
   Layers: draw("m12 3.5 9 4.5-9 4.5L3 8Z", "m3 12 9 4.5 9-4.5", "m3 16 9 4.5 9-4.5"),
   Book: draw("M5 19V3.5h14V17H7a2 2 0 0 0-2 2 1.5 1.5 0 0 0 1.5 1.5H19"),
   BookMarked: draw("M5 19V3.5h14V17H7a2 2 0 0 0-2 2 1.5 1.5 0 0 0 1.5 1.5H19", "M10 3.5v6l2-1.5 2 1.5v-6"),
@@ -591,7 +697,11 @@ export const ICON_NODES = {
   // 生活与其他
   Coffee: draw("M4 8.5h13V15a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z", "M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17", "M8 2.5v3M12 2.5v3"),
   PartyPopper: draw("m3 21 5.5-14 8.5 8.5Z", "M14 4h.01M20 10h.01M15 9l5-5M18 13.5l3-1M10.5 3l-1 3"),
+  ...OFFICE,
 };
+
+// 对标 Phosphor 补画的几批（ICON-PLAN I7）：不进经典脚本 icons.js（体积预算），在 icons-all.js、ESM、React 里都有
+export const ICON_SETS = Object.freeze({ office: Object.freeze(Object.keys(OFFICE)) });
 
 export const ICON_ALIASES = {
   Home: "House", Grid: "LayoutGrid", Layout: "PanelsTopLeft", Columns: "Columns3", Rows: "Rows3",

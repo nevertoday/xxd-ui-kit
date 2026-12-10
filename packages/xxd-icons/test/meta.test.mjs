@@ -19,3 +19,14 @@ test("每个图标都有中文关键词", () => {
 test("分类有中英文名", () => {
   for (const g of ICON_GROUPS) assert.ok(g.id && g.zh && g.en && Object.keys(g.icons).length, g.id);
 });
+
+test("Phosphor 对照表（ICON-PLAN I4）：名字都是 Phosphor 的、指向的图标都存在", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { PHOSPHOR_MAP } = await import("../src/phosphor-map.js");
+  const { ICON_NODES, ICON_ALIASES } = await import("../src/svg.js");
+  const names = new Set(JSON.parse(readFileSync(new URL("../data/phosphor-2.1.1.json", import.meta.url), "utf8")).icons.map((i) => i.name));
+  for (const [ph, ours] of Object.entries(PHOSPHOR_MAP)) {
+    assert.ok(names.has(ph), `${ph} 不是 Phosphor 2.1.1 的名字`);
+    assert.ok(ours === "brand" || ICON_NODES[ours] || ICON_ALIASES[ours], `${ph} → ${ours}，没有这个图标`);
+  }
+});
