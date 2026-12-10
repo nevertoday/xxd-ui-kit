@@ -1,5 +1,5 @@
 // 对标 Phosphor：media（媒体）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
-import { circle, disc, draw, frame, lettering, path, rect, slash, speaker } from "../shapes.js";
+import { circle, disc, draw, frame, lettering, letteringGap, path, rect, slash, speaker } from "../shapes.js";
 
 // 本批共用的底子。shapes.js 里没有的，在这里照同样的坐标画一份（几批同时在画，shapes.js 由维护者合并时再收）
 const cameraBody = path("M3.5 7.5h4l2-3h5l2 3h4v12h-17Z");          // 和核心 Camera 一样的机身
@@ -32,7 +32,7 @@ export const NODES = {
   HighDefinition: badge("HD"),
   StandardDefinition: badge("SD"),
   ThreeD: badge("3D"),
-  Gif: badge("GIF"),
+  Gif: [frame, letteringGap("GIF", 9, 1.5)],
   Guitar: [path("M12 9.5c-2.5 0-4 1.5-4 3s1 2 1 2.5-1.5 1-1.5 3 2 3 4.5 3 4.5-1 4.5-3-1.5-2.5-1.5-3 1-1 1-2.5-1.5-3-4-3Z"), circle(12, 14.5, 1.5), path("M12 9.5V4.5M9.5 3.5h5")],
   Headset: draw("M5 16.5v-4.5a7 7 0 0 1 14 0v4.5", rect(3.5, 12.5, 3, 5), rect(17.5, 12.5, 3, 5), "M19 17.5v3.5h-5.5"),
   MusicNote: [circle(9, 17.5, 2.5), path("M11.5 17.5V5.5l6-2v3")],

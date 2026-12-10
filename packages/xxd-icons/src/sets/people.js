@@ -18,8 +18,8 @@ const intersexBase = [circle(12, 13.5, 3.5), path("M12 17v3.5M9.5 20h5"), path("
 
 export const NODES = {
   Baby: draw(circle(12, 8, 5.5), "M9.5 7h.01M14.5 7h.01", "M8.5 20.5v-2a3.5 3.5 0 0 1 7 0v2"),
-  Detective: draw("M3 13h18", "M8 13V8.5a4 4 0 0 1 8 0V13", "M7.5 16h3m3 0h3"),
-  Eyes: [path("M2.5 11q4-5 8 0-4 5-8 0ZM13.5 11q4-5 8 0-4 5-8 0Z"), circle(6.5, 11, 1.25), circle(17.5, 11, 1.25)],
+  Detective: [path("M3 11.5h18"), path("M7.5 11.5V8a4.5 4.5 0 0 1 9 0v3.5"), circle(9, 15.5, 2), circle(15, 15.5, 2), path("M11 15.5h2")],
+  Eyes: [path("M2.5 12q4-6.5 8 0-4 6.5-8 0ZM13.5 12q4-6.5 8 0-4 6.5-8 0Z"), circle(6.5, 12, 1.75), circle(17.5, 12, 1.75)],
   GenderFemale: draw(circle(12, 8.5, 5), "M12 13.5v7M8.5 17.5h7"),
   GenderMale: draw(circle(11, 13, 5), "m14.5 9.5 6-6M15 3.5h5.5V9"),
   GenderNeuter: draw(circle(12, 9, 5), "M12 14v6.5"),
@@ -31,6 +31,9 @@ export const NODES = {
   HandCoins: [cup, circle(12, 7.5, 3.5), path("M10 7.5h4")],
   HandDeposit: [cup, bill, path("M12 10.5v2.5m-2-2 2 2 2-2")],
   HandWithdraw: [cup, bill, path("M12 13v-2.5m-2 2 2-2 2 2")],
+  // 握手：两只前臂合成一条横带，中间顶起一个方角的握点，里面一道缝分开两只手。
+  // 平着的 Z 形带子（两条小臂错开高度）看着像一只靴子，试了七种，这一种最像握手
+  Handshake: draw("M2.5 11h6l3.5-3.5 3.5 3.5h6v5.5h-6L12 13l-3.5 3.5h-6Z", "M10 9.5 12 11.5 14 9.5"),
   HandEye: [cup, path("M7 8q5-5.5 10 0-5 5.5-10 0Z"), path("M12 8h.01")],
   HandHeart: [cup, path("M12 11.5 8.5 8a2.5 2.5 0 0 1 3.5-3.5 2.5 2.5 0 0 1 3.5 3.5Z")],
   HandFist: draw("M7 11.5l1.5-1.5 1.5 1.5 1.5-1.5 1.5 1.5 1.5-1.5 1.5 1.5v5l-1.5 4h-6l-1.5-4Z", "M7 16h5.5"),
@@ -76,6 +79,7 @@ export const META = {
   HandCoins: ["commerce", "付钱 打赏 捐款 手里的钱 pay"],
   HandDeposit: ["commerce", "存钱 存入 投入 存款 deposit"],
   HandWithdraw: ["commerce", "取钱 取出 取款 withdraw"],
+  Handshake: ["people", "握手 成交 合作 协议 deal handshake"],
   HandEye: ["people", "手心的眼 护眼 守望 hamsa"],
   HandFist: ["people", "拳头 握拳 加油 力量 fist"],
   HandHeart: ["people", "关爱 公益 捐助 献爱心 care"],
@@ -104,8 +108,6 @@ export const META = {
 };
 
 // Phosphor 名字 → 我们的图标（ICON-PLAN I4，按画出来的样子对）
-// 名单里的 handshake 没画：两只手扣在一起，在 24 格里用 1.5 的线画到 16px 全糊成一团，
-// 试了五种画法（两只手叠在一起、两条小臂加握住的地方、斜着的两条胳膊……）看着都像别的东西（圆环、笔、山、小人），先空着。
 export const PHOSPHOR = {
   "baby": "Baby",
   "detective": "Detective",
@@ -128,6 +130,7 @@ export const PHOSPHOR = {
   "hand-swipe-right": "HandSwipeRight",
   "hand-tap": "HandTap",
   "hand-withdraw": "HandWithdraw",
+  "handshake": "Handshake",
   "hands-praying": "HandsPraying",
   "identification-badge": "IdBadge",
   "intersect-three": "IntersectThree",
@@ -149,7 +152,7 @@ export const PHOSPHOR = {
   "video": "MonitorPlay",
 };
 
-// 东西本身是圆的，允许画 <circle>（test/rules.test.mjs）：头、性别符号的圈、硬币、维恩图、小齿轮
-export const ROUND = ["Baby","Eyes","GenderFemale","GenderMale","GenderNeuter","GenderNonbinary","GenderIntersex","GenderTransgender",
+// 东西本身是圆的，允许画 <circle>（test/rules.test.mjs）：头、性别符号的圈、硬币、维恩图、小齿轮、墨镜的镜片
+export const ROUND = ["Baby","Detective","Eyes","GenderFemale","GenderMale","GenderNeuter","GenderNonbinary","GenderIntersex","GenderTransgender",
   "HandCoins","IdBadge","IntersectThree","PersonCircle","Student","UserCircleCheck","UserCircleDashed","UserCircleGear",
   "UserCircleMinus","UserCirclePlus","UserFocus","UserGear","UserList","UserRectangle","UserSound","UserSwitch","UsersThree","UsersFour"];

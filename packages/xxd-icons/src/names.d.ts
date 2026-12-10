@@ -1036,6 +1036,7 @@ export type IconName =
   | "HandCoins"
   | "HandDeposit"
   | "HandWithdraw"
+  | "Handshake"
   | "HandEye"
   | "HandHeart"
   | "HandFist"

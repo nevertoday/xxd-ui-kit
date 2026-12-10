@@ -1,5 +1,5 @@
 // 对标 Phosphor：communications（沟通）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
-import { bubble, circle, crossAt, disc, draw, frame, handset, path, phone, rect, roundBubble, slash, smallStar } from "../shapes.js";
+import { bubble, circle, crossAt, disc, draw, frame, handset, path, phone, rect, roundBubble, slash, slashBack, smallStar } from "../shapes.js";
 
 // —— 这一批共用的底子（shapes.js 里没有，按同样的坐标在这里画一份，不改 shapes.js）——
 // 爱心：和核心图标 Heart 同一条路径
@@ -29,8 +29,8 @@ export const NODES = {
   Mailbox: draw("M3.5 16.5V12a6.5 6.5 0 0 1 13 0v4.5Z", "M18.5 16.5V9.5h2.5V12h-2.5", "M6 13h5", "M10 16.5v4M7.5 20.5h5"),
   MaskHappy: draw(...maskFace, "M9 13q3 2 6 0"),
   MaskSad: draw(...maskFace, "M9 15q3-2 6 0"),
-  // 球头上横一道缝才看得出是话筒，不然像钥匙
-  MicStage: [circle(15.5, 8.3, 4.4), path("m12.4 5.2 6.2 6.2"), path("M13.7 12.3 8.1 18 5.8 15.7 11.5 10.1")],
+  // 立起来画：网球头 + 一截手柄。斜着的细杆加一个圆头就是放大镜
+  MicStage: [circle(12, 7, 4.5), rect(9.5, 10.5, 5, 10), path("M8.5 7h7"), path("M9.5 14h5")],
   Numpad: draw(frame, "M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"),
   Peace: [disc, path("M12 3.5v17M6.5 17.5 12 12l5.5 5.5")],
   PhoneIncoming: draw(handset, "m20.5 3.5-5 5m0-4.5v4.5H20"),
@@ -41,7 +41,7 @@ export const NODES = {
   PhoneTransfer: draw(handset, "M15 4.5h6m-2-2 2 2-2 2M21 9h-6m2-2-2 2 2 2"),
   PhoneList: draw(handset, "M15 4h6M15 7h6M15 10h3.5"),
   // 挂断：听筒的身子本来就是左上到右下的斜带，斜线只能走另一条对角线才看得清
-  PhoneOff: draw(phone, "m21 3-18 18"),
+  PhoneOff: [phone, slashBack],
   RadioReceiver: [rect(3.5, 8.5, 17, 12), path("m7.5 8.5 8.5-4"), path("M6.5 12.5h5M6.5 16.5h5"), circle(16.5, 14.5, 2.5)],
   Signature: draw("M4.5 16.5c1.5 0 2.5-1.5 3.5-4.5s2-6 3-6 1 2.5.5 5-1.5 5.5-.5 6.5 3.5-1 5-2.5 4 .5 4.5 1", "M3.5 20.5h17"),
   SimCard: draw("M9 3.5h10.5v17h-15V8Z", rect(8.5, 11, 7, 6), "M8.5 14h7"),

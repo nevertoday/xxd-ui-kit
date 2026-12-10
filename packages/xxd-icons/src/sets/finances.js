@@ -64,7 +64,8 @@ export const NODES = {
   SupersetOf: draw(superset),
   NotSubsetOf: draw(subsetProper, slash),
   NotSupersetOf: draw(superset, slash),
-  Pi: draw("M4.5 6.5h15M9 6.5v13M15 6.5v13"),
+  // 两条腿往外撇，不然两根直竖加一道横看成 TT
+  Pi: draw("M4.5 6.5h15M8.5 6.5 7 19.5M15 6.5l1.5 13"),
   // 数字、圈里的数字、方框里的数字
   ...numbers,
 };

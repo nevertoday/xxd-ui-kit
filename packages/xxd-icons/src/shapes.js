@@ -95,6 +95,17 @@ export const lettering = (text, top) => {
     return placed;
   }).join(""));
 };
+// 一行字，自己定字距：字多了就收紧，免得挤出纸面或框外
+export const letteringGap = (text, top, gap) => {
+  const glyphs = [...text].map((c) => GLYPHS[c]);
+  const width = glyphs.reduce((sum, [w]) => sum + w, 0) + gap * (glyphs.length - 1);
+  let x = Math.round((12 - width / 2) * 2) / 2;
+  return path(glyphs.map(([w, d]) => {
+    const placed = shift(d, x, top);
+    x += w + gap;
+    return placed;
+  }).join(""));
+};
 // 带格式名的文件：纸的上半截（折角照旧），下面一行字（14.5–20.5）
 export const pageTop = path("M5 11V3.5h9.5L19 8v3M14.5 3.5V8H19");
 export const fileType = (text) => [pageTop, lettering(text, 14.5)];
@@ -111,6 +122,8 @@ export const trolley = draw("M3.5 4h3v12.5h14", circle(9.5, 19, 2), circle(17.5,
 // 2026-12 返工时收进来的零件：至少两批各自画过一份，收完各批从这里取（只往下加，不改上面的，别的批还在用旧的）
 // 停用：划掉的那一道（MicOff / WifiOff 起）
 export const slash = path("m3 3 18 18");
+// 另一条对角线的斜线：图形自己的笔画顺着左上到右下时用这一条（PhoneOff / PinOff）
+export const slashBack = path("m21 3-18 18");
 // 右下角的小叉：修饰符统一画在 14–22 的范围里（MailX / PackageX 起）
 export const crossAt = (x, y, k = 5) => path(`m${x} ${y} ${k} ${k}m0-${k}-${k} ${k}`);
 export const hexagon = path("m12 2.5 8.5 5v9l-8.5 5-8.5-5v-9Z");
@@ -120,10 +133,12 @@ export const roundBubble = path("M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.3-1.1
 export const handset = path("M4.5 9.5H7l1.5 3.5-2 1a7.5 7.5 0 0 0 4 4l1-2 3.5 1.5V20a1.5 1.5 0 0 1-1.5 1.5A11.5 11.5 0 0 1 3 11a1.5 1.5 0 0 1 1.5-1.5Z");
 // 牌子里的数字：和 GLYPHS 同一套笔画，重画在 5 × 9 的格子里（圈的直径一半多一点；GLYPHS 是 6 高，
 // 乘 1.5 会把横竖的端点甩到四分之一像素上）。
+// 3 的右边收口带斜角（照 S 的切角），4 用开口的斜笔：直角的 3 像「彐」，闭口的 4 像注音「ㄣ」。
 export const DIGITS9 = {
   Zero: "M0 0H5V9H0ZM3.5 3 1.5 6", One: "M0 1.5 1.5 0H2.5V9M0 9H5", Two: "M0 0H5V4.5H0V9H5",
-  Three: "M0 0H5V9H0M1.5 4.5H5", Four: "M0 0V5H5M5 0V9", Five: "M5 0H0V4.5H3.5L5 6V7.5L3.5 9H0",
-  Six: "M5 0H0V9H5V4.5H0", Seven: "M0 0H5L1.5 9", Eight: "M0 0H5V9H0ZM0 4.5H5", Nine: "M5 4.5H0V0H5V9H0",
+  Three: "M0 0H3.5L5 1.5V3.5L3.5 4.5H1.5M3.5 4.5L5 6V7.5L3.5 9H0", Four: "M3.5 0 0 6H5M3.5 0V9",
+  Five: "M5 0H0V4.5H3.5L5 6V7.5L3.5 9H0", Six: "M5 0H0V9H5V4.5H0", Seven: "M0 0H5L1.5 9",
+  Eight: "M0 0H5V9H0ZM0 4.5H5", Nine: "M5 4.5H0V0H5V9H0",
 };
 // 放大整数倍（只有整数倍，横竖的端点才还在半像素上）再摆到正中间
 export const digit9 = (d, k) => {

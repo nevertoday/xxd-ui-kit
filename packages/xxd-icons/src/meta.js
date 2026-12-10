@@ -51,7 +51,7 @@ export const ICON_GROUPS = [
       TriangleAlert: "警告 危险 注意 warning", OctagonAlert: "严重 停止 错误", OctagonX: "禁止 停止 错误", Octagon: "停止 八边形",
       BadgeCheck: "认证 已验证 官方 verified", Ban: "禁止 不可用 屏蔽", Loader: "加载 等待 转圈 loading", LoaderCircle: "加载 等待 转圈",
       Bell: "通知 提醒 消息", BellRing: "响铃 新通知", BellPlus: "添加提醒 订阅", BellOff: "关闭通知 静音 免打扰", BellDot: "未读 新通知 红点",
-      Activity: "活动 心率 状态 监控", Zap: "闪电 快速 即时 电", Flame: "热门 火 hot", Lightbulb: "灵感 提示 想法 idea", Award: "奖章 荣誉 成就", Trophy: "奖杯 冠军 第一", Crown: "皇冠 会员 VIP 高级",
+      Zap: "闪电 快速 即时 电", Flame: "热门 火 hot", Lightbulb: "灵感 提示 想法 idea", Award: "奖章 荣誉 成就", Trophy: "奖杯 冠军 第一", Crown: "皇冠 会员 VIP 高级",
       Gem: "宝石 会员 高级 钻石", Rocket: "发布 上线 启动 加速", Target: "目标 瞄准 goal", Crosshair: "瞄准 准星 定位",
       CircleDashed: "草稿 未开始 待定", CircleDot: "进行中 选中 单选", Circle: "圆 未选 空", Dot: "点 状态点", Contrast: "对比度 外观 主题 跟随系统",
       Smile: "笑脸 满意 表情 emoji", Frown: "难过 不满意 表情", Meh: "一般 无感 表情",
@@ -179,6 +179,12 @@ export const ICON_GROUPS = [
       MapPin: "位置 地点 定位 地址", Map: "地图", Compass: "指南针 发现 探索", Locate: "定位 当前位置", LocateFixed: "已定位", Route: "路线 路径 行程",
       Car: "汽车 开车 出行", Bus: "公交 巴士", Train: "火车 地铁 高铁", Plane: "飞机 航班 旅行", Bike: "自行车 骑行", Anchor: "锚 港口 固定",
       Mountain: "山 户外 风景", TreePine: "树 森林 自然", Tent: "帐篷 露营",
+    },
+  },
+  {
+    id: "health", zh: "健康与医疗", en: "Health",
+    icons: {
+      Activity: "心率 活动 监测 体征 heartbeat",
     },
   },
   {
