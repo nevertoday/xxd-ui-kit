@@ -31,9 +31,9 @@
 - [x] P1 账本（2026-12-10）：`data/phosphor-2.1.1.json`、`src/phosphor-map.js`、`scripts/coverage.mjs`（按类列出覆盖率和缺的名字）
 - [x] P2 门禁（2026-12-10）：静态规则（半像素、安全区）、audit `--only=icons`、对照图脚本。墨量只查「太重」：勾、减号、箭头尖本来就只有一两笔，查「太轻」全是误报
 - [x] P3 试点（2026-12-10）：办公类 56 个对上 49 个新图标（`-simple` 和基础款画法一样的，指向同一个）。文件类型共用一套笔画字母（A–Z、0–9、#、+，6 高 3 宽）；HTML 四个字比页面宽，是这批里唯一偏宽的。等维护者看对照图
-- [ ] P4 其余各类，一类一批
+- [x] P4 其余各类（2026-12-10）：16 批同时画，三轮返工（16px 下像汉字或字母的、认不出的、太重的）。Phosphor 1512 种：1432 种有对应，80 个品牌不画，一个不缺；我们一共 1355 个图标。`icons.js` 14.7 KB、`icons-all.js` 41.1 KB（gzip）。还偏弱的：Handshake、Shrimp、Ladder、CompassTool
 - [x] P5 拆分（2026-12-10，放在 P4 之前做，好让几批同时画）：`icons-all.js`（常用的 icons.js 14.3 KB，全部 15.9 KB，gzip）；`src/shapes.js` + `src/sets/*.js`；sync 改写 `dist/nodes.js`
-- [ ] P6 展示站图标栏目
+- [x] P6 展示站图标栏目（2026-12-10）：图标页能按 Phosphor 名字搜、能只看 `icons.js` 里的；新页「对照 Phosphor」（`/foundations/phosphor`，中英两版）按它的 18 类列出每个名字对应我们的哪个，点一下复制
 
 ## 起点（2026-12-10 量的）
 

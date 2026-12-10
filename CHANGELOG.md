@@ -12,7 +12,7 @@
 ### 新增
 
 - 原生组件 59 个、模式 18 个（其中插件专用 5 个：权限请求、快捷键、导入导出、更新说明、插件已更新）、整页模板，全部中英两版。
-- 图标 500 多个：24 网格、1.5 线宽、方角，按中文关键词搜。
+- 图标 1300 多个：24 网格、1.5 线宽、方角，按中文关键词搜。Phosphor 的每一种（品牌标志除外）都有一个对应的，展示站「对照 Phosphor」按原来的名字查。经典脚本 `icons.js` 只带常用的一套，全部的在 `icons-all.js`。
 - 命令行 `xxd-ui`：`new`（默认最小插件，`--popup` / `--content` / `--account` 按需加）、`init`、`sync`、`status`、`doctor`、`pack`、`store-icons`、`adopt --dry-run`、`doc`、`icon`、`tokens`；中英两种输出。
 - 内容脚本：`mountXxdUI` 把界面放进 Shadow DOM，样式同步挂上（不需要 `web_accessible_resources`），浮层和 toast 进浏览器顶层。
 - 无障碍：统一的读屏播报（toast、排序、计数、翻页）；原生浮层是模态的（外面 inert）；菜单、下拉、拖动排序、分栏拖拽都能用键盘；表单错误用 `setFieldError` 关联到字段。

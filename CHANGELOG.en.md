@@ -12,7 +12,7 @@ The first public version. Not on npm yet — use it from source (see the README)
 ### Added
 
 - 59 native components, 18 patterns (5 of them for extensions: permission request, shortcuts, import / export, what's new, extension updated) and full-page templates, all in Chinese and English.
-- 500+ icons: 24 grid, 1.5 stroke, square corners, searchable by Chinese keyword.
+- 1300+ icons: 24 grid, 1.5 stroke, square corners, searchable by Chinese keyword. Every Phosphor icon except brand logos has a counterpart; look it up by its Phosphor name on the site's "From Phosphor" page. The classic `icons.js` script carries the common set; `icons-all.js` carries all of them.
 - The `xxd-ui` CLI: `new` (a minimal extension by default; add `--popup` / `--content` / `--account` as needed), `init`, `sync`, `status`, `doctor`, `pack`, `store-icons`, `adopt --dry-run`, `doc`, `icon`, `tokens`; output in Chinese or English.
 - Content scripts: `mountXxdUI` puts UI in Shadow DOM with styles attached synchronously (no `web_accessible_resources` needed); overlays and toasts go into the browser's top layer.
 - Accessibility: one screen-reader announcer (toasts, sorting, counts, paging); native overlays are modal (everything outside is inert); menus, pickers, drag-to-sort and resizers work from the keyboard; form errors are tied to their field with `setFieldError`.
