@@ -1,6 +1,6 @@
 // 对标 Phosphor：commerce 前一半（商业）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
 // 这一批是货币符号、吃喝、穿戴、工地和几样家什：笔画少、形状大，16px 下也认得出。
-import { circle, draw, frame, path, rect } from "../shapes.js";
+import { circle, disc, draw, frame, path, rect } from "../shapes.js";
 
 // 碗：一条口沿加半个圆的碗肚。bowl-food / bowl-steam 共用
 const bowl = "M3.5 11.5h17a8.5 8.5 0 0 1-17 0Z";
@@ -26,7 +26,8 @@ export const NODES = {
   BeerStein: draw("M5.5 8.5h9v12h-9Z", "M14.5 11.5h3a2.5 2.5 0 0 1 0 5h-3", "M5.5 12h9"),
   Brandy: draw("M8.5 4.5h7c1.5 2.5 2 4 2 6a5.5 5.5 0 0 1-11 0c0-2 .5-3.5 2-6Z", "M12 16v2.5M8.5 18.5h7"),
   Cheers: draw("M2.5 6.5 9 8.5 7.5 14ZM7.5 14 9.5 19.5M7 20.5 11.5 18.5", "M21.5 6.5 15 8.5l1.5 5.5ZM16.5 14 14.5 19.5M17 20.5 12.5 18.5"),
-  Cow: draw("M6.5 6.5h11v6.5a5.5 5.5 0 0 1-11 0Z", "M6.5 8 3 6.5l.5 3.5ZM17.5 8 21 6.5l-.5 3.5Z", "M10 15.5h.01M14 15.5h.01"),
+  // 牛：头 + 两只耳朵 + 两只角 + 眼睛和鼻孔（没有角就只是个带耳朵的桶）
+  Cow: draw("M6.5 8.5h11v4.5a5.5 5.5 0 0 1-11 0Z", "M6.5 10 3 8.5v4ZM17.5 10 21 8.5v4Z", "M8.5 8.5V7a2.5 2.5 0 0 0-2.5-2.5M15.5 8.5V7a2.5 2.5 0 0 1 2.5-2.5", "M9.5 11h.01M14.5 11h.01", "M10.5 15.5h3"),
   // 穿的戴的
   Backpack: [path("M5.5 20.5v-8a6.5 6.5 0 0 1 13 0v8Z"), path("M5.5 14.5h13"), rect(9, 16.5, 6, 4)],
   BaseballCap: draw("M6.5 15.5a5.5 5.5 0 0 1 11 0", "M6.5 15.5h11l3.5 2.5H6.5Z"),
@@ -39,7 +40,8 @@ export const NODES = {
   CoatHanger: draw("M12 8V5.5a2 2 0 0 1 2 2", "M12 8 3.5 15.5h17Z"),
   // 买和付
   Basket: draw("M4 10.5h16l-2 10H6Z", "M8 10.5a4 4 0 0 1 8 0", "M9.5 13.5v4.5M14.5 13.5v4.5"),
-  CashRegister: [rect(3.5, 14, 17, 6.5), path("M6 14V9h8v5M8.5 11.5h3"), path("M3.5 17.5h17")],
+  // 收银机：抬起来的屏 + 机身 + 下面弹出的钱箱（带把手）
+  CashRegister: [rect(6, 4, 8.5, 5.5), path("M10 9.5v2"), rect(3.5, 11.5, 17, 9), path("M3.5 16h17M9.5 18.5h5")],
   // 钱：铜钱（圆钱方孔），和立起来的那一枚共用方孔的样子
   Coin: [circle(12, 12, 8.5), rect(9.5, 9.5, 5, 5)],
   CoinVertical: [path("M12 3.5c2.5 0 4.5 3.8 4.5 8.5s-2 8.5-4.5 8.5-4.5-3.8-4.5-8.5 2-8.5 4.5-8.5Z"), rect(10.5, 10.5, 3, 3)],
@@ -48,12 +50,14 @@ export const NODES = {
   CurrencyBtc: draw("M9.5 18.5V5.5h4l2 2v2l-2 2h-4", "M9.5 11.5h4.5l2 2v2.5l-2 2.5H9.5", "M11.5 3.5v2M13.5 3.5v2M11.5 18.5v2M13.5 18.5v2"),
   CurrencyYen: draw("M7.5 5.5 12 11.5 16.5 5.5M12 11.5V19.5", bars(13.5, 16.5, 7.5, 9)),
   CurrencyDollar: draw("M16 7.5H10.5a2.5 2.5 0 0 0 0 5h3a2.5 2.5 0 0 1 0 5H8", "M12 4.5v15"),
-  CurrencyEth: draw("M7 6.5h10M8.5 12h7M7 17.5h10"),
+  // 以太坊：正着写的 Ξ 就是「三」，斜过来写（硬币里塞三条横线，16px 下糊成一块；菱形是品牌，不画）
+  CurrencyEth: draw("M6.5 9.5 17 6M8.5 13 15.5 10.5M6.5 17.5 17 14"),
   CurrencyEur: draw("M16.5 7.5a6 6 0 1 0 0 9", bars(10.5, 14, 6.5, 8.5)),
   CurrencyGbp: draw("M16.5 7.5a3.75 3.75 0 0 0-6.5 2.5v8.5h7", "M7.5 13.5h7"),
   CurrencyInr: draw("M8 6h8M8 9.5h8", "M8 13h2.5a3.5 3.5 0 0 0 0-7M8 13l6.5 6"),
   CurrencyKrw: draw("M7 5.5 9.5 18.5h.5L12 10l2 8.5h.5L17 5.5", bars(11, 14)),
-  CurrencyKzt: draw("M8 6h8", "M8 9.5h8M12 9.5V19"),
+  // 坚戈：裸着的 ₸ 就是「〒」「干」，同样放进硬币里
+  CurrencyKzt: [disc, path("M8.5 8.5h7M8.5 11.5h7M12 11.5v5")],
   CurrencyNgn: draw("M9 19V5.5l6 13.5V5.5", bars(10.5, 14)),
   CurrencyRub: draw("M10 19.5V5.5h3.5a3.5 3.5 0 0 1 0 7H10", "M7 15.5h7"),
   // 工地和机器
@@ -65,8 +69,10 @@ export const NODES = {
   Fan: [circle(12, 9.5, 6.5), path("M12 9.5V4a5.5 5.5 0 0 1 5.5 5.5ZM12 9.5V15a5.5 5.5 0 0 1-5.5-5.5Z"), path("M12 16v3M8.5 20.5h7")],
   Axe: draw("M11.5 3.5a7 7 0 0 1 9 9l-3 3-9-9Z", "m13 11-9 9"),
   // 家什
-  Desk: draw("M2.5 8.5h19", "M5 8.5v11M19 8.5v11", "M10 8.5v4.5h9"),
-  Dresser: [rect(4, 4.5, 16, 15), path("M4 9.5h16M4 14.5h16"), path("M12 7h.01M12 12h.01M12 17h.01")],
+  // 书桌：一块桌面、左边一条腿、右边一组抽屉（两条腿加一道横梁会变成「开」）
+  Desk: [path("M2.5 8h19"), path("M5 8v12.5"), rect(12.5, 8, 6.5, 12.5), path("M12.5 14h6.5M15.5 11h.01M15.5 17h.01")],
+  // 抽屉柜：两个抽屉加四条腿（三条隔板的柜子是「目」）
+  Dresser: [rect(4, 4.5, 16, 13), path("M4 11h16"), path("M12 8h.01M12 14h.01"), path("M7 17.5v3M17 17.5v3")],
   Blueprint: [frame, path("M3.5 9.5h6V3.5"), path("M14.5 20.5v-6h6")],
   // 其他
   Balloon: [circle(12, 9.5, 6.5), path("M12 16v1.5c-1.5 1-1.5 3 0 3.5")],
@@ -204,5 +210,5 @@ export const PHOSPHOR = {
   "fan": "Fan",
 };
 
-// 东西本身是圆的，允许画 <circle>（test/rules.test.mjs）：牛油果核、气球、婴儿车的轮子、铜钱、风扇的网罩、版权的圈
-export const ROUND = ["Avocado", "Balloon", "BabyCarriage", "Coin", "Fan", "Copyright", "Copyleft"];
+// 东西本身是圆的，允许画 <circle>（test/rules.test.mjs）：牛油果核、气球、婴儿车的轮子、铜钱（坚戈的符号也放在一枚硬币里）、风扇的网罩、版权的圈
+export const ROUND = ["Avocado", "Balloon", "BabyCarriage", "Coin", "CurrencyKzt", "Fan", "Copyright", "Copyleft"];
