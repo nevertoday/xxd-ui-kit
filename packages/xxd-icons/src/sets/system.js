@@ -1,13 +1,299 @@
 // 对标 Phosphor：system（系统）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
-// import { … } from "../shapes.js";
+import { GLYPHS, battery, circle, cloud, disc, draw, fileType, monitor, path, rect, shield, shift, wifi } from "../shapes.js";
 
-export const NODES = {};
+// 这一批的共用底子（shapes.js 没有的，照原样在这里画一份；几批同时在画，不改 shapes.js）
+// 竖电池：壳 + 顶上的小帽；横版用 shapes.js 的 battery
+const batteryV = [rect(7, 4.5, 10, 17), path("M10.5 2h3")];
+// 电量格：横版从左往右，竖版从下往上
+const barsH = (n) => path(Array.from({ length: n }, (_, i) => `M${6 + i * 3.5} 10.5v3`).join(""));
+const barsV = (n) => path(Array.from({ length: n }, (_, i) => `M10.5 ${18 - i * 3.5}h3`).join(""));
+// 铃铛：去掉铃锤的身子（bell-simple），和核心 Bell 共一个轮廓
+const bellSimple = path("M5 17h14l-2-3V9a5 5 0 0 0-10 0v5Z");
+// 带记号的铃铛：右上角让出位置，照核心 BellPlus
+const bellCut = path("M17 13v1l2 3H5l2-3V9a5 5 0 0 1 5-5M10 20h4");
+// 蓝牙：核心 Bluetooth 的坐标；带修饰符的缩一档，右下角留给记号
+const bluetooth = path("m7 7 10 10-5 4.5v-19l5 4.5L7 17");
+const bluetoothSmall = path("m6.5 7 7 7-3.5 3.5V3.5l3.5 3.5-7 7");
+// 信号梯：核心 Signal 的四格，没有的那格留一个短记号
+const sigBars = (n) => path([...Array(4)].map((_, i) => `M${4 + i * 5} 20v${i < n ? -[3, 6, 11, 16][i] : -1.5}`).join(""));
+// 沙漏：核心 Hourglass 的坐标，沙面是一条横线（上室越低 = 剩得越少）
+const hourglass = draw("M6 3.5h12M6 20.5h12", "M7.5 3.5v3l4.5 5.5-4.5 5.5v3M16.5 3.5v3L12 12l4.5 5.5v3");
+// 网络：核心 Network 的三个盒子和连线
+const netTop = rect(9, 3.5, 6, 5);
+const netLeft = rect(3, 16, 6, 5);
+const netRight = rect(15, 16, 6, 5);
+const netWires = path("M12 8.5v4M6 16v-3.5h12V16");
+// 鼠标身子：核心 Mouse 的坐标
+const mouseBody = path("M6 9a6 6 0 0 1 12 0v6a6 6 0 0 1-12 0Z");
+// 手：手指并成一块、左下伸出拇指，中间一道分指线（照 ThumbsUp 的抽象程度）。
+// top 是指尖的高度：摊开的手指尖高、攥起来的拳头指尖低，同一个轮廓
+const handAt = (top, crease) => draw(`M17 ${top}v${20.5 - top}h-7l-4.5-6.5L7 12.5l3 2.5V${top}Z`, `M13.5 ${top}v${crease}`);
+const hand = handAt(5.5, 7);
+// 叉：修饰符统一画在右下角（照核心 MailX、PackageX）
+const crossAt = (x, y, k = 5) => path(`m${x} ${y} ${k} ${k}m0-${k}-${k} ${k}`);
+const slash = path("m3 3 18 18");
+
+export const NODES = {
+  BatteryHigh: [...battery, barsH(3)],
+  BatteryPlus: [...battery, path("M12 9.5v5M9.5 12h5")],
+  BatteryWarning: [...battery, path("M12 9.5v3.5m0 2.5h.01")],
+  BatteryVertical: batteryV,
+  BatteryVerticalLow: [...batteryV, barsV(1)],
+  BatteryVerticalMedium: [...batteryV, barsV(2)],
+  BatteryVerticalHigh: [...batteryV, barsV(3)],
+  BatteryVerticalFull: [...batteryV, barsV(4)],
+  BatteryChargingVertical: [...batteryV, path("m14 8-4 5h4l-4 5")],
+  BatteryPlusVertical: [...batteryV, path("M12 10.5v5M9.5 13h5")],
+  BatteryWarningVertical: [...batteryV, path("M12 9v5.5m0 2.5h.01")],
+  BellSimple: [bellSimple],
+  BellSimpleRinging: [bellSimple, path("M3 7 5 4m14 0 2 3")],
+  BellZ: [bellCut, path("M15 3.5h6.5l-6.5 6h6.5")],
+  BluetoothConnected: [bluetooth, path("M4 12h.01M20 12h.01")],
+  BluetoothOff: [bluetooth, slash],
+  BluetoothX: [bluetoothSmall, crossAt(16, 16)],
+  SignalNone: [sigBars(0)],
+  SignalLow: [sigBars(1)],
+  SignalMedium: [sigBars(2)],
+  SignalHigh: [sigBars(3)],
+  SignalOff: [sigBars(4), slash],
+  SignalX: [sigBars(3), crossAt(16, 16)],
+  CellTower: draw("M10 20.5 12 10l2 10.5", "M10.5 16h3", "M8 8.5a4.5 4.5 0 0 1 8 0", "M5.5 6.5a8 8 0 0 1 13 0"),
+  CheckFat: draw("M3.75 13.75 10 20l10.25-10.25-2.5-2.5L10 15l-3.75-3.75Z"),
+  CheckSquareOffset: draw("M20.5 12v8.5h-17v-17H12", "m7.5 11.5 4 4 9.5-10.5"),
+  ClockClockwise: draw("M20.5 11a8.5 8.5 0 1 0-2 6", "M20.5 4v7H14", "M12 7v5l-3 2"),
+  ClockCountdown: [["circle", { cx: 12, cy: 12, r: 8.5, "stroke-dasharray": "3.7 3" }], path("M12 7v5l3.5 2")],
+  ClockUser: [circle(9.5, 9.5, 6.5), path("M9.5 5.5v4l2.5 1.5"), circle(18, 15, 1.75), path("M15 21.5a3 3 0 0 1 6 0")],
+  CloudWarning: [cloud, path("M12 9.5v3.5m0 2.5h.01")],
+  CloudX: [cloud, path("m9.5 11 5 5m0-5-5 5")],
+  EllipsisCircle: [disc, circle(8, 12, .75), circle(12, 12, .75), circle(16, 12, .75)],
+  EllipsisCircleVertical: [disc, circle(12, 8, .75), circle(12, 12, .75), circle(12, 16, .75)],
+  EllipsisOutline: [circle(5, 12, 2), circle(12, 12, 2), circle(19, 12, 2)],
+  EllipsisOutlineVertical: [circle(12, 5, 2), circle(12, 12, 2), circle(12, 19, 2)],
+  ExclamationMark: draw("M12 4v12m0 3.5h.01"),
+  QuestionMark: draw("M8.25 7.5a3.75 3.75 0 1 1 6 3c-2.25 1.5-2.25 1.5-2.25 4m0 4h.01"),
+  FileSql: fileType("SQL"),
+  FileSvg: fileType("SVG"),
+  Flashlight: draw("M8.5 3.5h7v4l-1.5 2v11h-4V9.5L8.5 7.5Z", "M12 12.5v2"),
+  Hand: hand,
+  HandGrabbing: handAt(9.5, 3.5),
+  HandPointing: draw("M10 12V5h3v7h2l4 1.5v4.5l-1 2.5h-6L8 16.5Z"),
+  HandWaving: [...hand, path("M18.5 10a5 5 0 0 1 0 6"), path("M20.5 11.5a2 2 0 0 1 0 3")],
+  HandsClapping: draw("M3.5 16.5 9.5 10.5 12 13 6 19Z", "M20.5 16.5 14.5 10.5 12 13 18 19Z", "M12 8.5V6M8.5 9.5 7 8M15.5 9.5 17 8"),
+  HourglassHigh: [...hourglass, path("M8 7h8")],
+  HourglassMedium: [...hourglass, path("M10 9.5h4M8.5 16.5h7")],
+  HourglassLow: [...hourglass, path("M10 14.5h4")],
+  LightbulbFilament: draw("M9 17v-2a6 6 0 1 1 6 0v2Z", "M9 20.5h6", "m10.5 14.5 1.5-3 1.5 3"),
+  ZapAuto: [path("M10 3 4 10.5h5.5l-1 6 5.5-8h-4.5Z"), path(shift(GLYPHS.A[1], 16.5, 14.5))],
+  ZapOff: draw("M13 2.5 4.5 13.5H12l-1 8 8.5-11H12Z", "m3 3 18 18"),
+  MonitorUp: [...monitor, path("M12 13.5V7m-2.5 2.5L12 7l2.5 2.5")],
+  MouseLeftClick: [mouseBody, path("M12 3.5v6.5H6.5")],
+  MouseMiddleClick: [mouseBody, rect(10.5, 5.5, 3, 5)],
+  MouseRightClick: [mouseBody, path("M12 3.5v6.5h5.5")],
+  MouseScroll: [mouseBody, path("M12 5.5v5.5M10.5 7 12 5.5l1.5 1.5M10.5 9.5 12 11l1.5-1.5")],
+  NetworkOff: [netTop, netLeft, netRight, netWires, slash],
+  NetworkX: [netTop, netLeft, netWires, crossAt(16.5, 17, 4)],
+  Notches: draw("M4 9.5v5M8 9.5v5M12 9.5v5M16 9.5v5M20 9.5v5"),
+  Notification: [path("M20.5 11.5v9h-17v-17h9"), circle(18.5, 5.5, 2.5)],
+  Option: draw("M3.5 7.5h5l7 9h5.5", "M14.5 7.5h6.5"),
+  Password: [rect(3.5, 6.5, 17, 11), path("M8 12h.01M12 12h.01M16 12h.01")],
+  PlugsConnected: [rect(5.5, 8.5, 4, 7), rect(14.5, 8.5, 4, 7), path("M9.5 10.5h5M9.5 13.5h5"), path("M3 12h2.5M18.5 12h2.5")],
+  ShieldCheckered: draw(shield, "M12 4v16M5.5 12h13"),
+  ShieldChevron: draw(shield, "M7.5 9.5 12 14l4.5-4.5"),
+  ShieldPlus: draw(shield, "M12 8.5v6m-3-3h6"),
+  ShieldOff: [shield, slash],
+  SpinnerBall: [path("M12 3.5a8.5 8.5 0 1 0 8.5 8.5"), circle(18, 6, 2)],
+  Tabs: draw("M3.5 20.5V8.5h6.5v-4h10.5v16Z", "M10 8.5h10.5"),
+  Vibrate: [rect(8.5, 4.5, 7, 15), path("M5.5 9.5v5M2.5 8v8M18.5 9.5v5M21.5 8v8")],
+  Voicemail: [circle(6.5, 12, 4), circle(17.5, 12, 4), path("M10.5 12h3")],
+  WarningDiamond: draw("m12 2.5 9.5 9.5-9.5 9.5L2.5 12Z", "M12 8v5m0 3h.01"),
+  WifiLow: wifi.slice(2),
+  WifiMedium: wifi.slice(1),
+  WifiNone: [path("M8.5 16h7"), wifi[3]],
+  WifiX: [...wifi.slice(0, 3), path("m9.5 17 5 5m0-5-5 5")],
+};
 
 // 分类（meta.js 里 ICON_GROUPS 的 id）和中文关键词
-export const META = {};
+export const META = {
+  BatteryHigh: ["devices", "电量多 电量高 battery high"],
+  BatteryPlus: ["devices", "加电 省电 增加续航 battery plus"],
+  BatteryWarning: ["devices", "电量告急 电池故障 battery warning"],
+  BatteryVertical: ["devices", "竖电池 没电 电量空 battery empty"],
+  BatteryVerticalLow: ["devices", "竖电池 电量低 battery low"],
+  BatteryVerticalMedium: ["devices", "竖电池 电量一半 battery medium"],
+  BatteryVerticalHigh: ["devices", "竖电池 电量多 battery high"],
+  BatteryVerticalFull: ["devices", "竖电池 满电 battery full"],
+  BatteryChargingVertical: ["devices", "竖电池 充电中 charging"],
+  BatteryPlusVertical: ["devices", "竖电池 加电 省电 battery plus"],
+  BatteryWarningVertical: ["devices", "竖电池 电量告急 电池故障 warning"],
+  BellSimple: ["status", "通知 提醒 铃铛 简版 bell"],
+  BellSimpleRinging: ["status", "响铃 新通知 铃铛在响 ringing"],
+  BellZ: ["status", "稍后提醒 打盹 暂停通知 snooze"],
+  BluetoothConnected: ["devices", "蓝牙已连接 配对成功 connected"],
+  BluetoothOff: ["devices", "蓝牙关闭 未连接 disabled"],
+  BluetoothX: ["devices", "蓝牙连接失败 配对出错 error"],
+  SignalNone: ["devices", "无信号 没有蜂窝信号 no service"],
+  SignalLow: ["devices", "信号弱 一格 signal low"],
+  SignalMedium: ["devices", "信号一半 两格 signal medium"],
+  SignalHigh: ["devices", "信号强 三格 signal high"],
+  SignalOff: ["devices", "信号关闭 飞行模式 disabled"],
+  SignalX: ["devices", "信号出错 连不上 service error"],
+  CellTower: ["devices", "基站 信号塔 蜂窝广播 cell tower"],
+  CheckFat: ["actions", "粗勾 完成 已选 done"],
+  CheckSquareOffset: ["actions", "勾选框 勾出格 已勾选 checkbox"],
+  ClockClockwise: ["time", "顺时针 快进 更新 还原 redo"],
+  ClockCountdown: ["time", "倒计时 剩余时间 countdown"],
+  ClockUser: ["time", "工时 班次 某人的时间 shift"],
+  CloudWarning: ["files", "云端告警 同步异常 cloud warning"],
+  CloudX: ["files", "云端出错 同步失败 cloud error"],
+  EllipsisCircle: ["actions", "更多 省略 圆形菜单 more"],
+  EllipsisCircleVertical: ["actions", "更多 竖排 圆形菜单 more"],
+  EllipsisOutline: ["actions", "更多 三个圈 空心省略 more"],
+  EllipsisOutlineVertical: ["actions", "更多 竖排三个圈 more"],
+  ExclamationMark: ["status", "感叹号 注意 警告 符号 exclamation"],
+  QuestionMark: ["status", "问号 帮助 疑问 符号 question"],
+  FileSql: ["files", "SQL 数据库脚本 代码文件"],
+  FileSvg: ["files", "SVG 矢量图 图片文件"],
+  Flashlight: ["devices", "手电筒 照明 找东西 torch"],
+  Hand: ["people", "手 手掌 举手 停 等待 hand palm"],
+  HandGrabbing: ["people", "抓住 拖动中 握住 grab drag"],
+  HandPointing: ["people", "手指 点击 指向 pointer click"],
+  HandWaving: ["people", "挥手 打招呼 再见 hello wave"],
+  HandsClapping: ["people", "鼓掌 点赞 喝彩 applause clap"],
+  HourglassHigh: ["time", "沙漏 刚开始 还有很久 waiting"],
+  HourglassMedium: ["time", "沙漏 过了一半 waiting"],
+  HourglassLow: ["time", "沙漏 快结束 快到时间 waiting"],
+  LightbulbFilament: ["status", "灯泡 灯丝 点亮 想法 idea"],
+  ZapAuto: ["status", "自动闪光 自动 auto flash"],
+  ZapOff: ["status", "关闪光 断电 不供电 no power"],
+  MonitorUp: ["devices", "投屏 屏幕共享 上传到屏幕 screencast"],
+  MouseLeftClick: ["devices", "鼠标左键 左击 left click"],
+  MouseMiddleClick: ["devices", "鼠标中键 滚轮键 middle click"],
+  MouseRightClick: ["devices", "鼠标右键 右击 右键菜单 right click"],
+  MouseScroll: ["devices", "滚轮 滚动 上下滚 scroll"],
+  NetworkOff: ["layout", "断网 网络关闭 局域网不通 offline"],
+  NetworkX: ["layout", "网络出错 节点失联 network error"],
+  Notches: ["layout", "拖拉把手 调整大小 刻纹 resize handle"],
+  Notification: ["status", "角标 未读小红点 badge pip"],
+  Option: ["devices", "Option 键 Alt 修饰键 快捷键 keyboard"],
+  Password: ["security", "密码 密码框 掩码 password"],
+  PlugsConnected: ["devices", "已对接 插上了 集成 integration"],
+  ShieldCheckered: ["security", "盾牌 分格 多重防护 checkered"],
+  ShieldChevron: ["security", "盾牌 徽记 守卫 guarded"],
+  ShieldPlus: ["security", "增加防护 加保护 shield plus"],
+  ShieldOff: ["security", "关闭防护 不设防 未加密 unprotected"],
+  SpinnerBall: ["status", "转圈 加载中 等待 loading"],
+  Tabs: ["layout", "标签页 多个页签 浏览器标签 tabs"],
+  Vibrate: ["devices", "震动 响铃改震动 vibrate"],
+  Voicemail: ["communication", "语音留言 未接留言 voicemail"],
+  WarningDiamond: ["status", "危险 警告 菱形警示 danger"],
+  WifiLow: ["devices", "WiFi 弱 一格 wifi low"],
+  WifiMedium: ["devices", "WiFi 一半 两格 wifi medium"],
+  WifiNone: ["devices", "WiFi 没信号 连上了没网 wifi none"],
+  WifiX: ["devices", "WiFi 出错 连不上 wifi error"],
+};
 
 // Phosphor 名字 → 我们的图标（ICON-PLAN I4，按画出来的样子对）
-export const PHOSPHOR = {};
+export const PHOSPHOR = {
+  "battery-charging-vertical": "BatteryChargingVertical",
+  "battery-high": "BatteryHigh",
+  "battery-plus": "BatteryPlus",
+  "battery-plus-vertical": "BatteryPlusVertical",
+  "battery-vertical-empty": "BatteryVertical",
+  "battery-vertical-full": "BatteryVerticalFull",
+  "battery-vertical-high": "BatteryVerticalHigh",
+  "battery-vertical-low": "BatteryVerticalLow",
+  "battery-vertical-medium": "BatteryVerticalMedium",
+  "battery-warning": "BatteryWarning",
+  "battery-warning-vertical": "BatteryWarningVertical",
+  "bell-simple": "BellSimple",
+  "bell-simple-ringing": "BellSimpleRinging",
+  // 划掉的铃铛上看不出有没有铃锤，和 bell-slash 画出来是一个东西
+  "bell-simple-slash": "BellOff",
+  "bell-simple-z": "BellZ",
+  "bell-z": "BellZ",
+  "bluetooth-connected": "BluetoothConnected",
+  "bluetooth-slash": "BluetoothOff",
+  "bluetooth-x": "BluetoothX",
+  "cell-signal-high": "SignalHigh",
+  "cell-signal-low": "SignalLow",
+  "cell-signal-medium": "SignalMedium",
+  "cell-signal-none": "SignalNone",
+  "cell-signal-slash": "SignalOff",
+  "cell-signal-x": "SignalX",
+  "cell-tower": "CellTower",
+  "check-fat": "CheckFat",
+  "check-square-offset": "CheckSquareOffset",
+  // 我们的 Clock 指针本来就指在下午四点
+  "clock-afternoon": "Clock",
+  "clock-clockwise": "ClockClockwise",
+  "clock-countdown": "ClockCountdown",
+  "clock-user": "ClockUser",
+  "cloud-warning": "CloudWarning",
+  "cloud-x": "CloudX",
+  // ctrl 键就是一个向上的尖
+  "control": "ChevronUp",
+  // 不填充，所以实心点和空心点画出来都是一个圈
+  "dot-outline": "Dot",
+  "dots-three-circle": "EllipsisCircle",
+  "dots-three-circle-vertical": "EllipsisCircleVertical",
+  "dots-three-outline": "EllipsisOutline",
+  "dots-three-outline-vertical": "EllipsisOutlineVertical",
+  "exclamation-mark": "ExclamationMark",
+  "file-sql": "FileSql",
+  "file-svg": "FileSvg",
+  // 我们的指纹本来就是简版（四道弧，没有多余的纹路）
+  "fingerprint-simple": "Fingerprint",
+  "flashlight": "Flashlight",
+  // 四个角的框就是我们的 Scan
+  "frame-corners": "Scan",
+  // 一种粗细里，细齿齿轮在 16px 下糊成一团，只有一个齿轮
+  "gear-fine": "Cog",
+  "hand": "Hand",
+  "hand-grabbing": "HandGrabbing",
+  // 摊开的手掌和举起的手，在直线方角里画出来是同一只手
+  "hand-palm": "Hand",
+  "hand-pointing": "HandPointing",
+  "hand-waving": "HandWaving",
+  "hands-clapping": "HandsClapping",
+  "hourglass-high": "HourglassHigh",
+  "hourglass-low": "HourglassLow",
+  "hourglass-medium": "HourglassMedium",
+  // hourglass-simple 本来就对着我们这只沙漏
+  "hourglass-simple-high": "HourglassHigh",
+  "hourglass-simple-low": "HourglassLow",
+  "hourglass-simple-medium": "HourglassMedium",
+  // 回车键的箭头就是 CornerDownLeft
+  "key-return": "CornerDownLeft",
+  "lightbulb-filament": "LightbulbFilament",
+  "lightning-a": "ZapAuto",
+  "lightning-slash": "ZapOff",
+  "monitor-arrow-up": "MonitorUp",
+  "mouse-left-click": "MouseLeftClick",
+  "mouse-middle-click": "MouseMiddleClick",
+  "mouse-right-click": "MouseRightClick",
+  "mouse-scroll": "MouseScroll",
+  "network-slash": "NetworkOff",
+  "network-x": "NetworkX",
+  "notches": "Notches",
+  "notification": "Notification",
+  "option": "Option",
+  "password": "Password",
+  "plugs-connected": "PlugsConnected",
+  "question-mark": "QuestionMark",
+  "shield-checkered": "ShieldCheckered",
+  "shield-chevron": "ShieldChevron",
+  "shield-plus": "ShieldPlus",
+  "shield-slash": "ShieldOff",
+  "spinner-ball": "SpinnerBall",
+  "tabs": "Tabs",
+  "vibrate": "Vibrate",
+  "voicemail": "Voicemail",
+  "warning-diamond": "WarningDiamond",
+  "wifi-low": "WifiLow",
+  "wifi-medium": "WifiMedium",
+  "wifi-none": "WifiNone",
+  "wifi-x": "WifiX",
+};
 
-// 东西本身是圆的，允许画 <circle>（test/rules.test.mjs）
-export const ROUND = [];
+// 东西本身是圆的，允许画 <circle>（test/rules.test.mjs）：表盘、头、按钮圆圈、圆点、转圈的球、留言带的两个盘
+export const ROUND = ["ClockCountdown", "ClockUser", "EllipsisCircle", "EllipsisCircleVertical", "EllipsisOutline", "EllipsisOutlineVertical", "Notification", "SpinnerBall", "Voicemail"];
