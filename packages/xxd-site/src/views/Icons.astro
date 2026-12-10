@@ -1,12 +1,18 @@
 ---
 import Site from "../layouts/Site.astro";
-import { ICON_NAMES, ICON_ALIASES, ICON_GROUPS, ICON_KEYWORDS, icon } from "../lib/data.js";
-import { langOf } from "../i18n/index.js";
+import { ICON_NAMES, ICON_ALIASES, ICON_GROUPS, ICON_KEYWORDS, ICONS_ALL_ONLY, PHOSPHOR_ICONS, icon } from "../lib/data.js";
+import { langOf, withLang } from "../i18n/index.js";
 const en = langOf(Astro.url.pathname) === "en";
 const n = ICON_NAMES.length;
 // 别名按目标归到图标上：搜 AlertTriangle 也能找到 TriangleAlert
 const aliasesOf = {};
 for (const [alias, target] of Object.entries(ICON_ALIASES)) (aliasesOf[target] ||= []).push(alias);
+// Phosphor 的名字也能搜（magnifying-glass、gear-six…）：从 Phosphor 换过来的人按原来的名字找
+for (const p of PHOSPHOR_ICONS) if (p.ours && p.ours !== "brand") (aliasesOf[ICON_ALIASES[p.ours] ?? p.ours] ||= []).push(p.name);
+const core = n - ICONS_ALL_ONLY.size;
+const phosphorDone = PHOSPHOR_ICONS.filter((p) => p.ours && p.ours !== "brand").length;
+const phosphorBrands = PHOSPHOR_ICONS.filter((p) => p.ours === "brand").length;
+const phosphorHref = withLang("/foundations/phosphor", en ? "en" : "zh");
 // 分类名也算关键词：「日历 添加」能找到 CalendarPlus
 const groupOf = Object.fromEntries(ICON_GROUPS.flatMap((g) => Object.keys(g.icons).map((k) => [k, `${g.zh} ${g.en}`])));
 const keysOf = (name) => [name, ...(aliasesOf[name] || []), ICON_KEYWORDS[name] || "", groupOf[name]].join(" ").toLowerCase();
@@ -17,6 +23,9 @@ const T = en
       search: `Search ${n} icons`, searchLabel: "Search icons", format: "Copy as", copied: (x) => `Copied ${x}`,
       count: (k) => (k === 1 ? "1 icon" : `${k} icons`), empty: "No icon matches. Try another word, or ask for one to be drawn.",
       cli: "From the CLI:", size: "Size", download: "Download all SVGs (.zip)",
+      scope: "Show", scopes: [["all", "All"], ["core", "In icons.js"]],
+      bundles: `The classic script icons.js carries the ${core} everyday icons; icons-all.js carries all ${n} (swap it in, don't load both). ES modules and React import only what you use.`,
+      phosphor: [`Every one of Phosphor's ${PHOSPHOR_ICONS.length} icons has a counterpart here (${phosphorBrands} brand logos aside), drawn our way. Search by its Phosphor name too, or `, "see the full map", "."],
       downloadNote: "Every icon as a 24 × 24 SVG, plus Chinese / English keywords. Keep the stroke at 1.5px when resizing (turn off “scale strokes”); on the web the stroke stays 1.5px at every size.",
     }
   : {
@@ -25,6 +34,9 @@ const T = en
       search: `搜索 ${n} 个图标，比如「删除」「购物车」`, searchLabel: "搜索图标", format: "复制成", copied: (x) => `已复制 ${x}`,
       count: (k) => `${k} 个`, empty: "没有找到。换个词试试；常用的还缺，就告诉小小东补画一个。",
       cli: "命令行里找：", size: "尺寸", download: "下载全部 SVG（.zip）",
+      scope: "范围", scopes: [["all", "全部"], ["core", "icons.js 里的"]],
+      bundles: `经典脚本 icons.js 里是常用的 ${core} 个；icons-all.js 里是全部 ${n} 个（换成它，不要两个都加载）。ES 模块和 React 只打包用到的。`,
+      phosphor: [`Phosphor 的 ${PHOSPHOR_ICONS.length} 种图标，除了 ${phosphorBrands} 个品牌标志，每一种这里都有对应的，用我们的画法画。也能按 Phosphor 的名字搜，或者`, "看完整的对照表", "。"],
       downloadNote: "每个图标一个 24 × 24 的 SVG，附中英关键词表。在设计工具里放大缩小时保持 1.5px 线宽（关掉「缩放描边」）；网页上任何尺寸线宽都是 1.5px。",
     };
 // 尺寸：12（小字旁的 chevron）、14（和文字同行）、16（按钮、控件里）、18（工具栏）、20（侧栏）、24（原始网格）
@@ -58,9 +70,17 @@ const strings = JSON.stringify({ count: T.count("{n}"), one: T.count(1) });
         {sizes.map((v) => <button role="radio" data-value={String(v)} aria-checked={v === 16 ? "true" : "false"} tabindex={v === 16 ? 0 : -1}>{v}</button>)}
       </div>
     </div>
+    <div class="site-icons-bar__format">
+      <span class="xxd-text" data-variant="caption" id="icon-scope-label">{T.scope}</span>
+      <div class="xxd-segmented" data-xxd-segmented data-name="icon-scope" aria-labelledby="icon-scope-label" id="icon-scope">
+        {T.scopes.map(([v, label], i) => <button role="radio" data-value={v} aria-checked={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{label}</button>)}
+      </div>
+    </div>
     <p class="xxd-text site-icons-bar__count" data-variant="caption" id="icon-count" aria-live="polite">{T.count(n)}</p>
   </div>
   <p class="xxd-text site-icons-bar__cli" data-variant="caption"><a class="xxd-btn" data-size="sm" href="/xxd/xxd-icons-svg.zip" download="xxd-icons-svg.zip"><Fragment set:html={icon("Download", 14)} />{T.download}</a> {T.downloadNote}</p>
+  <p class="xxd-text site-icons-bar__cli" data-variant="caption">{T.bundles}</p>
+  <p class="xxd-text site-icons-bar__cli" data-variant="caption">{T.phosphor[0]}<a class="xxd-link" href={phosphorHref}>{T.phosphor[1]}</a>{T.phosphor[2]}</p>
   <p class="xxd-text site-icons-bar__cli" data-variant="caption">{T.cli} <code class="xxd-code-inline site-token">pnpm xxd icon {en ? "trash" : "删除"}</code></p>
   <div id="icon-grid">
     {
@@ -69,7 +89,7 @@ const strings = JSON.stringify({ count: T.count("{n}"), one: T.count(1) });
           <h2 class="site-icons-group__title">{en ? g.en : g.zh}<span>{Object.keys(g.icons).length}</span></h2>
           <div class="site-icons">
             {Object.keys(g.icons).map((name) => (
-              <button type="button" data-name={name} data-keys={keysOf(name)} title={en ? name : `${name} · ${ICON_KEYWORDS[name]}`} data-copy={`<i data-xxd-icon="${name}"></i>`} data-copy-done={T.copied(name)}>
+              <button type="button" data-name={name} data-keys={keysOf(name)} data-core={ICONS_ALL_ONLY.has(name) ? undefined : ""} title={en ? name : `${name} · ${ICON_KEYWORDS[name]}`} data-copy={`<i data-xxd-icon="${name}"></i>`} data-copy-done={T.copied(name)}>
                 <Fragment set:html={icon(name, 24)} />
                 <span class="site-icons__name">{name}</span>
               </button>
@@ -93,7 +113,7 @@ const strings = JSON.stringify({ count: T.count("{n}"), one: T.count(1) });
         const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
         let shown = 0;
         for (const b of buttons) {
-          const hit = words.every((w) => b.dataset.keys.includes(w));
+          const hit = (scope === "all" || b.hasAttribute("data-core")) && words.every((w) => b.dataset.keys.includes(w));
           b.hidden = !hit;
           if (hit) shown += 1;
         }
@@ -101,7 +121,9 @@ const strings = JSON.stringify({ count: T.count("{n}"), one: T.count(1) });
         count.textContent = shown === 1 ? S.one : S.count.replace("{n}", shown);
         empty.hidden = shown > 0;
       };
+      let scope = "all";
       input.addEventListener("input", filter);
+      document.getElementById("icon-scope").addEventListener("xxd:change", (e) => { scope = e.detail.value; filter(); });
       // 复制格式
       const formats = {
         html: (name, b, size) => `<i data-xxd-icon="${name}"${size === 16 ? "" : ` data-size="${size}"`}></i>`,

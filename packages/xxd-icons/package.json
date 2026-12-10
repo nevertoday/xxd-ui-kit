@@ -44,6 +44,11 @@
       "types": "./src/each.d.ts",
       "import": "./src/each.js"
     },
+    "./phosphor-map": {
+      "types": "./src/phosphor-map.d.ts",
+      "import": "./src/phosphor-map.js"
+    },
+    "./data/phosphor-2.1.1.json": "./data/phosphor-2.1.1.json",
     "./meta": {
       "types": "./src/meta.d.ts",
       "import": "./src/meta.js"
@@ -56,7 +61,8 @@
   },
   "files": [
     "src",
-    "dist"
+    "dist",
+    "data"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",

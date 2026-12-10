@@ -6,8 +6,15 @@ import tokens from "../../../xxd-tokens/dist/tokens.json";
 import { ACCENT_PRESETS, accentPalette, contrast, toRgb } from "@xxd/tokens";
 import { ICON_NAMES, ICON_ALIASES, iconSVG } from "@xxd/icons";
 import { ICON_GROUPS, ICON_KEYWORDS } from "@xxd/icons/meta";
+import { ICON_SETS } from "@xxd/icons/nodes";
+import { PHOSPHOR_MAP } from "@xxd/icons/phosphor-map";
+import phosphorData from "@xxd/icons/data/phosphor-2.1.1.json";
+// 不在经典脚本 icons.js 里的（对标 Phosphor 补画的那几批，要用 icons-all.js）
+export const ICONS_ALL_ONLY = new Set(Object.values(ICON_SETS).flat());
+// Phosphor 的每个图标：名字、分类、我们对应的图标（"brand" 是不画的品牌）
+export const PHOSPHOR_ICONS = phosphorData.icons.map((i) => ({ name: i.name, category: i.categories[0], ours: PHOSPHOR_MAP[i.name] ?? null }));
 
-export { registry, tokens, ACCENT_PRESETS, accentPalette, contrast, toRgb, ICON_NAMES, ICON_ALIASES, ICON_GROUPS, ICON_KEYWORDS, iconSVG };
+export { registry, tokens, ACCENT_PRESETS, accentPalette, contrast, toRgb, ICON_NAMES, ICON_ALIASES, ICON_GROUPS, ICON_KEYWORDS, PHOSPHOR_MAP, iconSVG };
 
 /** 展示站上带版本号的构建文件 /v/<版本>/（scripts/assets.mjs 拷过去） */
 export const CDN_VERSION = cssPkg.version;

@@ -3,6 +3,7 @@
 // 不讲装包和命令行（那是 /start）。中文 / 英文共用，语言看路径。
 import Site from "../layouts/Site.astro";
 import { langOf, withLang } from "../i18n/index.js";
+import { ICON_NAMES } from "../lib/data.js";
 const lang = langOf(Astro.url.pathname);
 const en = lang === "en";
 const L = (href: string) => withLang(href, lang);
@@ -17,7 +18,7 @@ const T = en
         ["/foundations/type", "Typography", "Eight sizes, each paired with a line height on the 4px grid."],
         ["/foundations/spacing", "Spacing and sizing", "The 4px scale, the two half steps, control heights and densities, and the three breakpoints."],
         ["/foundations/radius", "Corners", "Square by default; five radius steps in rounded mode."],
-        ["/foundations/icons", "Icons", "501 icons in one drawing style; download them all as SVG."],
+        ["/foundations/icons", "Icons", `${ICON_NAMES.length} icons in one drawing style; download them all as SVG.`],
         ["/tools/parity", "HTML and React side by side", "Both implementations look the same, so one design fits both."],
       ],
       tokens: [
@@ -67,7 +68,7 @@ const T = en
         ["/foundations/type", "字体与层级", "八档字号，每档配一个落在 4px 网格上的行高。"],
         ["/foundations/spacing", "间距与尺寸", "4px 刻度和两个半档、控件高度和两档密度、三个断点。"],
         ["/foundations/radius", "圆角", "缺省直角；圆角模式下五档。"],
-        ["/foundations/icons", "图标", "501 个，同一种画法；可以一次下载全部 SVG。"],
+        ["/foundations/icons", "图标", `${ICON_NAMES.length} 个，同一种画法；可以一次下载全部 SVG。`],
         ["/tools/parity", "两种实现对照", "原生 HTML 和 React 长得一样，一份设计稿两边都成立。"],
       ],
       tokens: [

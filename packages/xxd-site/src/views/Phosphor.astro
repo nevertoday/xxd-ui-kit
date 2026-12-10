@@ -1,0 +1,111 @@
+---
+// 对照 Phosphor（ICON-PLAN I8）：Phosphor 2.1.1 的每个名字对应我们的哪个图标。按它的分类排，按它的名字搜。
+// 对照表的唯一来源是 @xxd/icons/phosphor-map（各批 sets/*.js 并进去的），这里不手抄。
+import Site from "../layouts/Site.astro";
+import { PHOSPHOR_ICONS, ICON_ALIASES, icon } from "../lib/data.js";
+import { langOf, withLang } from "../i18n/index.js";
+const en = langOf(Astro.url.pathname) === "en";
+const total = PHOSPHOR_ICONS.length;
+const brands = PHOSPHOR_ICONS.filter((p) => p.ours === "brand").length;
+const missing = PHOSPHOR_ICONS.filter((p) => !p.ours).length;
+const ours = new Set(PHOSPHOR_ICONS.filter((p) => p.ours && p.ours !== "brand").map((p) => ICON_ALIASES[p.ours] ?? p.ours)).size;
+// Phosphor 的分类，按它自己的叫法；顺序照它网站上的
+const CATEGORIES = [
+  ["arrows", "箭头", "Arrows"], ["brands", "品牌", "Brands"], ["commerce", "商业", "Commerce"], ["communications", "沟通", "Communication"],
+  ["design", "设计", "Design"], ["technology & development", "技术与开发", "Technology & development"], ["editor", "编辑器", "Editor"],
+  ["finances", "金融", "Finance"], ["games", "游戏", "Games"], ["health & wellness", "健康", "Health & wellness"],
+  ["maps & travel", "地图与出行", "Maps & travel"], ["media", "媒体", "Media"], ["nature", "自然", "Nature"], ["objects", "物件", "Objects"],
+  ["office", "办公", "Office"], ["people", "人物", "People"], ["system", "系统", "System"], ["weather", "天气", "Weather"],
+];
+const T = en
+  ? {
+      title: "From Phosphor", caption: "Foundations",
+      lead: `Phosphor is a popular open icon family: ${total} icons in six weights. Every one of them has a counterpart here, drawn our way — one weight, 1.5 stroke, square corners, no fill. ${brands} brand logos aren't drawn. Moving over from Phosphor? Look up the name you already use.`,
+      stats: `${total} Phosphor names → ${ours} of our icons (several names often share one drawing: -simple, plural, near-identical variants).${missing ? ` ${missing} not drawn yet.` : ""}`,
+      search: "Search a Phosphor name, e.g. magnifying-glass", searchLabel: "Search Phosphor names",
+      brand: "brand — not drawn", todo: "not drawn yet", copied: (x) => `Copied ${x}`,
+      back: "All icons", empty: "No Phosphor name matches.", count: (k) => (k === 1 ? "1 name" : `${k} names`),
+      note: "Names and categories from Phosphor 2.1.1 (MIT); the drawings are our own — none traced. Most of these live in icons-all.js (see Icons). Click a row to copy our icon name.",
+    }
+  : {
+      title: "对照 Phosphor", caption: "基础",
+      lead: `Phosphor 是一套常用的开源图标：${total} 种，6 种粗细。它的每一种，这里都有一个对应的，用我们的画法画：一种粗细、1.5 线宽、方角、不填充。${brands} 个品牌标志不画。从 Phosphor 换过来，按原来的名字查就行。`,
+      stats: `Phosphor ${total} 个名字 → 我们 ${ours} 个图标（-simple、复数、差不多的变体常常是同一个画法）。${missing ? `还有 ${missing} 个没画。` : ""}`,
+      search: "搜 Phosphor 的名字，比如 magnifying-glass", searchLabel: "搜 Phosphor 的名字",
+      brand: "品牌，不画", todo: "还没画", copied: (x) => `已复制 ${x}`,
+      back: "全部图标", empty: "没有这个 Phosphor 名字。", count: (k) => `${k} 个`,
+      note: "名字和分类取自 Phosphor 2.1.1（MIT）；图是我们自己画的，一笔都没描。这些图标大多在 icons-all.js 里（见「图标」页）。点一行复制我们的图标名。",
+    };
+// 图标名太长时在大写字母前折行（ArrowBend<wbr>DoubleUpRight），不从单词中间断开
+const breakable = (name) => name.replace(/([a-z0-9])(?=[A-Z])/g, "$1<wbr>");
+const label = (id) => CATEGORIES.find((c) => c[0] === id) ?? [id, id, id];
+const groups = CATEGORIES.map(([id]) => [id, PHOSPHOR_ICONS.filter((p) => p.category === id)]).filter(([, list]) => list.length);
+---
+
+<Site title={T.title} wide>
+  <header class="site-head" style="max-width:760px">
+    <p class="xxd-text" data-variant="caption">{T.caption}</p>
+    <h1 class="xxd-text" data-variant="display">{T.title}</h1>
+    <p class="site-lead">{T.lead}</p>
+  </header>
+  <div class="site-icons-bar">
+    <div class="xxd-input-wrap site-icons-bar__search">
+      <Fragment set:html={icon("Search", 16)} />
+      <input class="xxd-input" type="search" id="ph-search" placeholder={T.search} aria-label={T.searchLabel} autocomplete="off" />
+    </div>
+    <p class="xxd-text site-icons-bar__count" data-variant="caption" id="ph-count" aria-live="polite">{T.count(total)}</p>
+  </div>
+  <p class="xxd-text site-icons-bar__cli" data-variant="caption">{T.stats} <a class="xxd-link" href={withLang("/foundations/icons", en ? "en" : "zh")}>{T.back}</a></p>
+  <p class="xxd-text site-icons-bar__cli" data-variant="caption">{T.note}</p>
+  <div id="ph-grid">
+    {
+      groups.map(([id, list]) => (
+        <section class="site-icons-group" data-group={id}>
+          <h2 class="site-icons-group__title">{en ? label(id)[2] : label(id)[1]}<span>{list.length}</span></h2>
+          <ul class="site-phosphor">
+            {list.map((p) =>
+              p.ours && p.ours !== "brand" ? (
+                <li data-keys={`${p.name} ${p.ours}`.toLowerCase()}>
+                  <button type="button" data-copy={p.ours} data-copy-done={T.copied(p.ours)}>
+                    <code class="site-phosphor__from">{p.name}</code>
+                    <Fragment set:html={icon(p.ours, 20)} />
+                    <span class="site-phosphor__to" set:html={breakable(p.ours)} />
+                  </button>
+                </li>
+              ) : (
+                <li data-keys={p.name}>
+                  <span class="site-phosphor__row" data-empty="">
+                    <code class="site-phosphor__from">{p.name}</code>
+                    <span class="site-phosphor__to">{p.ours === "brand" ? T.brand : T.todo}</span>
+                  </span>
+                </li>
+              ),
+            )}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+  <p class="site-icons-empty" id="ph-empty" hidden>{T.empty}</p>
+  <script is:inline define:vars={{ countOne: T.count(1), countMany: T.count(0).replace("0", "{n}") }}>
+    (() => {
+      const input = document.getElementById("ph-search");
+      const rows = [...document.querySelectorAll("#ph-grid li")];
+      const groups = [...document.querySelectorAll("#ph-grid .site-icons-group")];
+      const count = document.getElementById("ph-count");
+      const empty = document.getElementById("ph-empty");
+      input.addEventListener("input", () => {
+        const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        let shown = 0;
+        for (const r of rows) {
+          const hit = words.every((w) => r.dataset.keys.includes(w));
+          r.hidden = !hit;
+          if (hit) shown += 1;
+        }
+        for (const g of groups) g.hidden = !g.querySelector("li:not([hidden])");
+        count.textContent = shown === 1 ? countOne : countMany.replace("{n}", shown);
+        empty.hidden = shown > 0;
+      });
+    })();
+  </script>
+</Site>

@@ -37,6 +37,7 @@ export function navFor(lang = "zh") {
         { label: L.pageMotion, href: "/foundations/motion" },
         { label: L.pageFinish, href: "/foundations/finish" },
         { label: L.pageIcons, href: "/foundations/icons" },
+        { label: L.pagePhosphor, href: "/foundations/phosphor", keywords: "phosphor 图标 对照 迁移 icons migrate" },
       ],
     },
     { section: "components", title: L.navComponents, items: [{ label: L.pageComponents, href: "/components", keywords: "components overview status 组件 总览 状态 全部" }] },
