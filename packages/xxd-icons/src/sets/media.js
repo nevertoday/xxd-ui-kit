@@ -1,13 +1,176 @@
 // 对标 Phosphor：media（媒体）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
-// import { … } from "../shapes.js";
+import { circle, disc, draw, frame, lettering, path, rect, speaker } from "../shapes.js";
 
-export const NODES = {};
+// 本批共用的底子。shapes.js 里没有的，在这里照同样的坐标画一份（几批同时在画，shapes.js 由维护者合并时再收）
+const cameraBody = path("M3.5 7.5h4l2-3h5l2 3h4v12h-17Z");          // 和核心 Camera 一样的机身
+const cameraCut = path("M14 19.5H3.5V7.5h4l2-3h5l2 3h1.5v4");        // 右下角让给修饰符（照 ImagePlus 的做法）
+const lens = circle(12, 13, 3.5);
+const slash = path("m3 3 18 18");                                    // 停用：照 MicOff / WifiOff
+const repeat = draw("M4 11V7h15m-3-3 3 3-3 3", "M20 13v4H5m3 3-3-3 3-3"); // 和核心 Repeat 一样的环
+const ear = draw("M8.5 20.5a3.5 3.5 0 0 1-3.5-3.5v-5a6.5 6.5 0 0 1 13 0c0 4-3.5 4.5-4.5 6.5-.8 1.6-1.6 2-3 2Z", "M9.5 12.5a2.5 2.5 0 0 1 4.5 1.5");
+// 两个连杆音符：加号 / 减号的底子，右下角 14.5–21.5 留给修饰符
+const notes = [circle(5, 14, 2.5), circle(12.5, 11, 2.5), path("M7.5 14V4.5l7.5-1.5v8")];
+// 分辨率、格式这类「牌子」：方框里两三个笔画字母
+const badge = (text) => [frame, lettering(text, 9)];
+// 圆圈里的走带按钮：符号 10 宽左右
+const inDisc = (symbol) => [disc, path(symbol)];
+
+export const NODES = {
+  Airplay: draw("M8 14H3.5V3.5h17V14H16", "m12 15 4.5 6h-9Z"),
+  Article: [frame, path("M7 8h10M7 12h10M7 16h6")],
+  NewspaperClipping: [path("M4.5 4.5h15v13l-3.75 2-3.75-2-3.75 2L4.5 17.5Z"), rect(7.5, 7.5, 4.5, 3.5), path("M14 8.5h3.5M14 11.5h3.5M7.5 14.5h10")],
+  CameraPlus: [cameraCut, circle(10.5, 13, 3.25), path("M18 14.5v7m-3.5-3.5h7")],
+  CameraRotate: [cameraBody, path("M15.5 12a3.5 3.5 0 1 0-1 3.5"), path("M15.5 9.5v2.5h-2.5")],
+  CameraOff: [cameraBody, lens, slash],
+  CassetteTape: [rect(3.5, 5.5, 17, 13), circle(8.5, 13, 2), circle(15.5, 13, 2), path("M6.5 9h11M10.5 13h3")],
+  CaptionsOff: draw("M8 5h13v10M3 9v10h13", "M6.5 11.5h4M6.5 15h6", "m3 3 18 18"),
+  Ear: ear,
+  EarOff: [...ear, slash],
+  Eject: draw("m12 4.5 7.5 9.5h-15Z", "M4.5 18.5h15"),
+  Equalizer: draw("M3.5 20.5h17", "M6 20.5V11M10 20.5V5.5M14 20.5V14M18 20.5V8"),
+  FilmReel: [disc, circle(12, 12, 1.5), circle(12, 7.5, 2), circle(12, 16.5, 2), circle(7.5, 12, 2), circle(16.5, 12, 2)],
+  FourK: badge("4K"),
+  HighDefinition: badge("HD"),
+  StandardDefinition: badge("SD"),
+  ThreeD: badge("3D"),
+  Gif: badge("GIF"),
+  Guitar: [path("M12 9.5c-2.5 0-4 1.5-4 3s1 2 1 2.5-1.5 1-1.5 3 2 3 4.5 3 4.5-1 4.5-3-1.5-2.5-1.5-3 1-1 1-2.5-1.5-3-4-3Z"), circle(12, 14.5, 1.5), path("M12 9.5V4.5M9.5 3.5h5")],
+  Headset: draw("M5 16.5v-4.5a7 7 0 0 1 14 0v4.5", rect(3.5, 12.5, 3, 5), rect(17.5, 12.5, 3, 5), "M19 17.5v3.5h-5.5"),
+  MusicNote: [circle(9, 17.5, 2.5), path("M11.5 17.5V5.5l6-2v3")],
+  MusicMinus: [...notes, path("M14.5 18h7")],
+  MusicPlus: [...notes, path("M18 14.5v7m-3.5-3.5h7")],
+  Panorama: draw("M3.5 6.5c6-1.5 11-1.5 17 0v11c-6 1.5-11 1.5-17 0Z", "m6 15.5 3.5-4.5 3 3.5 2.5-3 3.5 4.5"),
+  PianoKeys: [rect(3.5, 5, 17, 14), rect(8, 5, 3, 8), rect(13, 5, 3, 8), path("M9.5 13v6M14.5 13v6")],
+  PictureInPicture: [frame, rect(12, 12, 6.5, 5.5)],
+  PlayPause: draw("m4.5 5 7 7-7 7Z", "M15.5 5.5v13M20 5.5v13"),
+  RepeatOnce: [...repeat, lettering("1", 9)],
+  CircleFastForward: inDisc("m8 9 3.5 3-3.5 3ZM12.5 9l3.5 3-3.5 3Z"),
+  CircleRewind: inDisc("m16 9-3.5 3 3.5 3ZM11.5 9 8 12l3.5 3Z"),
+  CircleSkipBack: inDisc("m15.5 8.5-5 3.5 5 3.5ZM8 8v8"),
+  CircleSkipForward: inDisc("m8.5 8.5 5 3.5-5 3.5ZM16 8v8"),
+  Slideshow: [rect(3.5, 4.5, 17, 11), path("m10 7 5 3-5 3Z"), path("M8.5 19h.01M12 19h.01M15.5 19h.01")],
+  SpeakerHifi: [rect(5.5, 3.5, 13, 17), circle(12, 8, 2), circle(12, 15, 3.5)],
+  VolumeOff: [speaker, slash],
+  VideoConference: [rect(3.5, 4.5, 17, 12), circle(7.75, 11, 2), circle(16.25, 11, 2), path("M4.5 16.5a3.25 3.25 0 0 1 6.5 0M13 16.5a3.25 3.25 0 0 1 6.5 0")],
+  WaveSawtooth: draw("M3.5 17.5 9 6.5v11l5.5-11v11l5.5-11"),
+  WaveSine: draw("M3 12c1.5-7.5 3-7.5 4.5 0s3 7.5 4.5 0 3-7.5 4.5 0 3 7.5 4.5 0"),
+  WaveSquare: draw("M3.5 17.5V6.5h5v11h5V6.5h5v11h2"),
+  WaveTriangle: draw("m3.5 17 4.25-10 4.25 10 4.25-10 4.25 10"),
+  Waveform: draw("M4 10v4M8 7v10M12 4.5v15M16 8v8M20 10.5v3"),
+  WaveformOff: draw("M4 10v4M8 8v8M12 5.5v13M16 9v6M20 10.5v3", "m3 3 18 18"),
+};
 
 // 分类（meta.js 里 ICON_GROUPS 的 id）和中文关键词
-export const META = {};
+export const META = {
+  Airplay: ["media", "投屏 隔空播放 电视 airplay"],
+  Article: ["files", "文章 正文 读物 article"],
+  NewspaperClipping: ["files", "剪报 报道 摘录 clipping"],
+  CameraPlus: ["media", "添加照片 拍一张 新建相册 add photo"],
+  CameraRotate: ["media", "切换摄像头 前后置 翻转 自拍 flip"],
+  CameraOff: ["media", "关闭相机 禁用摄像头 不拍照"],
+  CassetteTape: ["media", "磁带 卡带 录音带 cassette"],
+  CaptionsOff: ["media", "关闭字幕 不显示字幕 subtitles off"],
+  Ear: ["media", "耳朵 听 收听 助听 hearing"],
+  EarOff: ["media", "听不见 关闭声音 助听关闭 deaf"],
+  Eject: ["media", "弹出 退出 拔出 eject"],
+  Equalizer: ["media", "均衡器 频谱 音量条 eq"],
+  FilmReel: ["media", "胶片盘 电影 影片 放映 reel"],
+  FourK: ["media", "4K 超清 分辨率 uhd"],
+  HighDefinition: ["media", "高清 HD 分辨率"],
+  StandardDefinition: ["media", "标清 SD 分辨率"],
+  ThreeD: ["media", "三维 3D 立体 模型"],
+  Gif: ["media", "动图 GIF 表情动画"],
+  Guitar: ["media", "吉他 乐器 弹唱 guitar"],
+  Headset: ["communication", "耳麦 客服 语音通话 headset"],
+  MusicNote: ["media", "音符 单曲 歌曲 note"],
+  MusicMinus: ["media", "移出歌单 删除歌曲 remove"],
+  MusicPlus: ["media", "加入歌单 添加歌曲 add"],
+  Panorama: ["media", "全景 宽幅 360 panorama"],
+  PianoKeys: ["media", "钢琴 琴键 乐器 keyboard"],
+  PictureInPicture: ["media", "画中画 小窗 悬浮窗 pip"],
+  PlayPause: ["media", "播放暂停 一键切换 play pause"],
+  RepeatOnce: ["media", "单曲循环 重复一次 repeat one"],
+  CircleFastForward: ["media", "快进 圆形按钮 前进"],
+  CircleRewind: ["media", "快退 圆形按钮 后退"],
+  CircleSkipBack: ["media", "上一首 圆形按钮 previous"],
+  CircleSkipForward: ["media", "下一首 圆形按钮 next"],
+  Slideshow: ["media", "幻灯播放 轮播 图集 carousel"],
+  SpeakerHifi: ["media", "音箱 音响 立体声 hifi"],
+  VolumeOff: ["media", "静音 关闭声音 禁用喇叭 mute"],
+  VideoConference: ["communication", "视频会议 多人通话 连线 meeting"],
+  WaveSawtooth: ["media", "锯齿波 波形 合成器 sawtooth"],
+  WaveSine: ["media", "正弦波 波形 合成器 sine"],
+  WaveSquare: ["media", "方波 波形 合成器 square"],
+  WaveTriangle: ["media", "三角波 波形 合成器 triangle"],
+  Waveform: ["media", "波形 音频 声谱 waveform"],
+  WaveformOff: ["media", "无声 波形关闭 静音 no audio"],
+};
 
 // Phosphor 名字 → 我们的图标（ICON-PLAN I4，按画出来的样子对）
-export const PHOSPHOR = {};
+export const PHOSPHOR = {
+  "airplay": "Airplay",
+  "article": "Article",
+  "article-medium": "Article",
+  "article-ny-times": "Article",
+  "camera-plus": "CameraPlus",
+  "camera-rotate": "CameraRotate",
+  "camera-slash": "CameraOff",
+  "cassette-tape": "CassetteTape",
+  "closed-captioning": "Captions",
+  "ear": "Ear",
+  "ear-slash": "EarOff",
+  "eject": "Eject",
+  "eject-simple": "Eject",
+  "equalizer": "Equalizer",
+  "faders": "SlidersVertical",
+  "faders-horizontal": "SlidersHorizontal",
+  "fast-forward-circle": "CircleFastForward",
+  "film-reel": "FilmReel",
+  "four-k": "FourK",
+  "gif": "Gif",
+  "guitar": "Guitar",
+  "headset": "Headset",
+  "high-definition": "HighDefinition",
+  "image-square": "Image",
+  "images-square": "Images",
+  "music-note": "MusicNote",
+  "music-note-simple": "MusicNote",
+  "music-notes-minus": "MusicMinus",
+  "music-notes-plus": "MusicPlus",
+  "newspaper-clipping": "NewspaperClipping",
+  "panorama": "Panorama",
+  "piano-keys": "PianoKeys",
+  "picture-in-picture": "PictureInPicture",
+  "play-pause": "PlayPause",
+  "queue": "ListMusic",
+  "record": "CircleDot",
+  "repeat-once": "RepeatOnce",
+  "rewind-circle": "CircleRewind",
+  "shuffle-angular": "Shuffle",
+  "shuffle-simple": "Shuffle",
+  "skip-back-circle": "CircleSkipBack",
+  "skip-forward-circle": "CircleSkipForward",
+  "slideshow": "Slideshow",
+  "speaker-hifi": "SpeakerHifi",
+  "speaker-simple-high": "Volume2",
+  "speaker-simple-low": "Volume1",
+  "speaker-simple-none": "Volume",
+  "speaker-simple-slash": "VolumeOff",
+  "speaker-simple-x": "VolumeX",
+  "speaker-slash": "VolumeOff",
+  "standard-definition": "StandardDefinition",
+  "subtitles-slash": "CaptionsOff",
+  "three-d": "ThreeD",
+  "video-conference": "VideoConference",
+  "vinyl-record": "Disc",
+  "wave-sawtooth": "WaveSawtooth",
+  "wave-sine": "WaveSine",
+  "wave-square": "WaveSquare",
+  "wave-triangle": "WaveTriangle",
+  "waveform": "Waveform",
+  "waveform-slash": "WaveformOff",
+};
 
-// 东西本身是圆的，允许画 <circle>（test/rules.test.mjs）
-export const ROUND = [];
+// 东西本身是圆的，允许画 <circle>（test/rules.test.mjs）：镜头、磁带盘、走带按钮的圈、胶片盘和它的孔、
+// 吉他的琴身和音孔、音符头、音箱的喇叭、视频会议里的人头
+export const ROUND = ["CameraPlus","CameraOff","CassetteTape","CircleFastForward","CircleRewind","CircleSkipBack","CircleSkipForward","FilmReel","Guitar","MusicNote","MusicMinus","MusicPlus","SpeakerHifi","VideoConference"];
