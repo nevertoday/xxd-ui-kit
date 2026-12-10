@@ -1,9 +1,11 @@
 // Phosphor 名字 → 小小东图标（ICON-PLAN I4）。只当对照用：覆盖率、展示站的名字对照、从 Phosphor 换过来的人按名字找。
 // 不在这里的 Phosphor 名字就是还没画；品牌（BRANDS）不画（I2）。对照是按画出来的样子定的，不只看名字：
 // 我们的 Settings 是滑杆、Cog 才是齿轮，所以 gear → Cog。
+import { SETS } from "./sets/index.js";
+
 export const PHOSPHOR_BRANDS = Object.freeze(["amazon-logo","android-logo","angular-logo","app-store-logo","apple-logo","apple-podcasts-logo","behance-logo","coda-logo","codepen-logo","codesandbox-logo","dev-to-logo","discord-logo","dribbble-logo","dropbox-logo","facebook-logo","fediverse-logo","figma-logo","framer-logo","github-logo","gitlab-logo","gitlab-logo-simple","goodreads-logo","google-cardboard-logo","google-chrome-logo","google-drive-logo","google-logo","google-photos-logo","google-play-logo","google-podcasts-logo","instagram-logo","lastfm-logo","linkedin-logo","linktree-logo","linux-logo","markdown-logo","mastodon-logo","matrix-logo","medium-logo","messenger-logo","meta-logo","microsoft-excel-logo","microsoft-outlook-logo","microsoft-powerpoint-logo","microsoft-teams-logo","microsoft-word-logo","notion-logo","ny-times-logo","open-ai-logo","patreon-logo","paypal-logo","phosphor-logo","pinterest-logo","pix-logo","read-cv-logo","reddit-logo","replit-logo","sketch-logo","skype-logo","slack-logo","snapchat-logo","soundcloud-logo","spotify-logo","square-logo","stack-overflow-logo","steam-logo","stripe-logo","telegram-logo","threads-logo","tidal-logo","tiktok-logo","tumblr-logo","twitch-logo","twitter-logo","webhooks-logo","wechat-logo","whatsapp-logo","windows-logo","x-logo","youtube-logo"]);
 
-export const PHOSPHOR_MAP = Object.freeze({
+const BASE = {
   "airplane": "Plane", "alarm": "AlarmClock", "anchor": "Anchor", "app-window": "AppWindow",
   "archive": "Archive", "arrow-bend-double-up-left": "ReplyAll", "arrow-bend-up-left": "Reply", "arrow-bend-up-right": "Forward",
   "arrow-clockwise": "RotateCw", "arrow-counter-clockwise": "RotateCcw", "arrow-down": "ArrowDown", "arrow-down-left": "ArrowDownLeft",
@@ -120,20 +122,15 @@ export const PHOSPHOR_MAP = Object.freeze({
   "watch": "Watch", "waves": "Waves", "webcam": "Webcam", "wifi-high": "Wifi",
   "wifi-slash": "WifiOff", "wind": "Wind", "wrench": "Wrench", "x": "X",
   "x-circle": "CircleX", "x-square": "SquareX",
-  // —— office ——
-  "book-open-user": "BookOpenUser", "bookmarks": "Bookmarks", "bookmarks-simple": "Bookmarks", "box-arrow-down": "ArchiveDown",
-  "box-arrow-up": "ArchiveUp", "briefcase": "Briefcase", "briefcase-metal": "BriefcaseMetal", "calendar-dot": "CalendarDot",
-  "calendar-heart": "CalendarHeart", "calendar-minus": "CalendarMinus", "calendar-slash": "CalendarOff", "calendar-star": "CalendarStar",
-  "file-c": "FileC", "file-c-sharp": "FileCSharp", "file-cloud": "FileCloud", "file-cpp": "FileCpp",
-  "file-css": "FileCss", "file-csv": "FileCsv", "file-dashed": "FileDashed", "file-doc": "FileDoc",
-  "file-html": "FileHtml", "file-ini": "FileIni", "file-jpg": "FileJpg", "file-js": "FileJs",
-  "file-jsx": "FileJsx", "file-md": "FileMd", "file-pdf": "FilePdf", "file-png": "FilePng",
-  "file-ppt": "FilePpt", "file-py": "FilePy", "file-rs": "FileRs", "file-ts": "FileTs",
-  "file-tsx": "FileTsx", "file-txt": "FileTxt", "file-vue": "FileVue", "file-xls": "FileXls",
-  "file-zip": "FileZip", "film-script": "FilmScript", "floppy-disk-back": "FloppyDiskBack", "folder-dashed": "FolderDashed",
-  "folder-simple-dashed": "FolderDashed", "folder-simple-star": "FolderStar", "folder-simple-user": "FolderUser", "folder-star": "FolderStar",
-  "folder-user": "FolderUser", "graph": "Graph", "notepad": "Notepad", "push-pin-simple-slash": "PinOff",
-  "push-pin-slash": "PinOff", "suitcase": "Suitcase", "suitcase-simple": "Suitcase", "trash-simple": "Trash",
-  "tray-arrow-down": "InboxDown", "tray-arrow-up": "InboxUp", "trolley": "Trolley", "trolley-suitcase": "TrolleySuitcase",
-  ...Object.fromEntries(PHOSPHOR_BRANDS.map((name) => [name, "brand"])),
-});
+};
+
+// 补画的每一批（sets/*.js）自己带对照；同一个 Phosphor 名字只能在一个地方对上
+const merged = { ...BASE };
+for (const [id, set] of Object.entries(SETS)) {
+  for (const [name, ours] of Object.entries(set.PHOSPHOR)) {
+    if (merged[name]) throw new Error(`phosphor-map：${name} 已经对上 ${merged[name]}，sets/${id}.js 又写了一遍`);
+    merged[name] = ours;
+  }
+}
+for (const name of PHOSPHOR_BRANDS) merged[name] = "brand";
+export const PHOSPHOR_MAP = Object.freeze(merged);

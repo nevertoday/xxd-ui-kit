@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ICON_ALIASES, ICON_ATTRIBUTES, ICON_NODES, iconSVG, resolveIcon } from "../src/svg.js";
 import * as phosphor from "../src/phosphor.js";
+import { SETS } from "../src/sets/index.js";
 
 /** path 的 d 换成绝对坐标的端点：[命令, x, y]（曲线和弧只取终点）。 */
 function endpoints(d) {
@@ -54,8 +55,8 @@ const ROUND_ALLOWED = new Set([
   "Webcam", "ShoppingCart", "Banknote", "Coins", "CircleDollarSign", "Truck", "UserMinus", "UserSearch", "CircleUser",
   "SquareUser", "PersonStanding", "MapPin", "Compass", "Locate", "LocateFixed", "Route", "Car", "Bike", "Shapes",
   "EllipsisVertical", "GripHorizontal", "GitBranch", "GitCommit", "GitMerge", "GitPullRequest", "GitFork",
-  // 对标 Phosphor office：头、日历上的圆点、软盘背面的转轴、图的节点、推车的轮子
-  "BookOpenUser", "FolderUser", "CalendarDot", "FloppyDiskBack", "Graph", "Trolley", "TrolleySuitcase",
+  // 补画的每一批在自己的 sets/*.js 里写 ROUND
+  ...Object.values(SETS).flatMap((set) => set.ROUND ?? []),
 ]);
 
 test("全局属性：1.5 线宽、圆头、斜接角、不填充", () => {

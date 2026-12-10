@@ -1,7 +1,7 @@
 // 图标的量和对照图（ICON-PLAN I6）。
 //   measureIcons(browser, names)：每个图标在 48px 下画一遍，量墨量（不透明像素占多少）和外形指纹。
 //   iconFindings(measured)：和同类比墨量偏差太大的（看起来一大一小、一重一轻），画出来一模一样却不是别名的。
-//   命令行：node scripts/icon-sheet.mjs [分类 id 或图标名，逗号分隔] [--out=图片路径]
+//   命令行：node scripts/icon-sheet.mjs [分类 id、图标名或 set:<批名>，逗号分隔] [--out=图片路径]
 //     把这些图标在 16 / 20 / 24 三种大小、亮暗两种底色下排成一张图，提交前人看一遍；同时打印上面两类问题。
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -92,7 +92,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { chromium } = require("playwright");
   const pick = process.argv.slice(2).find((a) => !a.startsWith("--"));
   const out = process.argv.find((a) => a.startsWith("--out="))?.slice(6) ?? join(process.env.TMPDIR ?? "/tmp", "icon-sheet.png");
-  const wanted = pick ? pick.split(",") : null;
+  // 名字、分类 id，或者 set:<批名>（src/sets/<批名>.js 里的全部），逗号分开
+  const { ICON_SETS } = await import(pathToFileURL(join(pkgs, "xxd-icons/src/nodes.js")).href);
+  const wanted = pick ? pick.split(",").flatMap((w) => (w.startsWith("set:") ? ICON_SETS[w.slice(4)] ?? [] : [w])) : null;
   const names = wanted ? icons.ICON_NAMES.filter((n) => wanted.includes(n) || wanted.includes(GROUP_OF[n])) : icons.ICON_NAMES;
   const browser = await chromium.launch(process.env.CHROME_EXE ? { executablePath: process.env.CHROME_EXE } : {});
   const findings = iconFindings(await measureIcons(browser, icons.ICON_NAMES)).filter((f) => !wanted || names.some((n) => f.startsWith(n + " ")));

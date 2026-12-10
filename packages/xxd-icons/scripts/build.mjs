@@ -1,4 +1,4 @@
-// 构建：dist/icons.iife.js（无构建插件用，window.XxdIcons；常用的那一套）、dist/icons-all.iife.js（全部）、dist/sprite.svg、dist/svg/*.svg
+// 构建：dist/icons.iife.js（无构建插件用，window.XxdIcons；常用的那一套）、dist/icons-all.iife.js（全部）、dist/nodes.js（图标数据单文件，给 sync）、dist/sprite.svg、dist/svg/*.svg
 import { build } from "esbuild";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -24,20 +24,11 @@ mkdirSync(join(dist, "svg"), { recursive: true });
 
 // 经典脚本两份（ICON-PLAN I7）：icons.iife.js 是常用的那一套（每个插件页面都加载，守体积预算），
 // icons-all.iife.js 是全部（加上对标 Phosphor 补画的几批）。两份的 window.XxdIcons 用法一样。
-// 常用的那一套：照样打包 nodes.js，只把补画的每一批（const OFFICE = {…}）换成空对象，压缩时整块删掉；共用形状照旧复用
-const nodesFile = join(root, "src/nodes.js");
+// 常用的那一套：照样打包 nodes.js，只把补画的那几批（sets/index.js）换成空的；共用形状照旧复用
 const onlyCore = {
   name: "core-nodes",
   setup(b) {
-    b.onLoad({ filter: /[\\/]nodes\.js$/ }, () => {
-      let code = readFileSync(nodesFile, "utf8");
-      for (const set of Object.keys(ICON_SETS)) {
-        const decl = `const ${set.toUpperCase()} = {`;
-        if (code.split(decl).length !== 2) throw new Error(`nodes.js 里要有且只有一处 ${decl}（ICON_SETS.${set}）`);
-        code = code.replace(decl, `const ${set.toUpperCase()} = true ? {} : {`);
-      }
-      return { contents: code, loader: "js" };
-    });
+    b.onLoad({ filter: /[\\/]sets[\\/]index\.js$/ }, () => ({ contents: "export const SETS = {}; export const SET_NODES = {};", loader: "js" }));
   },
 };
 const iife = {
@@ -52,6 +43,16 @@ const iife = {
 };
 await build({ ...iife, outfile: join(dist, "icons.iife.js"), plugins: [onlyCore] });
 await build({ ...iife, outfile: join(dist, "icons-all.iife.js") });
+// 图标数据打成一个文件，xxd-ui sync 把它写进别的项目（iconNodesTargets）；源码分了好几个文件，不能原样复制
+await build({
+  entryPoints: [join(root, "src/nodes.js")],
+  bundle: true,
+  format: "esm",
+  target: "es2020",
+  legalComments: "none",
+  outfile: join(dist, "nodes.js"),
+  banner: { js: "/* @xxd/icons 图标数据（由 src/nodes.js 打包）。(c) 2026 小小东. PolyForm Noncommercial; ui.xiaoxiaodong.ai/license */" },
+});
 
 for (const name of ICON_NAMES) writeFileSync(join(dist, "svg", `${name}.svg`), iconSVG(name, { size: 24 }) + "\n");
 

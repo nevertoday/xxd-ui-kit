@@ -272,8 +272,10 @@ export function sync(target, { quiet = false } = {}) {
   for (const rel of config.iconNodesTargets ?? []) {
     const out = join(dir, rel);
     mkdirSync(dirname(out), { recursive: true });
-    const nodes = readFileSync(join(repo, "packages/xxd-icons/src/nodes.js"), "utf8");
-    writeFileSync(out, `// 由 xxd-ui-kit 生成（xxd-ui sync），请勿手改；来源 packages/xxd-icons/src/nodes.js @ ${v.commit}\n${nodes}`);
+    // 源码分成了好几个文件（shapes.js、sets/*.js），这里写打包好的单文件
+    const from = join(repo, "packages/xxd-icons/dist/nodes.js");
+    if (!existsSync(from)) throw new Error(say(`缺少 ${relative(repo, from)}，先运行 pnpm xxd:build`, `${relative(repo, from)} is missing — run pnpm xxd:build first`));
+    writeFileSync(out, `// 由 xxd-ui-kit 生成（xxd-ui sync），请勿手改；来源 packages/xxd-icons/src/nodes.js @ ${v.commit}\n${readFileSync(from, "utf8")}`);
   }
   if (vendor) {
     writeFileSync(

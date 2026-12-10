@@ -5,9 +5,9 @@
 ## 画法（设计原则 §7，测试会查）
 
 - 24 × 24 网格。全局属性在 `src/nodes.js` 的 `ICON_ATTRIBUTES`：线宽 1.5、圆头、斜接角、不填充。节点里不写自己的线宽、端点、转角、圆角（`rx` / `ry`）。
-- 只用 `path` / `rect` / `circle`。用 `nodes.js` 里的 `draw()`、`path()`、`rect()`、`circle()` 和已有的共用形状（`frame`、`page`、`folder`、`person`、`envelope`……）。
+- 只用 `path` / `rect` / `circle`。用 `src/shapes.js` 里的 `draw()`、`path()`、`rect()`、`circle()` 和已有的共用形状（`frame`、`page`、`folder`、`person`、`envelope`、`cal`、`disc`、`lettering()`……），先读一遍这个文件再动笔。
 - **直线和方角。** 横线、竖线的端点落在半像素上（3.5、12、20.5）。斜线随意。不要 Lucide 那种圆角矩形和转角弧线。
-- **圆只给本身是圆的东西**（表盘、镜头、车轮、硬币、头、圈里放符号的按钮）。用了 `<circle>` 要把名字加进 `test/rules.test.mjs` 的 `ROUND_ALLOWED`，并在心里过一遍「这东西本身是圆的吗」。
+- **圆只给本身是圆的东西**（表盘、镜头、车轮、硬币、头、圈里放符号的按钮）。用了 `<circle>` 要把名字写进这一批文件的 `ROUND`，并在心里过一遍「这东西本身是圆的吗」。
 - **安全区 2–22。** 所有端点在 2 到 22 之间。大多数东西的外框在 3–21 或 3.5–20.5；方的容器用 `frame`（3.5, 3.5, 17, 17）。
 - **圆点**用极短的线段画：`M12 17h.01`。
 - 一个图标 1–5 笔。画不清楚就是画多了，删到只剩认得出的那几笔。
@@ -16,7 +16,7 @@
 
 - 看起来一样大：方的东西占 17 宽，圆的东西直径 17（`r` 8.5），细长的东西占满一个方向、另一个方向居中。
 - 修饰符（加号、叉、勾、箭头）放右下角，在 14–22 的范围里，主体为它让出位置。照 `UserPlus`、`FolderPlus`、`CopyCheck` 的样子做。
-- 同一种东西的变体共用底子：先在文件顶上定义 `const xxx = …`，变体在它上面加笔画，不复制路径。
+- 同一种东西的变体共用底子：先在这一批文件的顶上定义 `const xxx = …`，变体在它上面加笔画，不复制路径。已有图标的样子要复用，就从 `shapes.js` 取；那里没有的，在自己文件里照着画一份同样的坐标，不改 `shapes.js`（几批同时在画，`shapes.js` 由维护者合并时再收）。
 - Phosphor 的 `-circle` / `-square` 变体：符号放进 `disc`（圆）或 `frame`（方）里，符号缩到 10 宽左右。`-simple` 是去掉装饰的版本。`-fat` 是空心的粗箭头，用一条闭合路径画轮廓。
 
 ## 不做的
@@ -27,11 +27,14 @@
 
 ## 一个图标要交的东西
 
-1. `src/nodes.js` 里这一批的那一节（`// —— 对标 Phosphor：<分类> ——`）的节点。`nodes.js` 要能单独拿去用（`xxd-ui sync` 把它原样拷进别的项目），所以不从别的文件 import。名字用 PascalCase；Phosphor 有、我们没有的东西，直接用 Phosphor 的名字去掉 `-simple`、`-fill` 这类后缀（`address-book` → `AddressBook`）。名字已经被别的图标占了，就换一个说得清的名字。
-2. `src/meta.js` 里的分类和中文关键词（加几个英文同义词）。
-3. `src/phosphor-map.js` 里，Phosphor 名字指向这个图标。
-4. 跑 `node --test 'test/*.test.mjs'`（在 `packages/xxd-icons`），全过。
-5. 跑 `node scripts/icon-sheet.mjs <这批的名字，逗号分隔> --out=<图片>`（在 `packages/xxd-site`，需要 `CHROME_EXE`），**自己看图**：
+一批一个文件 `src/sets/<批名>.js`，照 `src/sets/office.js` 的样子写，只改这一个文件（`sets/index.js` 由维护者先登记好）：
+
+1. `NODES`：名字 → 画法。名字用 PascalCase；Phosphor 有、我们没有的东西，直接用 Phosphor 的名字去掉 `-simple`、`-fill` 这类后缀（`address-book` → `AddressBook`）。名字已经被别的图标占了，就换一个说得清的名字。`-simple` 和基础款画出来一样时，不另画，两个 Phosphor 名字指向同一个图标。
+2. `META`：名字 → `[分类 id, "中文关键词 加几个 english 同义词"]`。分类 id 是 `src/meta.js` 里 `ICON_GROUPS` 的 `id`。
+3. `PHOSPHOR`：这一批的每个 Phosphor 名字 → 我们的图标（新画的，或者本来就有、画出来是同一个东西的老图标）。
+4. `ROUND`：用了 `<circle>` 的名字。
+5. 在 `packages/xxd-icons` 跑 `node scripts/build.mjs`，再跑 `node --test 'test/*.test.mjs'`，全过。
+6. 跑 `node scripts/icon-sheet.mjs set:<批名> --out=<图片>`（也可以写名字或分类 id，逗号分隔；混进几个同类的老图标一起看）（在 `packages/xxd-site`，需要 `CHROME_EXE`），**自己看图**：
    - 16px 下认得出吗？和旁边的老图标放在一起，像不像同一只手画的？
    - 线有没有挤在一起（16px 下糊成一块）？大小、重量和同类一样吗？
    - 脚本打印的问题（太重、和别的图标一模一样）都要处理。

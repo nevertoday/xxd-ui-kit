@@ -52,7 +52,7 @@ kit         settings, the CLI
 | To change | Edit only | Then |
 | --- | --- | --- |
 | Colors, radii, type sizes, spacing, motion | `packages/xxd-tokens/tokens.css` | `pnpm --filter @xxd/tokens build`; the contrast tests must pass |
-| Icons | `packages/xxd-icons/src/nodes.js`; categories and Chinese keywords in `src/meta.js` | The icon rule tests must pass |
+| Icons | `packages/xxd-icons/src/nodes.js`; categories and Chinese keywords in `src/meta.js`; the batches drawn against Phosphor live in `src/sets/*.js` (see `docs/maintainers/ICON-DRAWING.md`) | The icon rule tests must pass |
 | Native components | `packages/xxd-css/src/css/*.css`, `src/js/*.js` | Update `registry.json` and its English counterpart `registry.en.js`; check all four appearances |
 | How React components map to colors | `packages/kumo/scripts/theme-generator/xxd-overrides.ts` | `pnpm --filter @cloudflare/kumo codegen:themes`, update `docs/token-map.md` |
 | React component internals | `packages/kumo/src/components/…` | Change as little as possible (we merge upstream); explain why in the commit message |

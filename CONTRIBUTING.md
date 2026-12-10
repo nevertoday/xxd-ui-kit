@@ -51,7 +51,7 @@
 | 想改 | 只改这里 | 然后 |
 | --- | --- | --- |
 | 颜色、圆角、字号、间距、动效 | `packages/xxd-tokens/tokens.css` | `pnpm --filter @xxd/tokens build`；对比度测试必须过 |
-| 图标 | `packages/xxd-icons/src/nodes.js`，分类和中文关键词在 `src/meta.js` | 图标规则测试必须过 |
+| 图标 | `packages/xxd-icons/src/nodes.js`，分类和中文关键词在 `src/meta.js`；对标 Phosphor 补画的每一批在 `src/sets/*.js`（见 `docs/maintainers/ICON-DRAWING.md`） | 图标规则测试必须过 |
 | 原生组件 | `packages/xxd-css/src/css/*.css`、`src/js/*.js` | 同步改 `registry.json` 和旁边的英文版 `registry.en.js`；看四种外观 |
 | React 组件的颜色映射 | `packages/kumo/scripts/theme-generator/xxd-overrides.ts` | `pnpm --filter @cloudflare/kumo codegen:themes`，更新 `docs/token-map.md` |
 | React 组件内部 | `packages/kumo/src/components/…` | 尽量少改（要合并上游）；改了在提交信息里写清楚为什么 |

@@ -51,7 +51,7 @@ pnpm xxd new <目录> --name 四字名字 --name-en "English" --slug short-id   
 
 ## 改 UI Kit 本身
 
-- 令牌唯一来源 `packages/xxd-tokens/tokens.css`；图标 `packages/xxd-icons/src/nodes.js`（新图标同时在 `src/meta.js` 写分类和中文关键词，测试会查）；原生组件 `packages/xxd-css/src/`，并同步 `registry.json`；Kumo 颜色映射只改 `packages/kumo/scripts/theme-generator/xxd-overrides.ts`。
+- 令牌唯一来源 `packages/xxd-tokens/tokens.css`；图标 `packages/xxd-icons/src/nodes.js`（新图标同时在 `src/meta.js` 写分类和中文关键词，测试会查；对标 Phosphor 补画的在 `src/sets/*.js`，经典脚本要用它们就换成 `icons-all.js`）；原生组件 `packages/xxd-css/src/`，并同步 `registry.json`；Kumo 颜色映射只改 `packages/kumo/scripts/theme-generator/xxd-overrides.ts`。
 - 跑 `pnpm xxd:build && pnpm xxd:test`；动了 Kumo 再跑 `pnpm --filter @cloudflare/kumo test` 和 `pnpm lint`。
 - 看效果：`pnpm dev` 打开展示站（http://localhost:4400），每个组件页有原生和 React 两种演示，右上角切亮/暗 × 直角/圆角 × 主色，都要看。
 - 完成后在 `docs/maintainers/` 当前那一轮的计划里记录。
