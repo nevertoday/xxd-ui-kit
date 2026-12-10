@@ -1621,7 +1621,7 @@
     border-bottom: 1px solid var(--line);
     background: transparent;
     color: var(--ink);
-    font: var(--text-2xs) / var(--leading-xs) var(--font-mono);
+    font: var(--text-xs) / var(--leading-sm) var(--font-mono);
     text-align: left;
     cursor: pointer;
   }
