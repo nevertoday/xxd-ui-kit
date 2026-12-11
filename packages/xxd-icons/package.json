@@ -67,7 +67,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test 'test/*.test.mjs'",
-    "prepack": "node scripts/build.mjs"
+    "prepack": "node scripts/build.mjs",
+    "site": "node scripts/site.mjs"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0"
