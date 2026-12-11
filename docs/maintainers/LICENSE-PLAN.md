@@ -13,6 +13,7 @@
 | D157 | 这次之前按 MIT 发出去的代码（提交 `8aa80f12` 和更早），收到的人可以继续按 MIT 用。`COMMERCIAL.md` 写清分界线 | MIT 的授权一旦给出去就收不回来，只能管以后 |
 | D158 | 以后接受别人的贡献，要在 CONTRIBUTING 里写明：提交代码就是同意小小东可以把它放进商业授权一起发 | 不这样的话，商业授权里含别人的代码，就没有权利卖 |
 | D159 | 不再说「开源」，改说「源码公开」。改 README、CONTRIBUTING、AGENTS.md、`skills/xxd-ui`、各 package.json 的 `license`、构建产物文件头的那一行 | 按通行定义，限制商用的协议不算开源。说法不改，会让人以为能随便商用 |
+| D204 | 2026-12-11 维护者定：图标（`packages/xxd-icons`）单独改用 **MIT**，另开独立仓库 `nevertoday/xxd-icons`（镜像，源头仍在本仓库，`scripts/mirror.mjs` 同步）。图标包自己的 `LICENSE` 是 MIT，后面附 Phosphor 的 MIT 声明（`data/phosphor-2.1.1.json` 里的名字、分类、标签来自它）。构建出来的图标文件头写 MIT | 图标库靠用的人多：同类的 Lucide、Phosphor、Heroicons 都是宽松许可。图标当 UI Kit 的入口和招牌，组件、样式、插件套件照旧收商用授权 |
 | D160 | 版本号这次不动。等下次发版时升到 0.2.0，并决定 `/v/0.1.0/` 是冻结旧文件还是下线 | 升版本会改 CDN 地址，README 里「30 秒试一下」的 `/v/0.1.0/` 链接会失效，这个要维护者定 |
 
 ## 做了什么（2026-11-02）

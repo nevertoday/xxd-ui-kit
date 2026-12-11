@@ -39,7 +39,7 @@ const iife = {
   target: "es2020",
   minify: true,
   legalComments: "none",
-  banner: { js: "/* @xxd/icons — 小小东图标。(c) 2026 小小东. PolyForm Noncommercial; ui.xiaoxiaodong.ai/license */" },
+  banner: { js: "/* @xxd/icons — 小小东图标。(c) 2026 小小东. MIT */" },
 };
 await build({ ...iife, outfile: join(dist, "icons.iife.js"), plugins: [onlyCore] });
 await build({ ...iife, outfile: join(dist, "icons-all.iife.js") });
@@ -51,7 +51,7 @@ await build({
   target: "es2020",
   legalComments: "none",
   outfile: join(dist, "nodes.js"),
-  banner: { js: "/* @xxd/icons 图标数据（由 src/nodes.js 打包）。(c) 2026 小小东. PolyForm Noncommercial; ui.xiaoxiaodong.ai/license */" },
+  banner: { js: "/* @xxd/icons 图标数据（由 src/nodes.js 打包）。(c) 2026 小小东. MIT */" },
 });
 
 for (const name of ICON_NAMES) writeFileSync(join(dist, "svg", `${name}.svg`), iconSVG(name, { size: 24 }) + "\n");

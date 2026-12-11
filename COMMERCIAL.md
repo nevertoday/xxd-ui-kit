@@ -40,6 +40,8 @@
 
 **以前按 MIT 拿到的版本呢？** 2026-11-01 和更早的版本（提交 `8aa80f12` 和之前）是按 MIT 发布的。已经拿到这些版本的人，可以继续按 MIT 用那一版。之后的版本都按现在的协议。
 
+**图标呢？** 图标（`packages/xxd-icons`，也在独立仓库 [nevertoday/xxd-icons](https://github.com/nevertoday/xxd-icons)）是 MIT，商用也免费，不用取得授权。
+
 **来自 Kumo 的代码呢？** React 组件里来自 Cloudflare [Kumo](https://github.com/cloudflare/kumo) 的原有代码，一直是 MIT（见 [LICENSE-KUMO](LICENSE-KUMO)）。小小东给它换的样子、加的东西，按现在的协议。
 
 **我先做着玩，以后可能收费，可以吗？** 可以，先用。开始收费、上广告，或者拿给公司用之前，来取得授权就行。

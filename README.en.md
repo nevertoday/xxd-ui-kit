@@ -242,6 +242,7 @@ The React components come from Cloudflare's open-source component library [Kumo]
 The source is public. **Noncommercial use is free; commercial use needs a paid license from XXD first.**
 
 - License: [PolyForm Noncommercial 1.0.0](LICENSE).
+- Exception: the icons (`packages/xxd-icons`) are [MIT](packages/xxd-icons/LICENSE), free for commercial use too; standalone repo at [nevertoday/xxd-icons](https://github.com/nevertoday/xxd-icons).
 - What counts as commercial and how to get a license: see [Licensing and commercial use](COMMERCIAL.en.md), or the [commercial license](https://ui.xiaoxiaodong.ai/en/license) page on the showcase.
 - Versions released under MIT up to and including 2026-11-01: if you already have one, you can keep using it under MIT.
 

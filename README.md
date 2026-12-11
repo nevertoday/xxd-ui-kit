@@ -242,6 +242,7 @@ React 组件来自 Cloudflare 的开源组件库 [Kumo](https://github.com/cloud
 源码公开，**非商业用途免费，商业用途要先联系小小东付费取得授权**。
 
 - 协议：[PolyForm Noncommercial 1.0.0](LICENSE)。
+- 例外：图标（`packages/xxd-icons`）是 [MIT](packages/xxd-icons/LICENSE)，商用也免费，独立仓库在 [nevertoday/xxd-icons](https://github.com/nevertoday/xxd-icons)。
 - 什么算商用、怎么取得授权：看[授权与商用](COMMERCIAL.md)，或者到展示站的[商用授权](https://ui.xiaoxiaodong.ai/license)页扫码联系。
 - 2026-11-01 和更早按 MIT 发布的版本，已经拿到的人可以继续按 MIT 用那一版。
 
