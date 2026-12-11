@@ -37,6 +37,7 @@
 - 修正：`.xxd-page` 里伪元素（`::before` / `::after`）现在也是 `box-sizing: border-box`（以前写在 `:where()` 里，按规范被忽略了）。自己用伪元素画的东西尺寸可能差 1–2px。
 
 - `tokens.css` 现在只有变量：减少动效、主色的选中色和输入光标挪到了 `@xxd/tokens/base.css`。用 `xxd.css` 或 `@xxd/react` 的不用改；只引 `tokens.css` 又想要这几条的，多引一个 `base.css`。
+- 图标别名跟 Phosphor 的画法走：`Gear` / `GearSix` 是齿轮（以前是滑杆，要滑杆写 `Settings`）、`Sliders` 是竖的滑杆、`Chat` 是方气泡、`Columns` / `Rows` 是两栏 / 两行、`Notification` 是方块加角标（以前是铃铛，要铃铛写 `Bell`）。
 - ESM 里用 `@xxd/css` 并且页面上有 `<i data-xxd-icon>`：调一次 `useIcons(await import("@xxd/icons"))`（以前靠全局的 `window.XxdIcons`）。
 - `@xxd/react` 把 Kumo 带在包里，不用（也不要）再装 `@cloudflare/kumo`；Tailwind 项目不用再写 `@source` 指向 Kumo。
 - `@xxd/icons/each` 里 `Infinity` 图标叫 `InfinityIcon`（不遮住全局的 Infinity）。

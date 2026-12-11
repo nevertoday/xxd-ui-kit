@@ -37,6 +37,7 @@ The first public version. Not on npm yet — use it from source (see the README)
 - Fix: pseudo-elements (`::before` / `::after`) inside `.xxd-page` are now `box-sizing: border-box` as well (they used to sit inside `:where()`, which the spec ignores). Things you draw with pseudo-elements may shift by 1–2px.
 
 - `tokens.css` now holds variables only: reduced motion and the accent-colored selection and caret moved to `@xxd/tokens/base.css`. Nothing to do if you use `xxd.css` or `@xxd/react`; if you link only `tokens.css` and want those rules, add `base.css`.
+- Icon aliases now follow the Phosphor drawings: `Gear` / `GearSix` are a gear (they used to be sliders; write `Settings` for sliders), `Sliders` is vertical, `Chat` is a square bubble, `Columns` / `Rows` are two columns / two rows, and `Notification` is a square with a badge (it used to be a bell; write `Bell` for that).
 - Using `@xxd/css` as ESM with `<i data-xxd-icon>` on the page: call `useIcons(await import("@xxd/icons"))` once (it used to rely on a global `window.XxdIcons`).
 - `@xxd/react` ships Kumo inside the package: don't install `@cloudflare/kumo` yourself, and Tailwind projects no longer need an `@source` pointing at Kumo.
 - In `@xxd/icons/each` the `Infinity` icon is `InfinityIcon` (so it doesn't shadow the global Infinity).

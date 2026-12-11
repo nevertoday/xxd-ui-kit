@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ICON_ALIASES, ICON_ATTRIBUTES, ICON_NODES, iconSVG, resolveIcon } from "../src/svg.js";
+import { PHOSPHOR_MAP } from "../src/phosphor-map.js";
 import * as phosphor from "../src/phosphor.js";
 import { SETS } from "../src/sets/index.js";
 
@@ -139,4 +140,15 @@ test("图形在 2–22 的安全区里（加上半个线宽，离边至少 1.25�
   for (const [name, nodes] of Object.entries(ICON_NODES)) {
     for (const [x, y] of extent(nodes)) assert.ok(x >= 2 && x <= 22 && y >= 2 && y <= 22, `${name}: (${x}, ${y}) 出了安全区`);
   }
+});
+
+test("别名不遮住画好的图标；用 Phosphor 名字的别名，和对照表指向同一个", () => {
+  const kebab = (n) => n.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([a-zA-Z])([0-9])/g, "$1-$2").toLowerCase();
+  const bad = [];
+  for (const [alias, target] of Object.entries(ICON_ALIASES)) {
+    if (ICON_NODES[alias]) bad.push(`${alias} 已经画了，别名永远用不上`);
+    const mapped = PHOSPHOR_MAP[kebab(alias)];
+    if (mapped && mapped !== "brand" && (ICON_ALIASES[mapped] ?? mapped) !== target) bad.push(`${alias} → ${target}，Phosphor 对照表是 ${mapped}`);
+  }
+  assert.deepEqual(bad, []);
 });

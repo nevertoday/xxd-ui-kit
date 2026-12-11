@@ -25,5 +25,5 @@ export const MinusIcon = createIcon("Minus");
 export const WarningCircleIcon = createIcon("CircleAlert");
 export const X = createIcon("X");
 export const XIcon = createIcon("X");
-export const GearSixIcon = createIcon("Settings");
+export const GearSixIcon = createIcon("Cog");
 export const Plus = createIcon("Plus");

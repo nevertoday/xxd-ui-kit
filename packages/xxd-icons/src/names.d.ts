@@ -1434,7 +1434,6 @@ export type IconName =
   | "Grid3X3"
   | "Sidebar"
   | "Envelope"
-  | "Notification"
   | "Help"
   | "Question"
   | "Error"

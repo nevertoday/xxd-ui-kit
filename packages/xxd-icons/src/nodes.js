@@ -557,12 +557,12 @@ for (const [id, nodes] of Object.entries(SET_NODES)) {
 export const ICON_SETS = Object.freeze(Object.fromEntries(Object.entries(SET_NODES).map(([id, nodes]) => [id, Object.freeze(Object.keys(nodes))])));
 
 export const ICON_ALIASES = {
-  Home: "House", Grid: "LayoutGrid", Layout: "PanelsTopLeft", Columns: "Columns3", Rows: "Rows3",
+  Home: "House", Grid: "LayoutGrid", Layout: "PanelsTopLeft", Columns: "Columns2", Rows: "Rows2",
   Edit: "SquarePen", KeyRound: "Key", CheckCircle2: "CircleCheck", Loader2: "LoaderCircle",
   Stars: "Sparkles", MoveDown: "ArrowDown", MoveUp: "ArrowUp",
   Globe2: "Globe", Link2: "Link", UploadCloud: "CloudUpload",
   // Phosphor names used by Kumo components (see src/phosphor.js).
-  Gear: "Settings", GearSix: "Settings", MagnifyingGlass: "Search", Warning: "TriangleAlert",
+  Gear: "Cog", GearSix: "Cog", MagnifyingGlass: "Search", Warning: "TriangleAlert",
   WarningCircle: "CircleAlert", EyeSlash: "EyeOff", ArrowsClockwise: "RefreshCw",
   ArrowSquareOut: "ExternalLink", CopySimple: "Copy", Caret: "ChevronDown", CaretDown: "ChevronDown",
   CaretUp: "ChevronUp", CaretLeft: "ChevronLeft", CaretRight: "ChevronRight", CaretUpDown: "ChevronsUpDown",
@@ -572,12 +572,12 @@ export const ICON_ALIASES = {
   CheckCircle: "CircleCheck", XCircle: "CircleX", AlertCircle: "CircleAlert", AlertTriangle: "TriangleAlert", AlertOctagon: "OctagonAlert",
   HelpCircle: "CircleHelp", PlusCircle: "CirclePlus", MinusCircle: "CircleMinus", PlayCircle: "CirclePlay", StopCircle: "CircleStop",
   UserCircle: "CircleUser", MoreVertical: "EllipsisVertical", DotsThreeVertical: "EllipsisVertical", Fullscreen: "Maximize",
-  Enter: "CornerDownLeft", Chat: "MessageCircle", Unlock: "LockOpen", Cart: "ShoppingCart",
+  Enter: "CornerDownLeft", Chat: "MessageSquare", Unlock: "LockOpen", Cart: "ShoppingCart",
   Location: "MapPin", Refresh: "RefreshCw", Reload: "RefreshCw", Edit2: "Pencil", Edit3: "PencilLine", Bolt: "Zap",
-  Lightning: "Zap", Sliders: "SlidersHorizontal", Logout: "LogOut", Login: "LogIn", Spinner: "Loader", Gamepad2: "Gamepad",
+  Lightning: "Zap", Sliders: "SlidersVertical", Logout: "LogOut", Login: "LogIn", Spinner: "Loader", Gamepad2: "Gamepad",
   Earth: "Globe", PieChart: "ChartPie", BarChart: "ChartColumn", LineChart: "ChartLine", AreaChart: "ChartArea", Sort: "ArrowUpDown",
   CodeXml: "Code", Tool: "Wrench", Emoji: "Smile", Grid3X3: "Grid3x3", Sidebar: "PanelLeft", Envelope: "Mail",
-  Notification: "Bell", Help: "CircleHelp", Question: "CircleHelp", Error: "CircleX", Success: "CircleCheck", Gear2: "Cog",
+  Help: "CircleHelp", Question: "CircleHelp", Error: "CircleX", Success: "CircleCheck", Gear2: "Cog",
   Trash3: "Trash", Pin2: "Pin", Clipboard2: "Clipboard", ThumbUp: "ThumbsUp", ThumbDown: "ThumbsDown", Video2: "Video",
 };
 

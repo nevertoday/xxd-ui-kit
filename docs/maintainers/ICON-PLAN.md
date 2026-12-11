@@ -42,7 +42,6 @@ Phosphor 1512 个：我们已经有 462 个，品牌不画 79 个，还缺 971 �
 
 ## 待维护者定
 
-- 7 个以 Phosphor 命名的别名和画出来的不一样（Kumo 组件在用，改了线上样子会变）：
-  `Gear` / `GearSix` → Settings（画的是滑杆，齿轮是 `Cog`）、`Sliders` → SlidersHorizontal（Phosphor 的是竖的）、
-  `Chat` → MessageCircle（Phosphor 的是方气泡）、`Columns` / `Rows` → 三栏 / 三行（Phosphor 的是两栏 / 两行）、`Notification` → Bell（Phosphor 的是方块加角标）。
-  对照表按画出来的样子写，别名暂时不动。
+- ~~7 个以 Phosphor 命名的别名和画出来的不一样~~ 已定（2026-12-10）：别名跟对照表走，`Gear` / `GearSix` → Cog、`Sliders` → SlidersVertical、
+  `Chat` → MessageSquare、`Columns` / `Rows` → 两栏 / 两行；`Notification` 已经画了（方块加角标），删掉指向 Bell 的别名（它本来就被画好的图标遮住，用不上）。
+  查过：仓库里和同步过去的项目都没用这几个别名；Kumo 的 `GearSixIcon` 也没有组件在用，一并改成 Cog。测试会查别名和对照表一致、不遮住画好的图标。
