@@ -35,7 +35,7 @@ copyFileSync(extDist, join(out, "extension.js"));
 const version = JSON.parse(readFileSync(join(pkgs, "xxd-css/package.json"), "utf8")).version;
 const versioned = join(here, "../public/v", version);
 mkdirSync(versioned, { recursive: true });
-for (const f of ["boot.js", "xxd.css", "xxd.min.css", "components.css", "xxd.js", "xxd.esm.js", "viz.js", "icons.js"]) copyFileSync(join(cssDist, f), join(versioned, f));
+for (const f of ["boot.js", "xxd.css", "xxd.min.css", "components.css", "xxd.js", "xxd.esm.js", "viz.js", "icons.js", "icons-all.js"]) copyFileSync(join(cssDist, f), join(versioned, f));
 
 // 小程序版的演示：演示小程序（packages/xxd-mini-demo）编出的 H5，放在 /mini/（组件页的「小程序」标签、/miniprogram/ 页嵌它）
 const miniH5 = join(pkgs, "xxd-mini-demo/dist-h5");
