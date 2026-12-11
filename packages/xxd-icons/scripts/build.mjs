@@ -39,7 +39,7 @@ const iife = {
   target: "es2020",
   minify: true,
   legalComments: "none",
-  banner: { js: "/* @xxd/icons — 小小东图标。(c) 2026 小小东. MIT */" },
+  banner: { js: "/* @xxd/icons — 小小东图标。(c) 2026 小小东. MIT. 部分图形改自 Lucide (ISC) / Feather (MIT)，见 LICENSE-LUCIDE */" },
 };
 await build({ ...iife, outfile: join(dist, "icons.iife.js"), plugins: [onlyCore] });
 await build({ ...iife, outfile: join(dist, "icons-all.iife.js") });

@@ -62,7 +62,8 @@
   "files": [
     "src",
     "dist",
-    "data"
+    "data",
+    "LICENSE-LUCIDE"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",

@@ -93,7 +93,7 @@ const T = {
       ["React", "<Icon name=\"Search\" size={20} />"],
       ["雪碧图", "dist/sprite.svg，<svg><use href=\"sprite.svg#xxd-Search\"/></svg>"],
     ],
-    license: ["MIT 许可。图标是", "小小东 UI Kit", "的一部分。Phosphor 的名字只拿来当清单和对照表，没有用它的图形。"],
+    license: ["MIT 许可。图标是", "小小东 UI Kit", "的一部分。少数图标沿用了 Lucide（ISC）的几何形状，声明见 LICENSE-LUCIDE。Phosphor 的名字只拿来当清单和对照表，没有用它的图形。"],
     nojs: "开着脚本才能搜索和复制；下面的图标都在。",
   },
   en: {
@@ -148,7 +148,7 @@ const T = {
       ["React", "<Icon name=\"Search\" size={20} />"],
       ["Sprite", "dist/sprite.svg, used as <svg><use href=\"sprite.svg#xxd-Search\"/></svg>"],
     ],
-    license: ["MIT licensed. The icons are part of", "XXD UI Kit", ". Phosphor's names are used only as a checklist and lookup table; none of its drawings are."],
+    license: ["MIT licensed. The icons are part of", "XXD UI Kit", ". A few follow the geometry of Lucide icons (ISC; notice in LICENSE-LUCIDE). Phosphor's names are used only as a checklist and lookup table; none of its drawings are."],
     nojs: "Search and copy need JavaScript; every icon is still shown below.",
   },
 };
