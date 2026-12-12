@@ -20,7 +20,10 @@
   --page: 1280px;
   --gutter: 24px;
   --panel: 336px;
-  --cell: 24px;
+  --cell-scale: 0.75;
+  --cell-gap: 8px;
+  --quick: 140ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -81,7 +84,7 @@ svg[viewBox="0 0 24 24"] { fill: none; stroke: currentColor; stroke-width: 1.5; 
   border: 0; background: none; padding: 0;
   color: var(--muted);
 }
-.iconbtn:hover { color: var(--ink); background: var(--wash); }
+.iconbtn:hover { color: var(--ink); background: var(--wash); transition-duration: 0s; }
 .iconbtn svg { width: 20px; height: 20px; }
 :root[data-theme="dark"] .i-sun, :root:not([data-theme="dark"]) .i-moon { display: none; }
 
@@ -124,7 +127,7 @@ h1 {
   color: var(--muted);
   border-bottom: 2px solid transparent;
 }
-.tabs button:hover { color: var(--ink); }
+.tabs button:hover { color: var(--ink); transition-duration: 0s; }
 .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
 .tabs--small button { padding: 6px 10px; font-size: 12px; }
 
@@ -138,7 +141,7 @@ h1 {
   border: 1px solid var(--line-control); background: var(--paper);
   font-size: 12px;
 }
-.copybtn:hover { border-color: var(--ink); }
+.copybtn:hover { border-color: var(--ink); transition-duration: 0s; }
 .copybtn svg { width: 14px; height: 14px; }
 
 /* 搜索条：滚动时贴在顶上 */
@@ -189,7 +192,7 @@ kbd {
   background: var(--paper);
   font: 12px / 1 var(--mono); color: var(--muted);
 }
-.seg button:hover { color: var(--ink); }
+.seg button:hover { color: var(--ink); transition-duration: 0s; }
 .seg button[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); position: relative; }
 .count { margin: 0; min-width: 5em; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .note { max-width: var(--page); margin: 16px auto 0; padding: 0 var(--gutter); color: var(--muted); }
@@ -215,27 +218,47 @@ kbd {
 }
 .cell {
   position: relative;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--cell-gap);
   min-width: 0; height: 104px; padding: 16px 6px 10px;
   border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
   background: var(--paper);
   color: var(--ink);
+  touch-action: manipulation;
+  transition: background-color var(--quick) ease;
 }
-.cell svg { width: var(--cell); height: var(--cell); }
+/* 图标的盒子固定 32，换尺寸只缩放，格子里别的东西不动 */
+.cell svg { width: 32px; height: 32px; transform: scale(var(--cell-scale)); transition: transform var(--quick) var(--ease-out-expo); }
 .cell span {
   max-width: 100%;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font: 11px / 16px var(--mono); color: var(--muted);
 }
-.cell:hover { background: var(--wash); }
-.cell:hover span { color: var(--ink); }
+.cell .cell__why { margin-top: calc(-1 * var(--cell-gap)); font: 12px / 16px var(--sans); }
+.cell__why b { font-weight: 500; color: var(--ink); }
+@media (hover: hover) {
+  .cell:hover { background: var(--wash); transition-duration: 0s; }
+  .cell:hover span { color: var(--ink); }
+}
+.cell:active { background: var(--wash-strong); transition-duration: 0s; }
 .cell[aria-current="true"] { background: var(--wash-strong); box-shadow: inset 0 0 0 1.5px var(--ink); }
+/* 复制成功：格子里的图标换成勾 1 秒（遮罩画在同一个 32 的盒子上，跟着缩放） */
+.cell[data-done] svg {
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center / 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+.cell[data-done] svg > * { visibility: hidden; }
 .cell[aria-current="true"] span { color: var(--ink); }
 .cell:focus-visible { outline-offset: -2px; }
 .cells--results { margin-top: 24px; }
 .hint { margin: 24px 0 0; font-size: 13px; color: var(--muted); }
 .hint b { font: 500 13px var(--mono); color: var(--ink); }
-.empty { margin: 48px 0; font-size: 15px; color: var(--muted); }
+.empty { margin: 48px 0; font-size: 13px; line-height: 20px; color: var(--muted); }
+.empty p { margin: 0; }
+.empty__title { font-size: 15px; line-height: 24px; font-weight: 500; color: var(--ink); }
+.empty p + p { margin-top: 12px; }
+.empty__try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.empty__words { display: flex; flex-wrap: wrap; gap: 4px; }
 
 .panel {
   position: sticky; top: 96px;
@@ -251,15 +274,33 @@ kbd {
 .panel h2 { margin: 0; font: 500 18px / 28px var(--mono); overflow-wrap: anywhere; }
 .panel__close { display: none; }
 .panel__meta { margin: 2px 0 16px; font-size: 12px; line-height: 20px; color: var(--muted); }
-.spec { position: relative; margin: 0; aspect-ratio: 1; background: var(--bg); border: 1px solid var(--line); }
-.spec svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.spec { margin: 0; }
+.spec__stage { position: relative; aspect-ratio: 1; background: var(--bg); border: 1px solid var(--line); cursor: pointer; }
+.spec__stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .spec__grid { stroke: var(--grid) !important; stroke-width: 0.04 !important; }
 .spec__live { fill: none; stroke: var(--line-strong) !important; stroke-width: 0.06 !important; stroke-dasharray: 0.3 0.2; }
+.spec__band { display: none; fill: var(--wash-strong); stroke: none; }
 .spec__icon { stroke: var(--line-strong) !important; }
 :root[data-theme="dark"] .spec__icon { stroke: var(--wash-strong) !important; }
 .spec__path, .spec__path * { stroke-width: 1px !important; vector-effect: non-scaling-stroke; }
-.spec figcaption { position: absolute; left: 0; right: 0; top: 100%; padding-top: 6px; font-size: 12px; line-height: 20px; color: var(--muted); }
-.sizes { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin: 48px 0 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.spec__annot { overflow: visible; pointer-events: none; }
+.spec__annot * { fill: none; stroke: var(--ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.spec__annot text { fill: var(--ink); stroke: none; font: 500 1.1px var(--mono); }
+.spec__stage[data-annot="grid"] .spec__grid { stroke: var(--line-control) !important; }
+.spec__stage[data-annot="live"] .spec__live { stroke: var(--ink) !important; stroke-dasharray: none; }
+.spec__stage[data-annot="live"] .spec__band { display: inline; }
+.spec__rules { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; }
+.rulechip {
+  height: 24px; padding: 0 8px;
+  border: 1px solid var(--line-control); background: var(--paper);
+  font-size: 12px; line-height: 20px; color: var(--muted);
+  transition: background-color var(--quick) ease, border-color var(--quick) ease, color var(--quick) ease;
+}
+.rulechip:hover { color: var(--ink); border-color: var(--ink); transition-duration: 0s; }
+.rulechip:active { background: var(--wash-strong); transition-duration: 0s; }
+.rulechip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.spec figcaption { min-height: 40px; margin-top: 8px; font-size: 12px; line-height: 20px; color: var(--muted); }
+.sizes { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin: 16px 0 20px; padding: 16px 0; border-block: 1px solid var(--line); }
 .sizes div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .sizes span { font: 11px / 16px var(--mono); color: var(--muted); }
 .code--panel pre { max-height: 132px; white-space: pre-wrap; word-break: break-all; font-size: 11px; line-height: 18px; padding: 12px 14px; }
@@ -270,12 +311,28 @@ kbd {
   border: 1px solid var(--line-control); background: var(--paper);
   font-size: 13px; text-decoration: none; color: var(--ink);
 }
-.btn:hover { border-color: var(--ink); }
+.btn:hover { border-color: var(--ink); transition-duration: 0s; }
 .btn svg { width: 16px; height: 16px; }
 .btn--primary { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
 .btn--primary:hover { opacity: 0.88; }
 .btn--quiet { border-color: transparent; color: var(--muted); }
 .btn--quiet:hover { border-color: transparent; color: var(--ink); background: var(--wash); }
+.keys { display: flex; flex-wrap: wrap; margin: -8px 0 20px; font-size: 12px; line-height: 20px; color: var(--muted); }
+.keys > span + span::before { content: "·"; margin: 0 6px; }
+.keys kbd { font-size: 11px; line-height: 16px; padding: 0 4px; }
+
+/* 复制按钮的两张脸：平时「复制」，成功后「已复制」和勾，1 秒 */
+.swap { display: inline-grid; }
+.swap > span { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.swap > span + span, [data-done] .swap > span:first-child { visibility: hidden; }
+[data-done] .swap > span + span { visibility: visible; }
+
+/* 悬停进入立即变、离开 140ms 淡回；按下立即深一档 */
+:is(.btn, .copybtn, .seg button, .iconbtn, .tabs button, button.chip) {
+  transition: background-color var(--quick) ease, border-color var(--quick) ease, color var(--quick) ease, opacity var(--quick) ease;
+}
+:is(.btn, .copybtn, .iconbtn, .tabs button, button.chip, .seg button:not([aria-checked="true"])):active { background: var(--wash-strong); transition-duration: 0s; }
+.btn--primary:active { background: var(--ink); opacity: 0.76; transition-duration: 0s; }
 .facts { margin: 0; display: grid; gap: 12px; font-size: 12px; line-height: 20px; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 4px; }
@@ -283,7 +340,7 @@ kbd {
   border: 1px solid var(--line); background: none;
   padding: 0 6px; font-size: 12px; line-height: 20px; color: var(--ink);
 }
-button.chip:hover { border-color: var(--ink); }
+button.chip:hover { border-color: var(--ink); transition-duration: 0s; }
 .chip--mono { font-family: var(--mono); font-size: 11px; }
 
 /* 画法 / 用法 */
@@ -309,8 +366,11 @@ button.chip:hover { border-color: var(--ink); }
   transform: translate(-50%, 8px); opacity: 0;
   padding: 8px 14px; background: var(--ink); color: var(--on-ink);
   font-size: 13px; line-height: 20px; pointer-events: none;
-  transition: opacity 0.15s, transform 0.15s;
+  transition: opacity var(--quick), transform var(--quick);
 }
+
+/* 点了的格子里的图标飞到详情的大图上 */
+.ghost { position: fixed; z-index: 4; transform-origin: 0 0; pointer-events: none; color: var(--ink); }
 .toast[data-on] { opacity: 1; transform: translate(-50%, 0); }
 
 @media (max-width: 1023px) {
@@ -331,14 +391,18 @@ button.chip:hover { border-color: var(--ink); }
   }
   .panel[data-open] { transform: none; visibility: visible; transition: transform 0.2s; }
   .panel__close { display: inline-grid; }
-  .spec { max-width: 240px; }
+  .spec__stage { max-width: 240px; }
+  .keys__dbl { display: none; }
+  .keys > span:nth-child(2)::before { content: none; }
   .about { grid-template-columns: 1fr; gap: 40px; }
 }
 @media (max-width: 640px) {
   h1 { font-size: 32px; line-height: 40px; }
   .stats { grid-template-columns: 1fr 1fr; gap: 0 16px; }
   .cells { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
-  .cell { height: 88px; gap: 10px; }
+  :root { --cell-gap: 6px; }
+  .cell { height: 88px; }
+  .cells--results .cell { padding-block: 8px; }
   .rules div { grid-template-columns: 1fr; gap: 2px; }
   .bar { gap: 8px; padding-block: 8px; }
   .search { flex-basis: 100%; }
@@ -348,9 +412,15 @@ button.chip:hover { border-color: var(--ink); }
   .count { min-width: 0; margin-left: auto; white-space: nowrap; }
 }
 @media (hover: none) {
-  .cell:hover { background: var(--paper); }
-  kbd { display: none; }
+  kbd, .keys__kb { display: none; }
+}
+@media (hover: none) and (max-width: 1023px) {
+  .keys { display: none; }
+}
+@media (pointer: coarse) {
+  .rulechip { height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .panel, .panel[data-open], .toast { transition: none; }
+  .panel, .panel[data-open], .toast, .cell svg { transition: none; }
+  .spec__stage { cursor: default; }
 }

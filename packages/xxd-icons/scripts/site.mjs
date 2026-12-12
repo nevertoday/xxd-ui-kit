@@ -25,6 +25,8 @@ const covered = phosphor.filter((i) => !brands.has(i.name) && PHOSPHOR_MAP[i.nam
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const inner = (name) => ICON_NODES[name].map(([tag, attrs]) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${esc(v)}"`).join(" ")}/>`).join("");
 const svg = (name, extraAttrs = "") => `<svg viewBox="0 0 24 24" aria-hidden="true"${extraAttrs}>${inner(name)}</svg>`;
+// 复制按钮的两张脸叠在一起，宽度按长的那张算；复制成功换成勾那张 1 秒（DESIGN-PRINCIPLES §8 D86）
+const copyFace = (t) => `<span class="swap"><span>${svg("Copy")}<span>${t.copy}</span></span><span aria-hidden="true">${svg("Check")}<span>${t.copied}</span></span></span>`;
 
 // 每个图标：分类、中文关键词、别的叫法（别名）、Phosphor 名字、在不在 icons.js 里
 const aliasesOf = {};
@@ -62,11 +64,18 @@ const T = {
     group: "分类",
     allGroups: "全部分类",
     count: "{n} 个",
-    empty: "没有找到。换个词，或者",
+    emptyTitle: "没找到「{q}」",
+    emptyTry: "试试",
+    tryWords: ["删除", "设置", "箭头", "文件"],
     emptyLink: "提一个 issue 请我们画",
+    issueTitle: "请画一个图标：{q}",
+    results: "搜索结果",
     phosphorHint: "Phosphor 的 {p} 在这里叫 {n}",
     copy: "复制",
     copied: "已复制",
+    copyFailed: "复制失败：浏览器没让写剪贴板，请手动选中代码复制",
+    installCopied: ["网页的写法", "npm 的写法", "React 的写法"],
+    keys: ["双击格子直接复制", "方向键挑选", "搜索"],
     download: "下载 SVG",
     source: "源文件",
     keywords: "关键词",
@@ -78,6 +87,15 @@ const T = {
     theme: "换亮暗",
     snippet: ["SVG", "HTML", "React", "名字"],
     specCaption: "24 网格 · 虚线是 2–22 的安全区 · 浅色是 1.5 的线宽",
+    replay: "点一下再描一遍",
+    annot: [["grid", "网格"], ["live", "安全区"], ["stroke", "线宽"], ["caps", "圆头"], ["corners", "方角"]],
+    annotSay: {
+      grid: "24 × 24 网格，坐标落在整数和半格上",
+      live: "图形不出 2–22 的安全区，四边各留 2",
+      stroke: "每条线都是 1.5，没有粗细几档",
+      caps: ["这个图标没有线头，每条线都是闭合的", "1 个线头，是圆的", "{n} 个线头，都是圆的"],
+      corners: ["这个图标没有转角", "1 个转角，是方的", "{n} 个转角，都是方的"],
+    },
     rulesTitle: "画法",
     rules: [
       ["24 网格", "坐标落在整数和半格上，横竖线在 1x 屏上也是实的。图形不出 2–22 的安全区。"],
@@ -117,11 +135,18 @@ const T = {
     group: "Category",
     allGroups: "All categories",
     count: "{n} icons",
-    empty: "Nothing found. Try another word, or",
-    emptyLink: "open an issue asking for it",
+    emptyTitle: "Nothing matches “{q}”",
+    emptyTry: "Try",
+    tryWords: ["trash", "settings", "arrow", "file"],
+    emptyLink: "Open an issue asking for it",
+    issueTitle: "Icon request: {q}",
+    results: "Search results",
     phosphorHint: "Phosphor's {p} is {n} here",
     copy: "Copy",
     copied: "Copied",
+    copyFailed: "Copy failed: the browser blocked the clipboard. Select the code and copy it by hand.",
+    installCopied: ["the web page snippet", "the npm snippet", "the React snippet"],
+    keys: ["Double-click a cell to copy", "Arrow keys to browse", "to search"],
     download: "Download SVG",
     source: "Source",
     keywords: "Keywords",
@@ -133,6 +158,15 @@ const T = {
     theme: "Toggle light / dark",
     snippet: ["SVG", "HTML", "React", "Name"],
     specCaption: "24 grid · dashed: 2–22 live area · tint: the 1.5 stroke",
+    replay: "Click to trace it again",
+    annot: [["grid", "Grid"], ["live", "Live area"], ["stroke", "Stroke"], ["caps", "Round caps"], ["corners", "Square corners"]],
+    annotSay: {
+      grid: "A 24 × 24 grid. Points sit on whole and half units.",
+      live: "Everything stays inside the 2–22 live area.",
+      stroke: "Every line is 1.5 wide. There are no other weights.",
+      caps: ["This icon has no line ends: every line is closed.", "1 line end, and it's round.", "{n} line ends, all round."],
+      corners: ["This icon has no corners.", "1 corner, and it's square.", "{n} corners, all square."],
+    },
     rulesTitle: "How they're drawn",
     rules: [
       ["24 grid", "Points sit on whole and half units, so straight lines stay crisp at 1x. Nothing leaves the 2–22 live area."],
@@ -166,15 +200,18 @@ function page(lang) {
   const groups = ICON_GROUPS.map(
     (g) => `<section class="group" id="g-${g.id}" data-g="${g.id}">
 <h2 class="group__title">${esc(lang === "en" ? g.en : g.zh)}<span>${Object.keys(g.icons).length}</span></h2>
-<div class="cells">${Object.keys(g.icons)
+<div class="cells" role="group" aria-label="${esc(lang === "en" ? g.en : g.zh)}">${Object.keys(g.icons)
       .map((n) => `<button type="button" class="cell" data-n="${n}" title="${n}">${svg(n)}<span>${n}</span></button>`)
       .join("")}</div>
 </section>`,
   );
   const data = {
     s: {
-      count: t.count, empty: t.empty, phosphorHint: t.phosphorHint, copy: t.copy, copied: t.copied,
+      count: t.count, phosphorHint: t.phosphorHint, copied: t.copied, copyFailed: t.copyFailed,
+      formats: Object.fromEntries(t.snippet.map((x, i) => [["svg", "html", "react", "name"][i], x])),
       inCore: t.inCore, inAll: t.inAll,
+      specCaption: t.specCaption, annot: t.annotSay,
+      emptyTitle: t.emptyTitle, tryWords: t.tryWords, issue: `${REPO}/issues/new?title=`, issueTitle: t.issueTitle,
       groups: Object.fromEntries(ICON_GROUPS.map((g) => [g.id, lang === "en" ? g.en : g.zh])),
       groupWords: Object.fromEntries(ICON_GROUPS.map((g) => [g.id, `${g.zh} ${g.en}`.toLowerCase()])),
     },
@@ -222,7 +259,7 @@ function page(lang) {
     ${install
       .map(
         (code, i) =>
-          `<div class="code" role="tabpanel" id="ip-${i}" aria-labelledby="it-${i}"${i === 0 ? "" : " hidden"}><pre><code>${esc(code)}</code></pre><button type="button" class="copybtn" data-copy-pre>${svg("Copy")}<span>${t.copy}</span></button></div>`,
+          `<div class="code" role="tabpanel" id="ip-${i}" aria-labelledby="it-${i}"${i === 0 ? "" : " hidden"}><pre><code>${esc(code)}</code></pre><button type="button" class="copybtn" data-copy-pre data-label="${esc(t.installCopied[i])}">${copyFace(t)}</button></div>`,
       )
       .join("")}
   </div>
@@ -243,8 +280,12 @@ function page(lang) {
 <div class="layout">
   <div class="browse">
     <p class="hint" id="hint" hidden></p>
-    <div class="cells cells--results" id="results" hidden></div>
-    <p class="empty" id="empty" hidden><span>${t.empty}</span> <a href="${REPO}/issues/new">${t.emptyLink}</a>${lang === "en" ? "." : "。"}</p>
+    <div class="cells cells--results" id="results" role="group" aria-label="${t.results}" hidden></div>
+    <div class="empty" id="empty" hidden>
+      <p class="empty__title" id="empty-title"></p>
+      <p class="empty__try" id="empty-try"><span>${t.emptyTry}</span><span class="empty__words" id="empty-words"></span></p>
+      <p><a id="empty-issue" href="${REPO}/issues/new">${t.emptyLink}</a></p>
+    </div>
     <div id="groups">${groups.join("\n")}</div>
   </div>
 
@@ -253,12 +294,18 @@ function page(lang) {
       <h2 id="p-name">Search</h2>
       <button type="button" class="iconbtn panel__close" id="p-close" aria-label="${t.close}">${svg("X")}</button>
     </div>
-    <p class="panel__meta"><span id="p-group"></span> · <span id="p-core"></span></p>
+    <p class="panel__meta" id="p-meta"><span id="p-group"></span> · <span id="p-core"></span></p>
     <figure class="spec">
-      <svg class="spec__grid" viewBox="0 0 24 24" aria-hidden="true">${Array.from({ length: 23 }, (_, i) => `<path d="M${i + 1} 0V24M0 ${i + 1}H24"/>`).join("")}<rect x="2" y="2" width="20" height="20" class="spec__live"/></svg>
-      <svg class="spec__icon" id="p-spec" viewBox="0 0 24 24" aria-hidden="true">${inner("Search")}</svg>
-      <svg class="spec__path" id="p-path" viewBox="0 0 24 24" aria-hidden="true">${inner("Search")}</svg>
-      <figcaption>${t.specCaption}</figcaption>
+      <div class="spec__stage" id="p-stage" title="${t.replay}">
+        <svg class="spec__grid" viewBox="0 0 24 24" aria-hidden="true">${Array.from({ length: 23 }, (_, i) => `<path d="M${i + 1} 0V24M0 ${i + 1}H24"/>`).join("")}<path class="spec__band" fill-rule="evenodd" d="M0 0H24V24H0ZM2 2V22H22V2Z"/><rect x="2" y="2" width="20" height="20" class="spec__live"/></svg>
+        <svg class="spec__icon" id="p-spec" viewBox="0 0 24 24" aria-hidden="true">${inner("Search")}</svg>
+        <svg class="spec__path" id="p-path" viewBox="0 0 24 24" aria-hidden="true">${inner("Search")}</svg>
+        <svg class="spec__annot" id="p-annot" viewBox="0 0 24 24" aria-hidden="true"></svg>
+      </div>
+      <div class="spec__rules" id="p-rules" role="group" aria-label="${t.rulesTitle}">${t.annot
+        .map(([k, x]) => `<button type="button" class="rulechip" data-a="${k}" aria-pressed="false">${esc(x)}</button>`)
+        .join("")}</div>
+      <figcaption id="p-cap" aria-live="polite">${t.specCaption}</figcaption>
     </figure>
     <div class="sizes" id="p-sizes">${[16, 20, 24, 32, 48].map((s) => `<div><svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${inner("Search")}</svg><span>${s}</span></div>`).join("")}</div>
     <div class="tabs tabs--small" role="tablist" aria-label="${t.copy}" id="p-tabs">${t.snippet
@@ -266,10 +313,11 @@ function page(lang) {
       .join("")}</div>
     <div class="code code--panel"><pre><code id="p-code"></code></pre></div>
     <div class="panel__actions">
-      <button type="button" class="btn btn--primary" id="p-copy">${svg("Copy")}<span>${t.copy}</span></button>
+      <button type="button" class="btn btn--primary" id="p-copy">${copyFace(t)}</button>
       <button type="button" class="btn" id="p-download">${svg("Download")}<span>${t.download}</span></button>
       <a class="btn btn--quiet" id="p-source" href="${REPO}/blob/main/dist/svg/Search.svg">${svg("ExternalLink")}<span>${t.source}</span></a>
     </div>
+    <p class="keys"><span class="keys__dbl">${t.keys[0]}</span><span class="keys__kb">${t.keys[1]}</span><span class="keys__kb"><kbd>/</kbd> ${t.keys[2]}</span></p>
     <dl class="facts">
       <div id="p-kw-row"><dt>${t.keywords}</dt><dd id="p-kw"></dd></div>
       <div id="p-alias-row"><dt>${t.alsoKnown}</dt><dd id="p-alias"></dd></div>
