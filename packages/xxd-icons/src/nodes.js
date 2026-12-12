@@ -1,7 +1,7 @@
 // 小小东图标：一种画法。24 单位网格；描边 1.5、圆头、斜接角（方角）；不填充。
 // 直线和方角，坐标落在半像素上；只有东西本身是圆的才画圆。
 // 最早画在会员站里（2026-09-26 定下的规则），现在本文件是唯一来源 —— 会员站和插件都从这里取。
-import { archiveBox, battery, book, bubble, cal, check, circle, clock, cloud, cloudHigh, corners, disc, draw, envelope, fileText, folder, folderBack, frame, gear, headingDigit, headingH, mic, modules, monitor, octagon, page, path, person, phone, photo, pin, plus, rect, shield, sliders, spark, speaker, star, thumb, trash, traySlot, userSmall, wifi, STAR_PATH } from "./shapes.js";
+import { archiveBox, battery, bluetooth, book, bubble, cal, check, circle, clock, cloud, cloudHigh, corners, disc, draw, envelope, fileText, folder, folderBack, frame, gear, headingDigit, headingH, mic, modules, monitor, octagon, page, path, person, phone, photo, pin, plus, rect, shield, sliders, spark, speaker, star, thermo, thumb, trash, traySlot, userSmall, wifi, STAR_PATH } from "./shapes.js";
 import { SET_NODES } from "./sets/index.js";
 
 export { STAR_PATH };
@@ -171,7 +171,8 @@ export const ICON_NODES = {
   CircleDashed: [["circle", { cx: 12, cy: 12, r: 8.5, "stroke-dasharray": "3.7 3" }]],
   CircleDot: [circle(12, 12, 8.5), circle(12, 12, 2)],
   CloudUpload: draw("M7 17.5H6a3.5 3.5 0 0 1-1-7 7 7 0 0 1 13.5-2 4.5 4.5 0 0 1-.5 9h-1", "M12 21V12m-3 3 3-3 3 3"),
-  Contrast: [circle(12, 12, 8.5), path("M12 3.5a8.5 8.5 0 0 1 0 17Z", { fill: "currentColor" })],
+  // 对比度：圆环里一个小一圈的实心半圆（和外圈分开）
+  Contrast: [circle(12, 12, 8.5), path("M12 7a5 5 0 0 1 0 10Z", { fill: "currentColor" })],
   Crop: draw("M7 3v14h14M3 7h14v14"),
   Droplets: draw("M9 3.5 4.5 10a5.5 5.5 0 1 0 9 0Z", "m17 7 3 4.5a4.5 4.5 0 0 1-2.5 7"),
   Eye: draw("M3 12q9-13 18 0-9 13-18 0Z", circle(12, 12, 2.5)),
@@ -202,7 +203,7 @@ export const ICON_NODES = {
   // Keep the sprout's three paths and the sun's circle/eight rays separate:
   // CSS animates each part on entry or hover.
   Sprout: draw("M12 20V10c0-4 3-6 7-6v3c0 4-3 5-7 5", "M12 16c-6 0-8-3-8-7h2c4 0 6 3 6 7", "M7 20h10"),
-  Sun: draw(circle(12, 12, 4), "M12 3v2", "m17 7 1.5-1.5", "M19 12h2", "m17 17 1.5 1.5", "M12 19v2", "m5.5 18.5 1.5-1.5", "M3 12h2", "m5.5 5.5 1.5 1.5"),
+  Sun: draw(circle(12, 12, 3.5), "M12 2.5V6M12 18v3.5M2.5 12H6M18 12h3.5", "M5.28 5.28 7.76 7.76M18.72 5.28l-2.48 2.48M5.28 18.72l2.48-2.48M18.72 18.72l-2.48-2.48"),
   TextCursorInput: draw("M9 6H3.5v12H9M15 6h5.5v12H15", "M9 3.5h6M12 3.5v17m-3 0h6"),
   TimerOff: draw("M10 3h4M16 6l2-2M9 6a7.5 7.5 0 0 1 10 10M17 19A7.5 7.5 0 0 1 5 10M12 9v3", "m3 3 18 18"),
   UserRoundPen: draw(circle(9, 7, 3.5), "M3.5 20v-3a5.5 5.5 0 0 1 8-5", "m14 16 5-5 3 3-5 5-4 1Z"),
@@ -409,7 +410,8 @@ export const ICON_NODES = {
   MailX: draw("M20.5 12V5h-17v14H12", "m3.5 5 8.5 7 8.5-7", "m15.5 15.5 5 5m0-5-5 5"),
   Mails: draw(rect(7, 8, 14, 12), "m7 8 7 6 7-6", "M17 4.5H3.5V16"),
   Megaphone: draw("M3.5 9.5v5h3l11 5.5V4L6.5 9.5Z", "M6.5 14.5 8 20.5h3l-1.5-6", "M20.5 10v4"),
-  Rss: draw("M4.5 4.5a15 15 0 0 1 15 15", "M4.5 11a8.5 8.5 0 0 1 8.5 8.5", "M5 19h.01"),
+  // RSS：和 Wifi 一样，三道弧都以那个点为圆心，间距 5
+  Rss: draw("M5 14a5 5 0 0 1 5 5", "M5 9a10 10 0 0 1 10 10", "M5 4a15 15 0 0 1 15 15", "M5 19h.01"),
   Bot: draw(rect(4.5, 8, 15, 12), "M12 8V4.5M10 4.5h4", "M9 13v1.5M15 13v1.5", "M2.5 12.5v4M21.5 12.5v4"),
   Smile: draw(disc, "M8 14q4 4 8 0", "M9 9.5h.01M15 9.5h.01"),
   Frown: draw(disc, "M8 16.5q4-4 8 0", "M9 9.5h.01M15 9.5h.01"),
@@ -446,7 +448,7 @@ export const ICON_NODES = {
   Webcam: draw(circle(12, 10, 7), circle(12, 10, 2.5), "M8 21h8M12 17v4"),
   Wifi: wifi,
   WifiOff: [...wifi, path("m3 3 18 18")],
-  Bluetooth: draw("m7 7 10 10-5 4.5v-19l5 4.5L7 17"),
+  Bluetooth: [bluetooth],
   Signal: draw("M4 20v-3M9 20v-6M14 20V9M19 20V4"),
   Battery: battery,
   BatteryLow: [...battery, path("M6 10.5v3")],
@@ -505,7 +507,7 @@ export const ICON_NODES = {
   Sunset: draw("M3 18h18", "M7 18a5 5 0 0 1 10 0", "M12 9V3m-3 3 3 3 3-3", "M4 11.5 5.5 13M20 11.5 18.5 13", "M8 21h8"),
   Wind: draw("M3 8.5h11a2.5 2.5 0 1 0-2.5-2.5", "M3 12.5h15a3 3 0 1 1-3 3", "M3 16.5h6"),
   Snowflake: draw("M12 2.5v19", "m4 7 16 10", "m4 17 16-10", "m9.5 3.5 2.5 2 2.5-2", "m9.5 20.5 2.5-2 2.5 2"),
-  Thermometer: draw("M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0Z"),
+  Thermometer: draw(thermo(10.5), "M15 6h2.5M15 10h2.5"),
   Umbrella: draw("M12 12v7a2 2 0 0 1-4 0", "M3 12a9 9 0 0 1 18 0Z"),
   Droplet: draw("M12 3 6.5 10.5a6.5 6.5 0 1 0 11 0Z"),
   Leaf: draw("M5 19C5 10 10 5 20 4c-1 10-6 15-15 15Z", "m5 19 8-8"),

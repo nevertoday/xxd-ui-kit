@@ -1,5 +1,5 @@
 // 对标 Phosphor：system（系统）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
-import { GLYPHS, battery, circle, cloud, crossAt, disc, draw, fileType, monitor, path, rect, shield, shift, slash, wifi } from "../shapes.js";
+import { GLYPHS, battery, bluetooth, circle, cloud, crossAt, disc, draw, fileType, monitor, path, rect, shield, shift, slash, wifi } from "../shapes.js";
 
 // 这一批的共用底子（shapes.js 没有的，照原样在这里画一份；几批同时在画，不改 shapes.js）
 // 竖电池：壳 + 顶上的小帽；横版用 shapes.js 的 battery
@@ -11,9 +11,8 @@ const barsV = (n) => path(Array.from({ length: n }, (_, i) => `M10.5 ${18 - i * 
 const bellSimple = path("M5 17h14l-2-3V9a5 5 0 0 0-10 0v5Z");
 // 带记号的铃铛：右上角让出位置，照核心 BellPlus
 const bellCut = path("M17 13v1l2 3H5l2-3V9a5 5 0 0 1 5-5M10 20h4");
-// 蓝牙：核心 Bluetooth 的坐标；带修饰符的缩一档，右下角留给记号
-const bluetooth = path("m7 7 10 10-5 4.5v-19l5 4.5L7 17");
-const bluetoothSmall = path("m6.5 7 7 7-3.5 3.5V3.5l3.5 3.5-7 7");
+// 蓝牙：核心 Bluetooth（shapes.js）；带修饰符的缩一档（6 宽、13 高），右下角留给记号
+const bluetoothSmall = path("M7 7l6 6-3 3.5v-13L13 7l-6 6");
 // 信号梯：核心 Signal 的四格，没有的那格留一个短记号
 const sigBars = (n) => path([...Array(4)].map((_, i) => `M${4 + i * 5} 20v${i < n ? -[3, 6, 11, 16][i] : -1.5}`).join(""));
 // 沙漏：核心 Hourglass 的坐标，沙面是一条横线（上室越低 = 剩得越少）
@@ -101,7 +100,7 @@ export const NODES = {
   SpinnerBall: [path("M12 3.5a8.5 8.5 0 1 0 8.5 8.5"), circle(18, 6, 2)],
   Tabs: draw("M3.5 20.5V8.5h6.5v-4h10.5v16Z", "M10 8.5h10.5"),
   Vibrate: [rect(8.5, 4.5, 7, 15), path("M5.5 9.5v5M2.5 8v8M18.5 9.5v5M21.5 8v8")],
-  Voicemail: [circle(6.5, 12, 4), circle(17.5, 12, 4), path("M10.5 12h3")],
+  Voicemail: [circle(6.5, 11, 4), circle(17.5, 11, 4), path("M6.5 15h11")],
   WarningDiamond: draw("m12 2.5 9.5 9.5-9.5 9.5L2.5 12Z", "M12 8v5m0 3h.01"),
   WifiLow: wifi.slice(2),
   WifiMedium: wifi.slice(1),

@@ -41,7 +41,8 @@ export const thumb = (up) => up ? draw("M7 10v10.5H3.5V10Z", "M7 10 11 3.5h1.5V9
 export const phone = path("M5 3.5h4l2 5-2.5 1.5a11 11 0 0 0 5.5 5.5l1.5-2.5 5 2v4a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2Z");
 export const monitor = draw(rect(3, 4, 18, 12.5), "M12 16.5v4M8 20.5h8");
 export const mic = draw("M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0Z", "M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v3.5M8.5 20.5h7");
-export const wifi = draw("M2.5 9a13.5 13.5 0 0 1 19 0", "M5.5 12.5a9 9 0 0 1 13 0", "M8.5 16a4.5 4.5 0 0 1 7 0", "M12 19.5h.01");
+// Wi-Fi：三道同心的弧，圆心就是下面那个点（电波从点上发出去），间距 4、左右各 50°
+export const wifi = draw("M2.81 10.79A12 12 0 0 1 21.19 10.79", "M5.87 13.36A8 8 0 0 1 18.13 13.36", "M8.94 15.93A4 4 0 0 1 15.06 15.93", "M12 18.5h.01");
 export const fmt = (n) => String(Math.round(n * 100) / 100);
 // 齿轮：直边齿，8 个；数值在模块载入时算好
 export const gear = (() => {
@@ -159,3 +160,8 @@ export const digit9 = (d, k) => {
 // 标题的 H：照描边字母的 H（窄、高），右边放 DIGITS9 的数字，字底和 H 的底对齐
 export const headingH = "M3.5 3.5v17M11.5 3.5v17M3.5 12h8";
 export const headingDigit = (name) => shift(DIGITS9[name], 15.5, 11.5);
+
+// 蓝牙：符文窄一些（8 宽、16 高），两条交叉线和上下两个尖都是斜接的直角
+export const bluetooth = path("M8 8.5l8 7-4 4.5V4l4 4.5-8 7");
+// 温度计：方头的管子（4 宽），只有下面的玻璃泡是圆的；cx 是管子的中线
+export const thermo = (cx) => path(`M${fmt(cx - 2)} 14.5v-11h4v11a3.606 3.606 0 1 1-4 0Z`);

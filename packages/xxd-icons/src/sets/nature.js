@@ -1,5 +1,5 @@
 // 对标 Phosphor：nature + weather（自然、天气）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
-import { circle, draw, fmt, path, rect, smallStar } from "../shapes.js";
+import { circle, draw, fmt, path, rect, smallStar, thermo } from "../shapes.js";
 
 // 花瓣环：n 个花瓣围着 (cx, cy)，腰在半径 rw 上、每片花瓣是半径 rp 的一段大弧（往外鼓）。
 // 三叶草（4 片，没有花心）和花（5 片，有花心）共用这一个底子，不复制路径。
@@ -25,8 +25,8 @@ const fan = (deg, ri, ro, half) => {
 const cloudSmall = "M6.5 20.5a2.75 2.75 0 0 1-.75-5.25 5.25 5.25 0 0 1 10.125-1.5 3.5 3.5 0 0 1-.375 6.75Z";
 // 更小一号的云（0.6），挪到左上角，右下角留给彩虹
 const cloudTiny = "M4.5 12a2.25 2.25 0 0 1-.6-4.2 4.25 4.25 0 0 1 8.1-1.2 2.75 2.75 0 0 1-.5 5.4Z";
-// 温度计（照 nodes.js 的 Thermometer，挪到右边），冷和热在左边各加自己的记号
-const therm = "M14.5 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0Z";
+// 温度计（shapes.js 的 thermo，挪到右边），冷和热在左边各加自己的记号，代替核心 Thermometer 的刻度
+const therm = thermo(16.5);
 
 export const NODES = {
   Binoculars: [rect(3.5, 10, 6, 10.5), rect(14.5, 10, 6, 10.5), path("M9.5 14h5M5 10V7.5h3V10M16 10V7.5h3V10")],
@@ -56,7 +56,8 @@ export const NODES = {
   Radioactive: [path(`${fan(90, 4, 8.5, 30)}${fan(210, 4, 8.5, 30)}${fan(330, 4, 8.5, 30)}`), circle(12, 12, 2)],
   ShootingStar: [smallStar(16.5, 8, 0.45), path("M11 13 4 20M12.5 17.5 10 20M6.5 11.5 4 14")],
   // 弱光：和 Sun 一样八道光，只是又短又贴着日面（只剩四道斜的就是个 X）
-  SunDim: [circle(12, 12, 4), path("M12 4.5v1.5M18 12h1.5M12 18v1.5M4.5 12h1.5"), path("m16 8 1.5-1.5M16 16l1.5 1.5M8 16l-1.5 1.5M8 8 6.5 6.5")],
+  // 调暗：和核心 Sun 同一个小太阳，光线只剩一小截
+  SunDim: [circle(12, 12, 3.5), path("M12 4.5V6M12 18v1.5M4.5 12H6M18 12h1.5"), path("M6.7 6.7 7.76 7.76M17.3 6.7l-1.06 1.06M6.7 17.3l1.06-1.06M17.3 17.3l-1.06-1.06")],
   SunHorizon: draw("M2.5 18.5h19M7 21h10", "M7 18.5a5 5 0 0 1 10 0", "M12 7.5v3M6 10 8 12M18 10 16 12"),
   Tipi: draw("M4.5 20.5 12 4.5l7.5 16Z", "M10 8.5 14.5 2.5M14 8.5 9.5 2.5", "M10 20.5v-3.5h4v3.5"),
   Tree: draw("M12 15.5c-4.5 0-8-2.5-8-6 0-1.8 1-3.3 2.5-4.2C7.3 3.4 9.4 2.5 12 2.5s4.7.9 5.5 2.8C19 6.2 20 7.7 20 9.5c0 3.5-3.5 6-8 6Z", "M12 15.5v5M9.5 16 12 18.5l2.5-2.5"),
