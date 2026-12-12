@@ -19,8 +19,8 @@ export const NODES = {
   Boules: [circle(8, 15, 6), circle(17.5, 15.5, 4.5), circle(14.5, 7, 2.5)],
   BowlingBall: [disc, path("M9.5 9.5h.01M14.5 9.5h.01M12 13.5h.01")],
   BoxingGlove: draw("M7 20.5v-9a5 5 0 0 1 10 0v9Z", "M17 13.5h1.5a2.5 2.5 0 0 1 0 5H17", "M7 17.5h10"),
-  // 棋盘：田字格，对角的两格画斜线当深色格（不填充也看得出黑白相间）
-  Checkerboard: draw(frame, "M3.5 12h17M12 3.5v17", "M3.5 9 9 3.5M6.5 12 12 6.5M12 17.5l5.5-5.5M15 20.5l5.5-5.5"),
+  // 棋盘：田字格，对角的两格里各套一个小方块当深色格（不填充、不画斜线，16px 下也看得出黑白相间）
+  Checkerboard: draw(frame, "M3.5 12h17M12 3.5v17", rect(5.5, 5.5, 4.5, 4.5), rect(14, 14, 4.5, 4.5)),
   Club: [circle(12, 7.5, 3.5), circle(7.5, 13, 3.5), circle(16.5, 13, 3.5), suitStem],
   CourtBasketball: [rect(3, 5, 18, 14), circle(12, 12, 2.5), path("M12 5v14M3 8.5a3.5 3.5 0 0 1 0 7M21 8.5a3.5 3.5 0 0 0 0 7")],
   // 板球：球比球拍窄（板球真实的比例），放在拍子的右下

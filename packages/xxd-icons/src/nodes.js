@@ -1,7 +1,7 @@
 // 小小东图标：一种画法。24 单位网格；描边 1.5、圆头、斜接角（方角）；不填充。
 // 直线和方角，坐标落在半像素上；只有东西本身是圆的才画圆。
 // 最早画在会员站里（2026-09-26 定下的规则），现在本文件是唯一来源 —— 会员站和插件都从这里取。
-import { archiveBox, battery, bluetooth, book, bubble, cal, check, circle, clock, cloud, cloudHigh, corners, disc, draw, envelope, fileText, folder, folderBack, frame, gear, headingDigit, headingH, mic, modules, monitor, octagon, page, path, person, phone, photo, pin, plus, rect, roundBubble, shield, sliders, spark, speaker, star, thermo, thumb, trash, traySlot, userSmall, wifi, STAR_PATH } from "./shapes.js";
+import { archiveBox, battery, bluetooth, book, bubble, cal, check, circle, clock, cloud, cloudHigh, corners, cornersIn, cornersOut, disc, draw, envelope, fileText, folder, folderBack, frame, gear, headingDigit, headingH, mic, modules, monitor, octagon, page, path, person, phone, photo, pin, plus, rect, roundBubble, shield, sliders, spark, speaker, star, thermo, thumb, trash, traySlot, userSmall, wifi, STAR_PATH } from "./shapes.js";
 import { SET_NODES } from "./sets/index.js";
 
 export { STAR_PATH };
@@ -190,7 +190,8 @@ export const ICON_NODES = {
   Link: draw("M10 7H4v10h6M14 7h6v10h-6M8 12h8"),
   Unlink: draw("M8 7H3.5v10H8M16 7h4.5v10H16M10 9l4 6m0-6-4 6"),
   ListOrdered: draw("M4 4h1v6M3 10h4M3 15h4v2l-4 3h4M11 7h9M11 17h9"),
-  Maximize2: draw(rect(9.5, 9.5, 5, 5), "M14.5 9.5 20 4M15 4h5v5M9.5 14.5 4 20M4 15v5h5"),
+  // 两个斜箭头：ArrowsOut 的右上、左下两根
+  Maximize2: draw("M15 4h5v5M9 20H4v-5", "M20 4l-5 5M4 20l5-5"),
   Moon: draw("M19.5 15.5A8.5 8.5 0 0 1 8.5 4.5a8.5 8.5 0 1 0 11 11Z"),
   MoonStar: draw("M19.5 15.5A8.5 8.5 0 0 1 8.5 4.5a8.5 8.5 0 1 0 11 11Z", "M17 3v6m-3-3h6"),
   MousePointer2: draw("m4 3.5 16 9-7 1.5-3 6Z"),
@@ -251,12 +252,12 @@ export const ICON_NODES = {
   CornerDownRight: draw("M4 4v8h15", "m15 8 4 4-4 4"),
   CornerUpLeft: draw("M20 20v-8H5", "m9 8-4 4 4 4"),
   CornerUpRight: draw("M4 20v-8h15", "m15 8 4 4-4 4"),
-  // 移动：和 ArrowsOut 一样围着中间的小方块，四个箭头从方块的边往外
-  Move: draw(rect(9.5, 9.5, 5, 5), "M12 9.5V3M9 6l3-3 3 3M12 14.5V21m-3-3 3 3 3-3M9.5 12H3m3-3-3 3 3 3M14.5 12H21m-3 3 3-3-3-3"),
-  Maximize: draw("M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"),
-  // 退出全屏：四个直角收在中间（腿长 4.5，和 Maximize 贴着四角的直角一样长），尖朝外
-  Minimize: draw("M9.5 5v4.5H5M14.5 5v4.5H19M5 14.5h4.5V19M19 14.5h-4.5V19"),
-  Minimize2: draw(rect(9.5, 9.5, 5, 5), "m20.5 3.5-4 4M16.5 3.5v4h4M3.5 20.5l4-4M7.5 20.5v-4h-4"),
+  Move: draw("M12 3v18M3 12h18", "m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"),
+  Maximize: draw(cornersOut),
+  // 退出全屏：Maximize 四个直角的镜像
+  Minimize: draw(cornersIn),
+  // ArrowsIn 的右上、左下两根
+  Minimize2: draw("M20 9h-5V4M4 15h5v5", "M20 4l-5 5M4 20l5-5"),
   RotateCw: draw("M20 10a8.5 8.5 0 1 0-1 8M20 4v6h-6"),
   Repeat: draw("M4 11V7h15m-3-3 3 3-3 3", "M20 13v4H5m3 3-3-3 3-3"),
   LogIn: draw("M10.5 8V3.5h10v17h-10V16", "M3 12h12.5m-4-4 4 4-4 4"),
@@ -323,7 +324,7 @@ export const ICON_NODES = {
   CalendarDays: [...cal, path("M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01M7.5 17h.01M12 17h.01M16.5 17h.01")],
   CalendarClock: draw("M20.5 11V5h-17v15.5H11", "M3.5 10h17M8 3v4m8-4v4", circle(17, 17, 4), "M17 15.5V17l1 1"),
   // 状态与反馈
-  Loader: draw("M12 2.5V6M12 18v3.5M2.5 12H6M18 12h3.5M15 6.8l1.75-3.03M17.2 9l3.03-1.75M17.2 15l3.03 1.75M15 17.2l1.75 3.03M9 17.2l-1.75 3.03M6.8 15l-3.03 1.75M6.8 9 3.77 7.25M9 6.8 7.25 3.77"),
+  Loader: draw("M12 3v4M12 17v4M3 12h4M17 12h4M5.5 5.5l3 3M15.5 15.5l3 3M5.5 18.5l3-3M15.5 8.5l3-3"),
   BellOff: draw("M10 20h4", "M8.5 4.8A5 5 0 0 1 17 9v5l.5.8", "M7 9v5l-2 3h12", "m3 3 18 18"),
   BellDot: draw("M10 20h4", "M5 17h14l-2-3V9a5 5 0 0 0-7-4.6", "M7 9v5", circle(17.5, 5.5, 2.5)),
   LockOpen: draw(rect(5, 10, 14, 10.5), "M8 10V7a4 4 0 0 1 7.5-2"),
@@ -368,8 +369,7 @@ export const ICON_NODES = {
   SeparatorHorizontal: draw("M2.5 12h19", rect(5.5, 3.5, 13, 5), rect(5.5, 15.5, 13, 5)),
   Columns2: draw(rect(3.5, 4, 17, 16), "M12 4v16"),
   Rows2: draw(rect(4, 3.5, 16, 17), "M4 12h16"),
-  // 九宫格：九个分开的小方块（照 LayoutGrid），3 见方、间距 3.5
-  Grid3x3: [4, 10.5, 17].flatMap((y) => [4, 10.5, 17].map((x) => rect(x, y, 3, 3))),
+  Grid3x3: draw(frame, "M3.5 9h17M3.5 15h17M9 3.5v17M15 3.5v17"),
   // 文件与存储
   FileCode: draw(page, "m10 10-2 2.5 2 2.5m4-5 2 2.5-2 2.5"),
   FileImage: draw(page, circle(9.5, 8.5, 1.5), "m5 16 4-4 5.5 5.5M13 15.5l2-2 4 4"),

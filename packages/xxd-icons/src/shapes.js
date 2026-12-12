@@ -165,3 +165,8 @@ export const headingDigit = (name) => shift(DIGITS9[name], 15.5, 11.5);
 export const bluetooth = path("M8 8.5l8 7-4 4.5V4l4 4.5-8 7");
 // 温度计：方头的管子（4 宽），只有下面的玻璃泡是圆的；cx 是管子的中线
 export const thermo = (cx) => path(`M${fmt(cx - 2)} 14.5v-11h4v11a3.606 3.606 0 1 1-4 0Z`);
+// 全屏的四角：放大是贴着四角的直角（尖在 4、腿长 5），缩小是它的镜像（尖在 9、腿伸到 4）；
+// ArrowsOut / ArrowsIn 在这两个上加四根斜杆（4 到 9，两个共用，只是箭头在哪一头不同）
+export const cornersOut = "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5";
+export const cornersIn = "M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5";
+export const cornerShafts = "M4 4l5 5M20 4l-5 5M20 20l-5-5M4 20l5-5";

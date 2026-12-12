@@ -1,5 +1,5 @@
 // 对标 Phosphor：arrows（箭头）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
-import { disc, draw, fmt, frame, path, rect } from "../shapes.js";
+import { cornerShafts, cornersIn, cornersOut, disc, draw, fmt, frame, path, rect } from "../shapes.js";
 
 // —— 这一批的零件（shapes.js 里没有，照画法说明在本文件里画一份）——
 // 箭头都是「一根杆 + 一个头」。头的两条臂斜着往回，和核心的 ArrowLeft、Reply、ChevronDown 同一个样子：
@@ -75,13 +75,9 @@ const lineArrows = (k, out) => {
   return draw(poly(r([12, 3.5]), r([12, 20.5])),
     arrow(r(from), r(to), 4) + arrow(r([24 - from[0], 12]), r([24 - to[0], 12]), 4));
 };
-// 四个斜箭头围着中间一个小方块（被放大 / 缩小的那个东西）：朝外从方块的角出发到四角，朝里停在方块外面。
+// 四个斜箭头：箭头就是核心 Maximize / Minimize 的四个直角（shapes.js 的 cornersOut / cornersIn），加四根斜杆。
 // 核心 Maximize2 / Minimize2 是同一个画法只取右上、左下两个
-const box = rect(9.5, 9.5, 5, 5);
-const corners4 = (out) => draw(box, ...[0, 1, 2, 3].map((k) => {
-  const r = rot(k);
-  return out ? arrow(r([9.5, 9.5]), r([4, 4]), 3.5) : arrow(r([3.5, 3.5]), r([7.5, 7.5]), 3);
-}));
+const corners4 = (out) => draw(out ? cornersOut : cornersIn, cornerShafts);
 // 回收标志：一条边转 120° 复制三份
 const RECYCLE_SIDE = [[13.7, 6.4], [19.2, 15.8]];
 
