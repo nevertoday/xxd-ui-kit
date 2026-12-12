@@ -46,6 +46,7 @@ await build({ ...iife, outfile: join(dist, "icons-all.iife.js") });
 // 图标数据打成一个文件，xxd-ui sync 把它写进别的项目（iconNodesTargets）；源码分了好几个文件，不能原样复制
 await build({
   entryPoints: [join(root, "src/nodes.js")],
+  absWorkingDir: root, // 文件里的路径注释按包目录写，从哪里运行都一样（独立仓库的 CI 会比对）
   bundle: true,
   format: "esm",
   target: "es2020",

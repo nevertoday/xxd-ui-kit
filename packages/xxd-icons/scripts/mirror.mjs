@@ -1,5 +1,5 @@
 // 生成独立仓库 nevertoday/xxd-icons 的内容（ICON-PLAN / LICENSE-PLAN D204）：README 中英和配图、Phosphor 对照表、CI、
-// 演示站（site/ + scripts/site.mjs，那边推到 main 后由 pages.yml 发到 GitHub Pages）。源头在这里，那边是镜像：
+// 演示站的源码（site/ + scripts/site.mjs；网站 icons.xiaoxiaodong.ai 从这边部署，见 wrangler.jsonc）。源头在这里，那边是镜像：
 //   node packages/xxd-icons/scripts/mirror.mjs <独立仓库的目录>
 // 先构建，再把目标目录里除 .git 以外的东西全部换成这次生成的；提交、推送由维护者做。
 import { execFileSync } from "node:child_process";
@@ -25,7 +25,7 @@ const phosphor = JSON.parse(readFileSync(join(root, "data/phosphor-2.1.1.json"),
 
 const REPO = "nevertoday/xxd-icons";
 const SITE = "https://ui.xiaoxiaodong.ai";
-const DEMO = "https://nevertoday.github.io/xxd-icons/";
+const DEMO = "https://icons.xiaoxiaodong.ai/";
 const KIT = "https://github.com/nevertoday/xxd-ui-kit";
 const total = ICON_NAMES.length;
 const extra = new Set(Object.values(ICON_SETS).flat());
@@ -77,41 +77,6 @@ jobs:
       - run: npm run build && git diff --exit-code
 `,
 );
-// 演示站：main 上每次推送都用 scripts/site.mjs 生成 _site/，发到 GitHub Pages（仓库设置里 Pages 的来源选 GitHub Actions）
-writeFileSync(
-  join(target, ".github/workflows/pages.yml"),
-  `name: pages
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: true
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: \${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm run site
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-      - id: deployment
-        uses: actions/deploy-pages@v4
-`,
-);
-
 // 预览图：全部图标按分类排开，亮 / 暗两张（README 用 <picture> 跟随 GitHub 的主题）
 const ordered = [...new Set([...ICON_GROUPS.flatMap((g) => Object.keys(g.icons)), ...ICON_NAMES])].filter((n) => ICON_NODES[n]);
 function preview({ bg, ink }) {

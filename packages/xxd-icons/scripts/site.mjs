@@ -1,4 +1,4 @@
-// 演示站：生成 _site/（index.html 中文、en/index.html 英文，样式和脚本在 site/），独立仓库用 GitHub Pages 发布。
+// 演示站：生成 _site/（index.html 中文、en/index.html 英文，样式和脚本在 site/），部署到 icons.xiaoxiaodong.ai（Cloudflare，见 wrangler.jsonc）。
 //   node scripts/site.mjs            → _site/
 // 网格在构建时就画好（不靠脚本也看得到全部图标）；搜索、详情、复制在 site/app.js。
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -12,7 +12,7 @@ import { PHOSPHOR_BRANDS, PHOSPHOR_MAP } from "../src/phosphor-map.js";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "_site");
 const REPO = "https://github.com/nevertoday/xxd-icons";
-const SITE_URL = "https://nevertoday.github.io/xxd-icons/";
+const SITE_URL = "https://icons.xiaoxiaodong.ai/";
 const KIT = "https://github.com/nevertoday/xxd-ui-kit";
 const phosphor = JSON.parse(readFileSync(join(root, "data/phosphor-2.1.1.json"), "utf8")).icons;
 

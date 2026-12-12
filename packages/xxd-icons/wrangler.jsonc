@@ -1,0 +1,12 @@
+// 图标演示站部署到 Cloudflare（纯静态，Workers 静态资源）：https://icons.xiaoxiaodong.ai
+// 部署（在仓库根目录）：node packages/xxd-icons/scripts/site.mjs && pnpm --filter @xxd/site exec wrangler deploy -c ../xxd-icons/wrangler.jsonc
+{
+  "name": "xxd-icons",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./_site",
+  },
+  "routes": [{ "pattern": "icons.xiaoxiaodong.ai", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+}
