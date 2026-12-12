@@ -228,6 +228,12 @@ function page(lang) {
 <meta property="og:title" content="${esc(t.title)}">
 <meta property="og:description" content="${esc(t.desc)}">
 <meta property="og:url" content="${SITE_URL}${lang === "en" ? "en/" : ""}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="${SITE_URL}og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="${esc(t.title)}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="zh-CN" href="${SITE_URL}">
 <link rel="alternate" hreflang="en" href="${SITE_URL}en/">
 <link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
@@ -354,7 +360,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "en"), { recursive: true });
 writeFileSync(join(out, "index.html"), page("zh"));
 writeFileSync(join(out, "en/index.html"), page("en"));
-for (const f of ["style.css", "app.js"]) cpSync(join(root, "site", f), join(out, f));
+for (const f of ["style.css", "app.js", "og.png"]) cpSync(join(root, "site", f), join(out, f));
 writeFileSync(
   join(out, "favicon.svg"),
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="miter"><style>@media (prefers-color-scheme: dark){*{stroke:#f3f0ea}}</style>${inner("Shapes")}</svg>\n`,
