@@ -22,7 +22,7 @@ export const NODES = {
   CameraRotate: [cameraBody, path("M15.5 12a3.5 3.5 0 1 0-1 3.5"), path("M15.5 9.5v2.5h-2.5")],
   CameraOff: [cameraBody, lens, slash],
   CassetteTape: [rect(3.5, 5.5, 17, 13), circle(8.5, 13, 2), circle(15.5, 13, 2), path("M6.5 9h11M10.5 13h3")],
-  CaptionsOff: draw("M8 5h13v10M3 9v10h13", "M6.5 11.5h4M6.5 15h6", slash),
+  CaptionsOff: draw(rect(3, 5, 18, 14), "M6.5 13.5h11M8.5 16.5h7", slash),
   Ear: ear,
   EarOff: [...ear, slash],
   Eject: draw("m12 4.5 7.5 9.5h-15Z", "M4.5 18.5h15"),
