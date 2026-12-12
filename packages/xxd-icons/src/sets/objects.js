@@ -1,5 +1,5 @@
 // 对标 Phosphor：objects（物件）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
-import { circle, draw, frame, hexagon, page, path, rect, shield, slash, smallStar } from "../shapes.js";
+import { circle, draw, frame, page, path, rect, shield, slash, smallStar } from "../shapes.js";
 
 // 同一种东西共用底子：锁身和开着的锁梁（和核心图标 Lock / LockOpen 一样的坐标）
 const lockBody = rect(5, 10, 14, 10.5);
@@ -43,7 +43,8 @@ export const NODES = {
   Wall: [frame, path("M3.5 9.5h17M3.5 15h17"), path("M12 3.5v6M8 9.5V15M16 9.5V15M12 15v5.5")],
   // 工具与器材
   Toolbox: [rect(3.5, 11.5, 17, 8), path("M6 11.5V8h12v3.5"), path("M10 8V6h4v2")],
-  Nut: [hexagon, circle(12, 12, 3.5)],
+  // 螺母：平顶的六角（扳手卡的是上下两条平边），中间螺孔
+  Nut: [path("M7.5 4h9l4.5 8-4.5 8h-9L3 12Z"), circle(12, 12, 3.5)],
   FireExtinguisher: [rect(7.5, 9, 8, 11.5), path("M10 9V5.5h3.5V9"), path("M13.5 7h3v5.5"), path("M8.5 13h6")],
   Siren: draw("M5 18v-4h2a5 5 0 0 1 10 0h2v4Z", "M12 7V5M6 9.5 4.5 8M18 9.5 19.5 8"),
   // 旗与奖章

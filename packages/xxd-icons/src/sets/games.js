@@ -19,10 +19,12 @@ export const NODES = {
   Boules: [circle(8, 15, 6), circle(17.5, 15.5, 4.5), circle(14.5, 7, 2.5)],
   BowlingBall: [disc, path("M9.5 9.5h.01M14.5 9.5h.01M12 13.5h.01")],
   BoxingGlove: draw("M7 20.5v-9a5 5 0 0 1 10 0v9Z", "M17 13.5h1.5a2.5 2.5 0 0 1 0 5H17", "M7 17.5h10"),
-  Checkerboard: [frame, rect(3.5, 3.5, 8.5, 8.5), rect(12, 12, 8.5, 8.5)],
+  // 棋盘：田字格，对角的两格画斜线当深色格（不填充也看得出黑白相间）
+  Checkerboard: draw(frame, "M3.5 12h17M12 3.5v17", "M3.5 9 9 3.5M6.5 12 12 6.5M12 17.5l5.5-5.5M15 20.5l5.5-5.5"),
   Club: [circle(12, 7.5, 3.5), circle(7.5, 13, 3.5), circle(16.5, 13, 3.5), suitStem],
   CourtBasketball: [rect(3, 5, 18, 14), circle(12, 12, 2.5), path("M12 5v14M3 8.5a3.5 3.5 0 0 1 0 7M21 8.5a3.5 3.5 0 0 0 0 7")],
-  Cricket: [path("M10.6 5.6 13.4 8.4 6.9 14.9 4.1 12.1Z"), path("m12 7 4.5-4.5"), circle(17.5, 17.5, 3.5)],
+  // 板球：球比球拍窄（板球真实的比例），放在拍子的右下
+  Cricket: [path("M10.6 5.6 13.4 8.4 6.9 14.9 4.1 12.1Z"), path("m12 7 4.5-4.5"), circle(17, 17, 2.5)],
   CrownCross: draw("m3.5 9.5 4 4 4.5-6.5 4.5 6.5 4-4-1.5 10.5h-14Z", "M12 7V3.5M10.5 5h3"),
   CubeFocus: [corners, path("m7.5 9.5 4.5-2.5 4.5 2.5v5L12 17l-4.5-2.5Z"), path("m7.5 9.5 4.5 2.5 4.5-2.5M12 12v5")],
   DiceOne: die([12, 12]),
@@ -48,12 +50,14 @@ export const NODES = {
   PersonSnowboard: [circle(12, 5, 1.5), path("M12 6.5v5l-2.5 5m2.5-5 2.5 5"), path("m8 9.5 8-1.5"), path("M5 17.5h14l-1.5 2.5h-11Z")],
   PingPong: [circle(10, 9.5, 6), path("M8.5 15 7 20.5h3l1.5-5.5Z"), circle(18, 16, 2)],
   Pinwheel: draw("M12 9.5 12 3 17 5ZM12 9.5 18.5 9.5 16.5 14.5ZM12 9.5 12 16 7 14ZM12 9.5 5.5 9.5 7.5 4.5Z", "M12 16v5"),
-  PokerChip: [disc, circle(12, 12, 5), path("M12 3.5v3.5M12 17v3.5M3.5 12h3.5M17 12h3.5")],
+  // 筹码：中间一圈，边上六道刻痕
+  PokerChip: [disc, circle(12, 12, 4.5), path("M12 6V3.5M17.2 9l2.16-1.25M17.2 15l2.16 1.25M12 18v2.5M6.8 15l-2.16 1.25M6.8 9 4.64 7.75")],
   Racquet: [circle(10.5, 8.5, 6), path("M8 3.5v10M13 3.5v10M5 6.5h11M5 10.5h11"), path("M10.5 14.5v6M8.5 20.5h4")],
   Ranking: [rect(9, 7, 6, 13.5), rect(3, 11, 6, 9.5), rect(15, 13, 6, 7.5)],
   Scroll: [rect(4.5, 4.5, 15, 3), rect(4.5, 16.5, 15, 3), path("M6.5 7.5v9M17.5 7.5v9"), path("M9.5 10.5h5M9.5 13.5h5")],
   Skull: [path("M6.5 16.5V12a5.5 5.5 0 0 1 11 0v4.5Z"), circle(9.5, 11.5, 1.75), circle(14.5, 11.5, 1.75), path("M9.5 16.5v3h5v-3M12 16.5v3")],
-  SoccerBall: [disc, path("m12 8.5 3.5 2.5-1.5 4h-4l-1.5-4Z"), path("M12 8.5v-4M15.5 11l3.2-1.8M14 15l1.8 3.2M10 15l-1.8 3.2M8.5 11 5.3 9.2")],
+  // 足球：正对一块六边形的那一面，六条缝线通到边上
+  SoccerBall: [disc, path("M12 8.5l3 2v3l-3 2-3-2v-3Z"), path("M12 8.5v-5M15 10.5l4.6-2.3M15 13.5l4.6 2.3M12 15.5v5M9 13.5l-4.6 2.3M9 10.5 4.4 8.2")],
   Spade: [path("M12 3.5 5.5 11.5a4 4 0 0 0 6.5 3.5 4 4 0 0 0 6.5-3.5Z"), suitStem],
   Strategy: [path("M9 3.5v17M15 3.5v17M3.5 9h17M3.5 15h17"), path("m5 5 2.5 2.5m0-2.5L5 7.5"), circle(17.75, 17.75, 2)],
   Sword: draw("M12 2.5 14 7v8h-4V7Z", "M7 15.5h10", "M12 16v3.5M10 20.5h4"),

@@ -16,7 +16,8 @@ export const GROUP_OF = Object.fromEntries(ICON_GROUPS.flatMap((g) => Object.key
 /** 别名之外，故意画成一样的（同一个东西的两个常见名字，都是正式图标）。 */
 const SAME_ON_PURPOSE = [["Settings", "Settings2", "SlidersHorizontal"], ["Trash", "Trash2"], ["Puzzle", "Blocks"], ["User", "UserRound"], ["Clock", "Clock3"], ["Pen", "Pencil"]];
 /** 本来就有一块实心的（半边填满的对比度） */
-const HEAVY_ON_PURPOSE = new Set(["Contrast"]);
+// 本来就有一半是「深色」的：Contrast 的实心半圆、Checkerboard 画斜线的深色格（2026-12-12，每格已减到两道）
+const HEAVY_ON_PURPOSE = new Set(["Contrast", "Checkerboard"]);
 
 export async function measureIcons(browser, names = icons.ICON_NAMES) {
   const tab = await browser.newPage();

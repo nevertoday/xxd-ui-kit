@@ -21,7 +21,7 @@ export const check = path("m6 12 4 4 8-8");
 export const clock = [circle(12, 12, 8.5), path("M12 7v5l3.5 2")];
 export const book = draw("M12 5.5C9 3.5 6 3.5 3.5 4v15c3-.5 5.5-.5 8.5 1.5 3-2 5.5-2 8.5-1.5V4c-2.5-.5-5.5-.5-8.5 1.5Z", "M12 5.5v15");
 export const plus = path("M12 5v14M5 12h14");
-export const spark = path("m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z");
+export const spark = path("m12 3 1.75 7.25L21 12l-7.25 1.75L12 21l-1.75-7.25L3 12l7.25-1.75Z");
 export const star = path(STAR_PATH);
 export const trash = draw("M4 6.5h16M9 6.5V3.5h6v3", "M6 6.5v14h12v-14", "M10 10v7m4-7v7");
 export const fileText = draw(page, "M8.5 8.5h7M8.5 12h7M8.5 15.5H13");
@@ -129,7 +129,8 @@ export const slashBack = path("m21 3-18 18");
 export const crossAt = (x, y, k = 5) => path(`m${x} ${y} ${k} ${k}m0-${k}-${k} ${k}`);
 export const hexagon = path("m12 2.5 8.5 5v9l-8.5 5-8.5-5v-9Z");
 // 圆（水滴）气泡：尾巴在左下，变体在它上面加笔画
-export const roundBubble = path("M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z");
+// 圆的对话气泡：尾巴照方气泡 bubble 的画法，外沿是一条竖线（从圆的左下往下），里沿 45° 斜着回到圆上
+export const roundBubble = path("M4.5 16v4.5l2.01-2.01A8.5 8.5 0 1 0 4.5 16Z");
 // 听筒缩到左下角（phone 按 0.68 缩），右上 13–22 让给修饰符
 export const handset = path("M4.5 9.5H7l1.5 3.5-2 1a7.5 7.5 0 0 0 4 4l1-2 3.5 1.5V20a1.5 1.5 0 0 1-1.5 1.5A11.5 11.5 0 0 1 3 11a1.5 1.5 0 0 1 1.5-1.5Z");
 // 牌子里的数字：和 GLYPHS 同一套笔画，重画在 5 × 9 的格子里（圈的直径一半多一点；GLYPHS 是 6 高，
@@ -160,7 +161,6 @@ export const digit9 = (d, k) => {
 // 标题的 H：照描边字母的 H（窄、高），右边放 DIGITS9 的数字，字底和 H 的底对齐
 export const headingH = "M3.5 3.5v17M11.5 3.5v17M3.5 12h8";
 export const headingDigit = (name) => shift(DIGITS9[name], 15.5, 11.5);
-
 // 蓝牙：符文窄一些（8 宽、16 高），两条交叉线和上下两个尖都是斜接的直角
 export const bluetooth = path("M8 8.5l8 7-4 4.5V4l4 4.5-8 7");
 // 温度计：方头的管子（4 宽），只有下面的玻璃泡是圆的；cx 是管子的中线

@@ -5,7 +5,7 @@ import { archiveBox, briefcase, cal, circle, draw, fileType, folder, letteringGa
 const trolley = [path("M4 4.5h5M6.5 4.5v12h14v-2.5"), circle(10, 19, 2), circle(17.5, 19, 2)];
 
 export const NODES = {
-  Bookmarks: draw("M4.5 7h11v13.5l-5.5-3.5-5.5 3.5Z", "M8 7V3.5h11.5V18l-4-2.5"),
+  Bookmarks: draw("M4.5 7h10v13.5l-5-5-5 5Z", "M8 7V3.5h10.5V17l-4-4"),
   BookOpenUser: draw(circle(12, 5.5, 2.5), "M12 12C9 10 6 10 3.5 10.5V19c3-.5 5.5-.5 8.5 1.5 3-2 5.5-2 8.5-1.5v-8.5c-2.5-.5-5.5-.5-8.5 1.5Z", "M12 12v8.5"),
   ArchiveDown: [...archiveBox, path("M12 11v6.5m-3-3 3 3 3-3")],
   ArchiveUp: [...archiveBox, path("M12 17.5V11m-3 3 3-3 3 3")],
@@ -45,7 +45,8 @@ export const NODES = {
   FileCloud: draw(page, "M9.5 17a1.75 1.75 0 0 1-.5-3.5 3.25 3.25 0 0 1 5.5-1 2.25 2.25 0 0 1 .5 4.5Z"),
   FileDashed: draw("M8 3.5H5V8M5 11v2M5 16v4.5h3M11 20.5h2M16 20.5h3V16M19 13v-2", "M11 3.5h3.5L19 8M14.5 3.5V8H19"),
   FilmScript: draw(rect(5, 3.5, 14, 17), "M5 8h14", "m8.5 3.5 2 4.5m3-4.5 2 4.5", "M8.5 12.5h7M8.5 16.5h5"),
-  FloppyDiskBack: draw("M20 3.5H7l-3 3v14h16Z", rect(9, 3.5, 7, 5.5), circle(12, 14.5, 3)),
+  // 软盘背面：挡板上开一道读写窗，中间是转轴
+  FloppyDiskBack: draw("M20 3.5H7l-3 3v14h16Z", rect(8.5, 3.5, 7, 6), "M13 5v3", circle(12, 15, 3)),
   FolderDashed: draw("M3.5 8V4.5h6L12 7h1.5M3.5 11v2M3.5 16v3.5H8M11 19.5h2M16 19.5h4.5v-3M20.5 14v-2M20.5 9.5V7h-4"),
   FolderStar: draw(folder, smallStar(12, 13.5, 0.38)),
   FolderUser: draw(folder, circle(12, 11.5, 1.75), "M8.5 19.5a3.5 3.5 0 0 1 7 0"),

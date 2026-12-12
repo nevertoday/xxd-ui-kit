@@ -1,7 +1,7 @@
 // 小小东图标：一种画法。24 单位网格；描边 1.5、圆头、斜接角（方角）；不填充。
 // 直线和方角，坐标落在半像素上；只有东西本身是圆的才画圆。
 // 最早画在会员站里（2026-09-26 定下的规则），现在本文件是唯一来源 —— 会员站和插件都从这里取。
-import { archiveBox, battery, bluetooth, book, bubble, cal, check, circle, clock, cloud, cloudHigh, corners, disc, draw, envelope, fileText, folder, folderBack, frame, gear, headingDigit, headingH, mic, modules, monitor, octagon, page, path, person, phone, photo, pin, plus, rect, shield, sliders, spark, speaker, star, thermo, thumb, trash, traySlot, userSmall, wifi, STAR_PATH } from "./shapes.js";
+import { archiveBox, battery, bluetooth, book, bubble, cal, check, circle, clock, cloud, cloudHigh, corners, disc, draw, envelope, fileText, folder, folderBack, frame, gear, headingDigit, headingH, mic, modules, monitor, octagon, page, path, person, phone, photo, pin, plus, rect, roundBubble, shield, sliders, spark, speaker, star, thermo, thumb, trash, traySlot, userSmall, wifi, STAR_PATH } from "./shapes.js";
 import { SET_NODES } from "./sets/index.js";
 
 export { STAR_PATH };
@@ -18,7 +18,8 @@ export const ICON_ATTRIBUTES = Object.freeze({
 // destinations use the same silhouette as the compact rail.
 export const ICON_NODES = {
   House: draw("m4 10 8-6.5 8 6.5", "M6 8.5V20h4v-6h4v6h4V8.5"),
-  Bookmark: draw("M6 3.5h12v17l-6-4-6 4Z"),
+  // 书签：10 宽的一条，下面 45° 剪一个 5 深的口
+  Bookmark: draw("M7 3.5h10v17l-5-5-5 5Z"),
   Code: draw("m8 6-5 6 5 6", "m16 6 5 6-5 6", "m14 4-4 16"),
   Puzzle: modules,
   Blocks: modules,
@@ -83,7 +84,8 @@ export const ICON_NODES = {
   LogOut: draw("M13.5 8V3.5h-10v17h10V16", "M8.5 12H21m-4-4 4 4-4 4"),
   Send: draw("m3.5 4 17 8-17 8 3-8Z", "M6.5 12h14"),
   Share: draw("M12 15V3m-4 4 4-4 4 4", "M6 10H3.5v10.5h17V10H18"),
-  Share2: draw(circle(18, 5, 2.5), circle(6, 12, 2.5), circle(18, 19, 2.5), "m8.2 10.7 7.6-4.4m-7.6 7 7.6 4.4"),
+  // 分享：三个节点都贴着 3.5–20.5 的框（左边一个、右边上下各一个），连线从圆边到圆边
+  Share2: draw(circle(6, 12, 2.5), circle(18, 6, 2.5), circle(18, 18, 2.5), "M8.24 10.88 15.76 7.12M8.24 13.12l7.52 3.76"),
   Trash: trash,
   Trash2: trash,
   Delete: draw("m3 12 6-8h12v16H9Z", "m12 9 6 6m0-6-6 6"),
@@ -113,7 +115,7 @@ export const ICON_NODES = {
   MailCheck: draw("M20.5 12V5h-17v14H12", "m3.5 5 8.5 7 8.5-7", "m15 18 2.5 2.5L22 15"),
   MailSearch: draw("M20.5 10V5h-17v14H10", "m3.5 5 8.5 7 8.5-7", circle(16.5, 16.5, 3.5), "m19 19 3 3"),
   // 圆的气泡（名字是 Circle）；方的气泡是 MessageSquare
-  MessageCircle: draw("M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z"),
+  MessageCircle: [roundBubble],
   MessageSquare: [bubble],
   // Clapper then body: the rail animates those parts independently.
   Bell: draw("M10 20h4", "M5 17h14l-2-3V9a5 5 0 0 0-10 0v5Z"),
@@ -289,9 +291,9 @@ export const ICON_NODES = {
   Power: draw("M12 3v9", "M7 5.5a8 8 0 1 0 10 0"),
   ToggleLeft: [rect(2.5, 7, 19, 10), rect(5, 9.5, 5, 5)],
   ToggleRight: [rect(2.5, 7, 19, 10), rect(14, 9.5, 5, 5)],
-  BookmarkPlus: draw("M6 3.5h12v17l-6-4-6 4Z", "M12 7v6M9 10h6"),
-  BookmarkCheck: draw("M6 3.5h12v17l-6-4-6 4Z", "m9 10 2 2 4-4"),
-  BookmarkX: draw("M6 3.5h12v17l-6-4-6 4Z", "m9.5 7.5 5 5m0-5-5 5"),
+  BookmarkPlus: draw("M7 3.5h10v17l-5-5-5 5Z", "M12 6.5v6M9 9.5h6"),
+  BookmarkCheck: draw("M7 3.5h10v17l-5-5-5 5Z", "m9.5 9.5 2 2 3.5-3.5"),
+  BookmarkX: draw("M7 3.5h10v17l-5-5-5 5Z", "m10 7.5 4 4m0-4-4 4"),
   ThumbsUp: thumb(true),
   ThumbsDown: thumb(false),
   Flag: draw("M5 21V4", "M5 4h13l-3 4.5 3 4.5H5"),
@@ -308,7 +310,8 @@ export const ICON_NODES = {
   Hammer: draw("m12.5 4.5 7 7-3 3-7-7Z", "m13 11-9 9"),
   Cog: [gear, circle(12, 12, 3)],
   Magnet: draw("M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4Z", "M5 8h4m6 0h4"),
-  Anchor: draw(circle(12, 5, 2), "M12 7v13.5", "M4 13a8 8 0 0 0 16 0", "M8.5 10.5h7"),
+  // 锚：两臂的弧小一些，末端的锚爪朝上翘
+  Anchor: draw(circle(12, 4.5, 2), "M12 6.5v14", "M8 9.5h8", "M5.5 14a6.5 6.5 0 0 0 13 0", "M4 15.5 5.5 14 7 15.5M17 15.5l1.5-1.5 1.5 1.5"),
   Infinity: draw("M6.5 8.5a3.5 3.5 0 1 0 0 7c2 0 3.5-1.5 5.5-3.5s3.5-3.5 5.5-3.5a3.5 3.5 0 1 1 0 7c-2 0-3.5-1.5-5.5-3.5S8.5 8.5 6.5 8.5Z"),
   Hourglass: draw("M6 3.5h12M6 20.5h12", "M7.5 3.5v3l4.5 5.5-4.5 5.5v3M16.5 3.5v3L12 12l4.5 5.5v3"),
   Timer: draw(circle(12, 13.5, 7.5), "M10 2.5h4M12 13.5V9.5M18 7.5l1.5-1.5"),
@@ -332,7 +335,8 @@ export const ICON_NODES = {
   BadgePercent: draw(octagon, "m9 15 6-6M9.5 9.5h.01M14.5 14.5h.01"),
   Fingerprint: draw("M12 11v3c0 3-1 5-2 6.5", "M8 9a4 4 0 0 1 8 0v4c0 2-.5 4-1.5 6", "M5 12V9a7 7 0 0 1 12-5", "M19 9v4c0 1.5-.2 3-.5 4"),
   Scan: [corners],
-  ScanLine: draw(corners, "M7 12h10"),
+  // 扫描线横穿四角，伸到框外（像扫过去的那道光）
+  ScanLine: draw(corners, "M2.5 12h19"),
   ScanFace: draw(corners, "M9 9.5h.01M15 9.5h.01", "M9 15q3 2.5 6 0"),
   Focus: draw(corners, circle(12, 12, 4.5)),
   QrCode: draw(rect(3.5, 3.5, 6, 6), rect(14.5, 3.5, 6, 6), rect(3.5, 14.5, 6, 6), "M14.5 14.5h2.5v2.5M20.5 14.5v.01M14.5 20.5h6v-3M6.5 6.5h.01M17.5 6.5h.01M6.5 17.5h.01"),
@@ -409,7 +413,8 @@ export const ICON_NODES = {
   PhoneCall: draw(phone, "M14.5 3.5a6 6 0 0 1 6 6M14.5 7a2.5 2.5 0 0 1 2.5 2.5"),
   Video: draw(rect(2.5, 7.5, 13, 9), "M15.5 10l6-2.5v9l-6-2.5", "M5.5 10.5h.01"),
   VideoOff: draw("M9.5 7.5h6V10l6-2.5v9l-6-2.5", "M13.5 16.5h-11v-9h3", "M5.5 10.5h.01", "m3 3 18 18"),
-  Headphones: draw("M3.5 18v-6a8.5 8.5 0 0 1 17 0v6", rect(3.5, 14, 4, 6.5), rect(16.5, 14, 4, 6.5)),
+  // 耳机：照 Headset 的头梁（接在耳罩顶上），耳罩 4 × 6.5
+  Headphones: draw("M5 14v-2a7 7 0 0 1 14 0v2", rect(3.5, 14, 4, 6.5), rect(16.5, 14, 4, 6.5)),
   Mic: mic,
   MicOff: [...mic, path("m3 3 18 18")],
   MailOpen: draw("M3.5 9.5v11h17v-11L12 3.5Z", "m3.5 9.5 8.5 6 8.5-6"),
@@ -433,7 +438,8 @@ export const ICON_NODES = {
   Volume: [speaker],
   Volume1: draw(speaker, "M16 8a6 6 0 0 1 0 8"),
   VolumeX: draw(speaker, "m16 9.5 5 5m0-5-5 5"),
-  Music: draw("M9 18V5l11-2v13", circle(6.5, 18, 2.5), circle(17.5, 16, 2.5)),
+  // 音乐：两个十六分音符，符杠是水平的两道，符头一样高
+  Music: draw(circle(6, 18, 2.5), circle(17, 18, 2.5), "M8.5 18V4h11v14", "M8.5 7.5h11"),
   ListMusic: draw("M3.5 6h11M3.5 11h11M3.5 16h6", "M18 16V5l3.5-1", circle(16, 16, 2)),
   Film: draw(rect(4.5, 3.5, 15, 17), "M8 3.5v17M16 3.5v17M8 12h8", "M6.25 6.5h.01M6.25 10h.01M6.25 14h.01M6.25 17.5h.01M17.75 6.5h.01M17.75 10h.01M17.75 14h.01M17.75 17.5h.01"),
   Clapperboard: draw(rect(3.5, 9, 17, 11.5), "m3 5.5 16.5-2.5.5 3.5L3.5 9Z", "m8 4.8 2 3.5M13 4l2 3.5"),
