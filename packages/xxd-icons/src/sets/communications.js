@@ -21,7 +21,7 @@ export const NODES = {
   MessageCircleOff: draw(roundBubble, slash),
   // 两个圆气泡：后面那个在左上角画全，前面那个只画露出来的一段（尾巴朝右下）
   MessagesCircle: draw("M9 3.5a5.5 5.5 0 0 0-4.8 8.2L3.5 15l3-.7A5.5 5.5 0 1 0 9 3.5Z", "M14.5 9.5A5.5 5.5 0 0 1 19.8 17.7L20.5 20.5 17.7 19.8A5.5 5.5 0 0 1 9.5 14.5"),
-  HashStraight: draw("M4 9h16M4 15h16M9.5 3.5v17M14.5 3.5v17"),
+  HashStraight: draw("M4.5 7.5h15M4.5 16.5h15M8.5 3.5v17M15.5 3.5v17"),
   HeartCrack: draw(heart, "m12 6.5-2 3.5 3 1.5-2 4"),
   // 半颗：整颗心从中间分开（只画左半片会看成一片叶子）
   HeartHalf: draw(heart, "M12 6.5v13.5"),

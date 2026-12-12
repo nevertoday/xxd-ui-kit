@@ -1,5 +1,5 @@
 // 对标 Phosphor：design 后一半（设计）。ICON-PLAN P4。画法见 docs/maintainers/ICON-DRAWING.md，格式照 office.js。
-import { GLYPHS, circle, disc, draw, frame, octagon, path, rect, shift } from "../shapes.js";
+import { GLYPHS, circle, disc, draw, frame, headingDigit, headingH, octagon, path, rect, shift } from "../shapes.js";
 
 // 这一批的共用零件（shapes.js 没有的，照原样在这里画一份；几批同时在画，不改 shapes.js）
 // 虚线的框和圆：照核心 CircleDashed，用 stroke-dasharray（SquareDashed 那种手工断开的写法画不了三角形和小方块）
@@ -8,8 +8,6 @@ const dashCircle = (cx, cy, r, dash = "3.5 3") => ["circle", { cx, cy, r, "strok
 const dashPath = (d, dash = "2.5 2") => path(d, { "stroke-dasharray": dash });
 // 选区里叠起来的两张纸：后面那张只露出两条边（照核心 Copy），谁是虚线谁就是选中的那一层
 const backCard = "M15.5 3.5h-12v12";
-// 标题的 H：核心 Heading1–3 的两竖一横，数字画在右边 15–21.5
-const headingH = "M4 5v14M12 5v14M4 12h8";
 // 布尔运算：左右两个一样大的圆（圆心 9 / 15，r 6），交点在 x 12、y 6.8 和 17.2
 // 合并 = 外圈一笔画完，中间那条缝画虚线；相减 = 剩下的月牙是实线，被减掉的那个圆画虚线
 const uniteOutline = "M12 6.8a6 6 0 1 0 0 10.4 6 6 0 1 0 0-10.4Z";
@@ -58,11 +56,12 @@ export const NODES = {
   // 色卡：前面一张卡上三个色点，后面还压着一张（照核心 Copy 的叠法）
   Swatches: draw(rect(7.5, 7.5, 13, 13), "M16.5 4.5H4.5v12", "M10.5 14h.01M14 14h.01M17.5 14h.01"),
   Vignette: draw(frame, "M4 12a8 5.5 0 1 0 16 0 8 5.5 0 1 0-16 0"),
-  TextAUnderline: draw("m5 16.5 7-13 7 13", "M8 12h8", "M5 20.5h14"),
+  // A 的斜度照 CaseSensitive（2.5 : 1），横在离底 3 的地方
+  TextAUnderline: draw("M6.8 16.5 12 3.5l5.2 13", "M8 13.5h8", "M5 20.5h14"),
   TextColumns: draw("M3.5 7h7M3.5 12h7M3.5 17h5", "M13.5 7h7M13.5 12h7M13.5 17h5"),
-  Heading4: draw(headingH, "M19.5 9.5 15 16h6M19.5 9.5v9"),
-  Heading5: draw(headingH, "M20.5 9.5h-5v3.5h2.5a2.75 2.75 0 0 1 0 5.5h-2.5"),
-  Heading6: draw(headingH, "M20.5 9.5A6.5 6.5 0 0 0 15.5 15.5a3 3 0 1 0 6 0 3 3 0 1 0-6 0"),
+  Heading4: draw(headingH, headingDigit("Four")),
+  Heading5: draw(headingH, headingDigit("Five")),
+  Heading6: draw(headingH, headingDigit("Six")),
   TextSubscript: draw("m4 6.5 8.5 9M12.5 6.5 4 15.5", shift(GLYPHS["2"][1], 15.5, 13.5)),
   TextSuperscript: draw("m4 8.5 8.5 9M12.5 8.5 4 17.5", shift(GLYPHS["2"][1], 15.5, 4.5)),
 };

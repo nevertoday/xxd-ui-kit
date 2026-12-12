@@ -154,3 +154,8 @@ export const digit9 = (d, k) => {
     return fmt(Number(t) * k + (isY ? 12 - 4.5 * k : 12 - 2.5 * k));
   }));
 };
+
+// 2026-12-12 重画成自己的画法时收进来的零件（nodes.js 和各批共用）
+// 标题的 H：照描边字母的 H（窄、高），右边放 DIGITS9 的数字，字底和 H 的底对齐
+export const headingH = "M3.5 3.5v17M11.5 3.5v17M3.5 12h8";
+export const headingDigit = (name) => shift(DIGITS9[name], 15.5, 11.5);

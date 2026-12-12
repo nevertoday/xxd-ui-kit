@@ -22,7 +22,8 @@ export const NODES = {
   ComputerTower: [rect(6.5, 3, 11, 18), path("M10 6.5h4M10 9h4"), path("M12 12.5h.01")],
   DesktopTower: [rect(2.5, 5, 12, 9), path("M8.5 14v3.5M5.5 17.5h6"), rect(16.5, 5, 5, 14), path("M18 8h2M18 10h2")],
   MathFunction: [rect(7, 7, 10, 10), path("M2.5 12H6M4 10l2 2-2 2"), path("M18 12h3.5M19.5 10l2 2-2 2")],
-  GitDiff: draw("M12 3.5v17", "M4 12h6M7 9v6", "M14 12h6"),
+  // 差异：加号在左上、减号在右下，中间一道斜线（+/−）
+  GitDiff: draw("M4.5 8h5M7 5.5v5", "M14.5 16h5", "m15 4.5-6 15"),
   GraphicsCard: [rect(2.5, 5.5, 19, 11), circle(15.5, 11, 3.5), path("M5.5 8.5v5M8 8.5v5M10.5 8.5v5"), path("M7 16.5v3M15 16.5v3")],
   HeadCircuit: draw("M9.5 20.5V18a6.5 6.5 0 1 1 5 0v2.5", "M12 16.5V9M12 12h2.5M12 14H9.5"),
   MathOperations: draw("M3.5 7.5h7M7 4v7", "M13.5 7.5h7", "m3.5 13 7 7m0-7-7 7", "M13.5 16.5h7M17 13.5h.01M17 19.5h.01"),
