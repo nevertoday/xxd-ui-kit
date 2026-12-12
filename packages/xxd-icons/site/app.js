@@ -228,7 +228,7 @@
     current = name;
     render();
     syncURL();
-    if (!quiet) play(steps.filter((s) => s !== "fly" || canFly(from)), { from, delay, fresh: true });
+    if (!quiet) play({ from, delay, fresh: true });
   }
   function openSheet() {
     panel.setAttribute("data-open", "");
@@ -242,12 +242,10 @@
   }
   $("p-close").addEventListener("click", closePanel);
 
-  // ── 选中时的动效。三种做法先都留着比一比（?motion=a|b|c），定了以后只留一种：
-  //    a 格子里的图标飞到大图上；b 不飞，浅色的线自己画出来，再描中心线；c 飞过去，落下后描中心线
-  //    描线（stroke-dashoffset）是「只动 opacity / transform」的唯一例外：它在讲这个图标是一笔一笔怎么走的，只画一次
-  const STEPS = { a: ["fly"], b: ["draw", "trace"], c: ["fly", "trace"] };
-  const steps = STEPS[new URLSearchParams(location.search).get("motion")] ?? STEPS.c;
-  const replay = steps.includes("draw") ? ["draw", "trace"] : ["trace"];
+  // ── 选中时的动效：格子里的图标飞到大图上（220ms），落下后描一遍中心线（360ms），看出它是一笔怎么走的。
+  //    描线（stroke-dashoffset）是「只动 opacity / transform」的唯一例外：它在讲画法，只画一次，减少动效时不画
+  const FLY_MS = 220;
+  const TRACE_MS = 360;
   const EXPO = "cubic-bezier(0.16, 1, 0.3, 1)";
   const PEN = "cubic-bezier(0.65, 0, 0.35, 1)";
   let playing = [];
@@ -263,52 +261,44 @@
     const y = (r.top + r.bottom) / 2;
     return y > Math.max(0, p.top) && y < Math.min(innerHeight, p.bottom);
   }
-  // 一条线从头画到尾：虚线只有一段，长度等于整条线，把它从后面推出来。本来就是虚线的不描。
+  function fly(from) {
+    const a = from.querySelector("svg").getBoundingClientRect();
+    const to = spec.getBoundingClientRect();
+    const ghost = document.createElementNS(NS, "svg");
+    ghost.setAttribute("viewBox", "0 0 24 24");
+    ghost.setAttribute("class", "ghost");
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.innerHTML = shapes.get(current);
+    Object.assign(ghost.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` });
+    document.body.append(ghost);
+    const away = `translate(${a.left - to.left}px, ${a.top - to.top}px) scale(${a.width / to.width})`;
+    run(ghost, [{ transform: away }, { transform: "none" }], { duration: FLY_MS, easing: EXPO, fill: "backwards" });
+    const gone = () => ghost.remove();
+    run(ghost, [{ opacity: 1 }, { opacity: 0 }], { duration: 140, delay: FLY_MS, fill: "both" }).finished.then(gone, gone);
+    for (const el of [spec, path, annotEl]) run(el, [{ opacity: 0 }, { opacity: 0 }], { duration: FLY_MS });
+  }
+  // 中心线从头描到尾：虚线只有一段，长度等于整条线，把它从后面推出来。本来就是虚线的不描。
   // 中心线是 non-scaling-stroke，虚线长度按屏幕上的像素算，所以要乘上放大的倍数；Chrome 量圆的长度是近似的，多留 5%
-  function drawLines(svg, at, ms) {
-    const unit = svg === path ? svg.clientWidth / 24 : 1;
-    for (const el of svg.children) {
+  function trace(at) {
+    const unit = path.clientWidth / 24;
+    for (const el of path.children) {
       if (el.hasAttribute("stroke-dasharray")) continue;
       const len = el.getTotalLength() * unit * 1.05 + 2;
-      run(el, [{ strokeDasharray: `${len} ${len}`, strokeDashoffset: len }, { strokeDasharray: `${len} ${len}`, strokeDashoffset: 0 }], { duration: ms, delay: at, easing: PEN, fill: "backwards" });
+      run(el, [{ strokeDasharray: `${len} ${len}`, strokeDashoffset: len }, { strokeDasharray: `${len} ${len}`, strokeDashoffset: 0 }], { duration: TRACE_MS, delay: at, easing: PEN, fill: "backwards" });
     }
   }
-  const STEP = {
-    fly: {
-      ms: 220,
-      start(at, ms, from) {
-        const a = from.querySelector("svg").getBoundingClientRect();
-        const to = spec.getBoundingClientRect();
-        const ghost = document.createElementNS(NS, "svg");
-        ghost.setAttribute("viewBox", "0 0 24 24");
-        ghost.setAttribute("class", "ghost");
-        ghost.setAttribute("aria-hidden", "true");
-        ghost.innerHTML = shapes.get(current);
-        Object.assign(ghost.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` });
-        document.body.append(ghost);
-        const away = `translate(${a.left - to.left}px, ${a.top - to.top}px) scale(${a.width / to.width})`;
-        run(ghost, [{ transform: away }, { transform: "none" }], { duration: ms, delay: at, easing: EXPO, fill: "backwards" });
-        const gone = () => ghost.remove();
-        run(ghost, [{ opacity: 1 }, { opacity: 0 }], { duration: 140, delay: at + ms, fill: "both" }).finished.then(gone, gone);
-        for (const el of [spec, path, annotEl]) run(el, [{ opacity: 0 }, { opacity: 0 }], { duration: at + ms });
-      },
-    },
-    draw: { ms: 320, start: (at, ms) => drawLines(spec, at, ms) },
-    trace: { ms: 360, start: (at, ms) => drawLines(path, at, ms) },
-  };
-  // fresh：换了图标，名字和分类原地淡入；只是重放描线时不用
-  function play(names, { from = null, delay = 0, fresh = false } = {}) {
+  // fresh：换了图标，名字和分类原地淡入；from：从哪个格子飞过来（键盘挑选、窄屏不飞）；只是重放描线时两样都不给
+  function play({ from = null, delay = 0, fresh = false } = {}) {
     for (const a of playing) a.cancel();
     playing = [];
     if (still.matches) return;
     if (fresh) for (const el of [$("p-name"), $("p-meta")]) run(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 140 });
-    let at = delay;
-    for (const s of names) {
-      STEP[s].start(at, STEP[s].ms, from);
-      at += STEP[s].ms;
-    }
+    if (canFly(from)) {
+      fly(from);
+      trace(FLY_MS);
+    } else trace(delay);
   }
-  stage.addEventListener("click", () => play(replay));
+  stage.addEventListener("click", () => play());
   if (still.matches) stage.removeAttribute("title");
 
   // ── 画法标注：网格、安全区、线宽、圆头、方角。悬停 / 键盘聚焦时先看一眼，点了就一直开着（同时只开一个）
