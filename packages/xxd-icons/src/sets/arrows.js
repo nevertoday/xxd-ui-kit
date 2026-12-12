@@ -27,7 +27,6 @@ const dir = (a, b) => unit([b[0] - a[0], b[1] - a[1]]);
 const poly = (...pts) => `M${pts.map(P).join("L")}`;
 const shut = (...pts) => `${poly(...pts)}Z`;
 const arcTo = (b, r, sweep) => `A${fmt(r)} ${fmt(r)} 0 0 ${sweep} ${P(b)}`;
-const sweepOf = (u, v) => (u[0] * v[1] - u[1] * v[0] > 0 ? 1 : 0);
 // 头：尖在 p、指向 v（单位向量），k 是两条臂的投影长
 const head = (p, v, k = 5) => poly(mv(mv(p, v, -k), turn(v), k), p, mv(mv(p, v, -k), turn(v), -k));
 const arrow = (a, b, k = 5) => poly(a, b) + head(b, dir(a, b), k);
@@ -37,18 +36,20 @@ const UP = [0, -1], DOWN = [0, 1], LEFT = [-1, 0], RIGHT = [1, 0];
 const R2 = Math.SQRT1_2;
 const UPLEFT = [-R2, -R2], UPRIGHT = [R2, -R2], DOWNLEFT = [-R2, R2], DOWNRIGHT = [R2, R2];
 
-// 弯折箭头（照核心 Reply / Forward）：沿 u 走一小段，半径 6 的四分之一圆转向 v，再走长的一段收头
-const bend = (c, u, v, long = 10, tail = 1, r = 6) => {
-  const a = mv(c, u, -r), b = mv(c, v, r), p = mv(b, v, long);
-  return [poly(mv(a, u, -tail), a) + arcTo(b, r, sweepOf(u, v)) + `L${P(p)}`, p];
+// 弯折箭头（照核心 Reply / Forward）：沿 u 走一段，45° 切一个 4 的斜角转向 v，再走长的一段收头。
+// 起点和终点还在原来半径 6 的圆角弯折的位置上
+const bend = (c, u, v, long = 10, tail = 1, r = 6, s = 4) => {
+  const a = mv(c, u, -s), b = mv(c, v, s), p = mv(b, v, long + r - s);
+  return [poly(mv(a, u, -(tail + r - s)), a, b, p), p];
 };
 const bendArrow = (c, u, v) => { const [d, p] = bend(c, u, v); return draw(d, head(p, v)); };
 // 直角肘形箭头（照核心 CornerDownLeft）：先走短的一段，方角转弯，再走长的一段
 const elbow = (t, c, p) => draw(poly(t, c, p), head(p, dir(c, p), 4));
-// U 形箭头（照核心 Undo / Redo）：走一小段，半径 5 的半圆往 w 边折回，再反向走长的一段收头
-const uturn = (t, u, w, long = 11, tail = 3, r = 5) => {
-  const a = mv(t, u, tail), b = mv(a, w, 2 * r), p = mv(b, u, -long);
-  return draw(poly(t, a) + arcTo(b, r, sweepOf(u, w)) + `L${P(p)}`, head(p, mv([0, 0], u, -1)));
+// U 形箭头（照核心 Undo / Redo）：走一段，两个 45° 的斜角（3.5）往 w 边折回，再反向走长的一段收头。
+// 起点和终点还在原来半径 5 的半圆的位置上，折回的那一侧和半圆一样宽
+const uturn = (t, u, w, long = 11, tail = 3, r = 5, s = 3.5) => {
+  const a = mv(t, u, tail + r - s), c1 = mv(mv(a, u, s), w, s), c2 = mv(c1, w, 2 * r - 2 * s), b = mv(a, w, 2 * r), p = mv(b, u, -(long + r - s));
+  return draw(poly(t, a, c1, c2, b, p), head(p, mv([0, 0], u, -1)));
 };
 // 圈里 / 框里的小箭头：缩到 10 宽，尖和尾对中心对称
 const inside = (v) => arrow(mv([12, 12], v, -4.25), mv([12, 12], v, 4.25), 3.5);
@@ -67,17 +68,19 @@ const diagLine = (k) => {
   const r = rot(k), p = r([8.5, 8.5]);
   return draw(poly(r([19.5, 19.5]), p) + head(p, turns(UPLEFT, k), 3.9), poly(r([3.5, 9.5]), r([9.5, 3.5])));
 };
-// 中线和两个箭头（对齐到中线 / 从中线分开）
+// 中线和两个箭头（对齐到中线 / 从中线分开）：箭头长、头大，朝里时尖离中线只差 2
 const lineArrows = (k, out) => {
   const r = rot(k);
-  const from = out ? [9.5, 12] : [3, 12], to = out ? [3, 12] : [9.5, 12];   // 朝外是从中线往外，朝里反过来
+  const from = out ? [10, 12] : [2.5, 12], to = out ? [2.5, 12] : [10, 12];   // 朝外是从中线往外，朝里反过来
   return draw(poly(r([12, 3.5]), r([12, 20.5])),
-    arrow(r(from), r(to), 3) + arrow(r([24 - from[0], 12]), r([24 - to[0], 12]), 3));
+    arrow(r(from), r(to), 4) + arrow(r([24 - from[0], 12]), r([24 - to[0], 12]), 4));
 };
-// 四个斜箭头，朝里或朝外（收起 / 展开）
-const corners4 = (out) => draw(...[0, 1, 2, 3].map((k) => {
-  const r = rot(k), a = r(out ? [9, 9] : [3.5, 3.5]), b = r(out ? [3.5, 3.5] : [9, 9]);
-  return arrow(a, b, 3);
+// 四个斜箭头围着中间一个小方块（被放大 / 缩小的那个东西）：朝外从方块的角出发到四角，朝里停在方块外面。
+// 核心 Maximize2 / Minimize2 是同一个画法只取右上、左下两个
+const box = rect(9.5, 9.5, 5, 5);
+const corners4 = (out) => draw(box, ...[0, 1, 2, 3].map((k) => {
+  const r = rot(k);
+  return out ? arrow(r([9.5, 9.5]), r([4, 4]), 3.5) : arrow(r([3.5, 3.5]), r([7.5, 7.5]), 3);
 }));
 // 回收标志：一条边转 120° 复制三份
 const RECYCLE_SIDE = [[13.7, 6.4], [19.2, 15.8]];
