@@ -26,9 +26,3 @@ data/phosphor-2.1.1.json lists the names, categories and tags of Phosphor Icons
 2.1.1 (https://phosphoricons.com), used only as a checklist and a lookup table.
 None of Phosphor's drawings are included or traced. Phosphor's MIT license is in
 data/PHOSPHOR-LICENSE.
-
-Some icons, mostly among the earliest ones (for example Command, Pilcrow,
-Heading, Italic, Hash, Bluetooth, Type, Thermometer, Reply, Forward), follow the
-geometry of Lucide icons (https://lucide.dev), redrawn to these rules. Lucide is
-ISC-licensed, and part of it comes from Feather (MIT). Their notices are in
-LICENSE-LUCIDE and apply to those icons.

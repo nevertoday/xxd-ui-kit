@@ -43,7 +43,6 @@ for (const dir of ["src", "test", "data", "dist", "site"]) cpSync(join(root, dir
 mkdirSync(join(target, "scripts"));
 for (const f of ["build.mjs", "generate.mjs", "coverage.mjs", "site.mjs"]) cpSync(join(root, "scripts", f), join(target, "scripts", f));
 cpSync(join(root, "LICENSE"), join(target, "LICENSE"));
-cpSync(join(root, "LICENSE-LUCIDE"), join(target, "LICENSE-LUCIDE"));
 
 // package.json：同一个包，指向独立仓库；catalog: 换成具体版本（那边不是 pnpm 工作区）
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
@@ -287,7 +286,7 @@ ${picture("preview", `全部 ${total} 个图标`)}
 
 ## 许可
 
-[MIT](LICENSE)。一部分图标（多是最早画的那批，比如 \`Command\`、\`Pilcrow\`、\`Heading\`、\`Bluetooth\`）沿用了 [Lucide](https://lucide.dev) 的几何形状，再按这里的规矩重画；Lucide 是 ISC 许可，其中一部分来自 Feather（MIT），它们的声明在 [LICENSE-LUCIDE](LICENSE-LUCIDE)，对这些图标同样适用。\`data/phosphor-2.1.1.json\` 里是 Phosphor Icons 2.1.1 的名字、分类和标签，只拿来当清单和对照表，没有用它的图形；它的 MIT 声明在 [data/PHOSPHOR-LICENSE](data/PHOSPHOR-LICENSE)。
+[MIT](LICENSE)。\`data/phosphor-2.1.1.json\` 里是 Phosphor Icons 2.1.1 的名字、分类和标签，只拿来当清单和对照表，没有用它的图形；它的 MIT 声明在 [data/PHOSPHOR-LICENSE](data/PHOSPHOR-LICENSE)。
 `,
 );
 
@@ -399,7 +398,7 @@ Issues and PRs are welcome here; changes are ported back to xxd-ui-kit and synce
 
 ## License
 
-[MIT](LICENSE). Some icons, mostly early ones (\`Command\`, \`Pilcrow\`, \`Heading\`, \`Bluetooth\`…), follow the geometry of [Lucide](https://lucide.dev) icons, redrawn to these rules; Lucide is ISC-licensed, partly derived from Feather (MIT), and their notices in [LICENSE-LUCIDE](LICENSE-LUCIDE) apply to those icons. \`data/phosphor-2.1.1.json\` holds the names, categories and tags of Phosphor Icons 2.1.1, used only as a checklist and lookup table; none of its drawings are used. Its MIT notice is in [data/PHOSPHOR-LICENSE](data/PHOSPHOR-LICENSE).
+[MIT](LICENSE). \`data/phosphor-2.1.1.json\` holds the names, categories and tags of Phosphor Icons 2.1.1, used only as a checklist and lookup table; none of its drawings are used. Its MIT notice is in [data/PHOSPHOR-LICENSE](data/PHOSPHOR-LICENSE).
 `,
 );
 
