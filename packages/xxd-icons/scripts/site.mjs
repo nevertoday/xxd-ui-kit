@@ -256,8 +256,8 @@ function page(lang) {
   <div class="hero__text">
     <h1>${esc(t.h1[0])}<br>${esc(t.h1[1])}</h1>
     <p class="lead">${esc(t.lead)}</p>
-    <dl class="stats">${t.stats.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
   </div>
+  <dl class="stats">${t.stats.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
   <div class="hero__install">
     <div class="tabs" role="tablist" aria-label="${t.install}">${t.installTabs
       .map((x, i) => `<button type="button" role="tab" id="it-${i}" aria-controls="ip-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(x)}</button>`)
@@ -272,13 +272,15 @@ function page(lang) {
 </section>
 
 <div class="bar" role="search">
-  <label class="search">${svg("Search")}<input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${t.searchLabel}" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
-  <div class="bar__opts">
-    <label class="select"><span>${t.group}</span><select id="group"><option value="">${t.allGroups}</option>${ICON_GROUPS.map((g) => `<option value="${g.id}">${esc(lang === "en" ? g.en : g.zh)}</option>`).join("")}</select></label>
-    <div class="seg" role="radiogroup" aria-label="${t.size}" id="size"><span aria-hidden="true">${t.size}</span>${[16, 20, 24, 32]
-      .map((s) => `<button type="button" role="radio" data-v="${s}" aria-checked="${s === 24}" tabindex="${s === 24 ? 0 : -1}">${s}</button>`)
-      .join("")}</div>
-    <p class="count" id="count" aria-live="polite">${t.count.replace("{n}", fmt(lang, total))}</p>
+  <div class="bar__in">
+    <label class="search">${svg("Search")}<input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${t.searchLabel}" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+    <div class="bar__opts">
+      <label class="select"><span>${t.group}</span><select id="group"><option value="">${t.allGroups}</option>${ICON_GROUPS.map((g) => `<option value="${g.id}">${esc(lang === "en" ? g.en : g.zh)}</option>`).join("")}</select></label>
+      <div class="seg" role="radiogroup" aria-label="${t.size}" id="size"><span aria-hidden="true">${t.size}</span>${[16, 20, 24, 32]
+        .map((s) => `<button type="button" role="radio" data-v="${s}" aria-checked="${s === 24}" tabindex="${s === 24 ? 0 : -1}">${s}</button>`)
+        .join("")}</div>
+      <p class="count" id="count" aria-live="polite">${t.count.replace("{n}", fmt(lang, total))}</p>
+    </div>
   </div>
 </div>
 <noscript><p class="note">${t.nojs}</p></noscript>
@@ -333,20 +335,24 @@ function page(lang) {
 </div>
 
 <section class="about">
-  <div>
-    <h2>${t.rulesTitle}</h2>
-    <dl class="rules">${t.rules.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
-  </div>
-  <div>
-    <h2>${t.useTitle}</h2>
-    <dl class="rules">${t.useRows.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
+  <div class="about__in">
+    <div class="about__col">
+      <h2>${t.rulesTitle}</h2>
+      <dl class="rules">${t.rules.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
+    </div>
+    <div class="about__col">
+      <h2>${t.useTitle}</h2>
+      <dl class="rules">${t.useRows.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
+    </div>
   </div>
 </section>
 </main>
 
 <footer class="foot">
-  <p>${esc(t.license[0])} <a href="${KIT}">${esc(t.license[1])}</a>${lang === "en" ? "" : " "}${esc(t.license[2])}</p>
-  <p><a href="${REPO}">github.com/nevertoday/xxd-icons</a> · <a href="${REPO}/blob/main/PHOSPHOR.md">${lang === "en" ? "Phosphor lookup table" : "Phosphor 对照表"}</a> · <a href="${REPO}/blob/main/LICENSE">MIT</a></p>
+  <div class="foot__in">
+    <p>${esc(t.license[0])} <a href="${KIT}">${esc(t.license[1])}</a>${lang === "en" ? "" : " "}${esc(t.license[2])}</p>
+    <p><a href="${REPO}">github.com/nevertoday/xxd-icons</a> · <a href="${REPO}/blob/main/PHOSPHOR.md">${lang === "en" ? "Phosphor lookup table" : "Phosphor 对照表"}</a> · <a href="${REPO}/blob/main/LICENSE">MIT</a></p>
+  </div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="application/json" id="data">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>
