@@ -1,5 +1,5 @@
 /* xxd-icons 演示站。颜色、字号、直角照小小东 UI Kit 的令牌抄过来（这里是 MIT 仓库，不引用 Kit 的样式文件）。
-   版面按 12 / 8 / 4 栏栅格系统与 4px 基线刻度构建，所有区域共用同一套页框、页边、栏与栏间距变量（见 GRID-AUDIT.md）。 */
+   版面按 12 / 8 / 4 栏栅格系统与 4px 基线刻度构建，所有区域共用同一套页框、页边、栏与栏间距变量（检查报告在 xxd-ui-kit 仓库的 docs/maintainers/ICON-SITE-GRID.md）。 */
 :root {
   color-scheme: light;
   --bg: #fdfcfb;
@@ -66,8 +66,8 @@
   --icon-btn: 32px;
   --bar-h: calc(var(--control-h) + var(--inset-md-y) * 2 + 2px);
 
-  /* ── 图标模块格网（24 图标网格 × 4 = 96px 基准） ── */
-  --cell-min: 96px;
+  /* ── 图标模块格网：格子最窄 108，让 14 个字符的英文名（如 ArrowDownRight）放得下；手机 96 保证一排 3 个 ── */
+  --cell-min: 108px;
   --cell-h: 104px;
   --cell-scale: 0.75;
   --cell-gap: var(--gap-items);
@@ -352,7 +352,7 @@ kbd {
 .cell {
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--cell-gap);
-  min-width: 0; height: var(--cell-h); padding: var(--inset-sm) var(--gap-items);
+  min-width: 0; height: var(--cell-h); padding: var(--inset-sm) var(--gap-tight);
   border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
   background: var(--paper);
   color: var(--ink);
@@ -587,6 +587,7 @@ kbd {
     --control-h-sm: 44px;
     --icon-btn: 44px;
     --cell-h: 96px;
+    --cell-min: 96px;
     --bar-h: calc(var(--control-h) * 2 + 16px + var(--inset-sm-y) * 2 + var(--gap-items) * 2 + 2px);
   }
   .top { padding-block: var(--inset-md-y); }

@@ -1,4 +1,4 @@
-# xxd-icons 演示站栅格系统检查报告（GRID-AUDIT）
+# xxd-icons 演示站栅格系统检查报告
 
 > 检查基线：`icons-grid` 分支（切自 `main` `56567751`）
 > 检查对象：`packages/xxd-icons/site/style.css`、`packages/xxd-icons/site/app.js`、`packages/xxd-icons/scripts/site.mjs`（构建产物 `_site/index.html` 与 `_site/en/index.html`）
@@ -46,11 +46,13 @@
 
 ### 1.4 图标模块格网（Grid Fields）与控件尺子
 
-- **图标模块 `.cells`**：`--cell-min: 96px`（= 24px 图标网格 × 4），`--cell-h: 104px`（手机 `<= 640px` 为 `96px`，均为 8px/4px 整数倍）。
-  - 1440 / 1280 宽下（`.browse` 8 栏 = `813.33px`）：恰好排成 **8 列**（与 8 个版面栏 1:1 对应），每格约 `101.7 × 104px`（接近 1:1 正方形模块）。
-  - 1024 宽下（`.browse` 8 栏 = `642.67px`）：排成 **6 列**，每格约 `107.1 × 104px`（接近 1:1 正方形模块）。
-  - 768 宽下（`.browse` 8 栏 = `720px`）：排成 **7 列**，每格约 `102.9 × 104px`（接近 1:1 正方形模块）。
-  - 360 宽下（`.browse` 4 栏 = `328px`）：排成 **3 列**，每格约 `109.3 × 96px`（标签不挤断，触控区远大于 `44 × 44px`）。
+- **图标模块 `.cells`**：`--cell-min: 108px`（手机 `<= 640px` 为 `96px`），`--cell-h: 104px`（手机 `96px`），格子左右内边距 `--gap-tight`（4px）。格子的最小宽度由内容定：要放下 14 个字符的英文名（如 `ArrowDownRight`，等宽 12px 约 92px）。
+  - 1440 / 1280 宽下（`.browse` 8 栏 = `813.33px`）：排成 **7 列**，每格约 `116 × 104px`。
+  - 1024 宽下（`.browse` 8 栏 = `642.67px`）：排成 **5 列**，每格约 `128 × 104px`。
+  - 768 宽下（`.browse` 8 栏 = `720px`）：排成 **6 列**，每格约 `120 × 104px`。
+  - 360 宽下（`.browse` 4 栏 = `328px`）：排成 **3 列**，每格约 `109 × 96px`。
+  - 复核时改过：初版用 `--cell-min: 96px`（24 × 4）、左右内边距 8px，1280 下排成 8 列，但被截断的图标名从改前的 178 个涨到 303 个（1024 下 86 → 238）。图标名是这个站最常读的东西，模块宽度应该由它决定，而不是由 24 的倍数决定。改成上面的值后，截断数低于改前：1280 / 1440 下 86 个，1024 下 33 个，768 下 86 个，360 下 121 个（改前分别是 178、86、238、178）。
+
 - **控件高度尺子（`§12 / COMPONENT-JURY J1`）**：
   - 桌面端：`--control-h: 40px`（搜索条同行全部控件统一 40px）、`--control-h-sm: 32px`（面板次级操作、小标签页、代码复制）、`--control-h-xs: 24px`（画法标注 chip、只读标签）、`--icon-btn: 32px`。
   - 手机 `<= 640px` 与粗指针 `pointer: coarse`：`--control-h: 44px`、`--control-h-sm: 44px`、`--icon-btn: 44px`，所有交互控件不小于 `44px` 高。
@@ -76,7 +78,7 @@
 
 | # | 元素 | 改前实测 / 源码现状 | 应该是什么 | 依据原则 |
 |---|---|---|---|---|
-| 7 | `.cells` / `.cell` 图标格网模块与非 4px 内边距 | **【实测】** 1024px 下 5 列每格 `121.39 × 104px`（偏扁）；1280px 下 8 列 `107.88 × 104px`；`.cell` `padding: 16px 6px 10px`（`10px` 不在 4px 刻度上，`6px` 非图标文字间半档）；手机端又额外把 `--cell-gap` 改成 `6px`、给 `.cells--results .cell` 写 `padding-block: 8px` 打补丁。 | `--cell-min: 96px`（= 24×4），`--cell-h: 104px`（`<=640` 为 `96px`），`--cell-gap: 8px` 全端统一，`.cell` `padding: 12px 8px`。1280/1440 为 8 列（与 8 栏 1:1），1024 为 6 列（`107×104` 近正方形），768 为 7 列（`103×104`），360 为 3 列（`109×96`）。 | Müller-Brockmann 模块网格；`§6` 4px 间距刻度 |
+| 7 | `.cells` / `.cell` 图标格网模块与非 4px 内边距 | **【实测】** 1024px 下 5 列每格 `121.39 × 104px`（偏扁）；1280px 下 8 列 `107.88 × 104px`；`.cell` `padding: 16px 6px 10px`（`10px` 不在 4px 刻度上，`6px` 非图标文字间半档）；手机端又额外把 `--cell-gap` 改成 `6px`、给 `.cells--results .cell` 写 `padding-block: 8px` 打补丁。 | `--cell-min: 108px`（手机 `96px`），`--cell-h: 104px`（手机 `96px`），`--cell-gap: 8px` 全端统一，`.cell` `padding: 12px 4px`。1280/1440 为 7 列，1024 为 5 列，768 为 6 列，360 为 3 列（见 1.4 的复核说明）。 | Müller-Brockmann 模块网格；`§6` 4px 间距刻度 |
 | 8 | `.bar` 同行控件高度不一致 | **【实测】** 1024/1280/1440 桌面端同一行内：`.search` 高 **`44px`**，`.select select` 高 **`32px`**，`.seg button` 高 **`32px`**，高低错开 12px。 | 桌面端统一 `--control-h: 40px`，`.search`、`.select select`、`.seg button` 同行同高 `40px`；360px 及粗指针统一 `44px`。 | `§12`「同一行的东西一样高、在一条线上」；`COMPONENT-JURY J1` |
 
 ### C. 4px 基线网格与字号/行高配对（5 处）
@@ -123,10 +125,10 @@
 | 视口宽 | `scrollWidth`（中/英） | 第 1 线（左沿） | 第 7 线（hero 右 / stats#3 / bar 选项 / about 右） | 第 9 线（panel 左沿） | 右页边线（`#theme` 图标右沿） | 图标模块列 × 格尺寸 | 行高偏离 | 间距偏离（合法半档数） | 360px 最小控件高 |
 |---:|---:|---:|---:|---:|---:|---|---:|---:|---:|
 | `360` | `360 / 360` | `16` | 单栏 `16`（`.stats` #2/#4、`.seg` 落第 3 线 `188`） | 底部抽屉（内沿 `16`） | `344` | `3 列 × (109 × 96px)` | `0` | `0`（`2`：按钮图标字距 `6px`） | `44px`（主页面与抽屉均 `>= 44`） |
-| `768` | `768 / 768` | `24` | 单栏 `24`（`.stats` 4 项落 `24 / 208 / 392 / 576`） | 底部抽屉（内沿 `24`） | `744` | `7 列 × (102.7 × 104px)` | `0` | `0`（`3`：`6px` + `-6px`） | — |
-| `1024` | `1024 / 1024` | `24` | `524`（四处严丝合缝） | `690.66` | `1000` | `6 列 × (106.9 × 104px)` | `0` | `0`（`6`：`6px` + `-6px`） | — |
-| `1280` | `1280 / 1280` | `24` | `652`（四处严丝合缝） | `861.33` | `1256` | `8 列 × (101.5 × 104px)` | `0` | `0`（`6`：`6px` + `-6px`） | — |
-| `1440` | `1440 / 1440` | `104` | `732`（四处严丝合缝） | `941.33` | `1336` | `8 列 × (101.5 × 104px)` | `0` | `0`（`6`：`6px` + `-6px`） | — |
+| `768` | `768 / 768` | `24` | 单栏 `24`（`.stats` 4 项落 `24 / 208 / 392 / 576`） | 底部抽屉（内沿 `24`） | `744` | `6 列 × (120 × 104px)` | `0` | `0`（`3`：`6px` + `-6px`） | — |
+| `1024` | `1024 / 1024` | `24` | `524`（四处严丝合缝） | `690.66` | `1000` | `5 列 × (128 × 104px)` | `0` | `0`（`6`：`6px` + `-6px`） | — |
+| `1280` | `1280 / 1280` | `24` | `652`（四处严丝合缝） | `861.33` | `1256` | `7 列 × (116 × 104px)` | `0` | `0`（`6`：`6px` + `-6px`） | — |
+| `1440` | `1440 / 1440` | `104` | `732`（四处严丝合缝） | `941.33` | `1336` | `7 列 × (116 × 104px)` | `0` | `0`（`6`：`6px` + `-6px`） | — |
 
 > 注：所有合法半档均为前述两类：① 按钮及 `.swap` 内图标与文字间 `gap: 6px`（`--space-1-5`）；② 桌面/平板 `#theme` 与抽屉 `#p-close` 的 `margin-right: -6px`（D58 幽灵图标按钮按 20px 图标对齐页边，360px 下自动算成 `-12px` 落 4px 网格）。
 
@@ -157,39 +159,6 @@
 - `cd packages/xxd-icons && node --test 'test/*.test.mjs'`：通过（`22/22 pass, 0 fail`）。
 - `pnpm --filter @xxd/site test`：本 worktree 环境未跑通（原因：worktree 根目录 `node_modules` 为指向主仓库的符号链接，pnpm 报 `ERR_PNPM_UNSAFE_TASK_RUN_STATE_PATH`；直接 `cd packages/xxd-site && node --test 'test/*.test.mjs'` 则因 worktree 未构建 `@xxd/css` 产物报 `@xxd/css 还没构建：先跑 pnpm xxd:build`）。本次改动仅限 `packages/xxd-icons/site/` 与 `packages/xxd-icons/scripts/site.mjs`，不涉及 `@xxd/site` 或 `@xxd/css`。
 
-### 4.5 改前 / 改后截图路径（位于 `$TMPDIR/xxd-icons-grid-shots/`，未提交进仓库）
+### 4.5 截图
 
-**改前（`/Volumes/Base512/tmp/xxd-icons-grid-shots/before/`）**：
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/before/zh-360-light.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/before/zh-360-dark.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/before/zh-360-light-bottom.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/before/zh-360-light-sheet.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/before/zh-768-light.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/before/zh-768-dark.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/before/zh-1024-light.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/before/zh-1024-dark.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/before/zh-1280-light.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/before/zh-1280-dark.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/before/zh-1280-light-bottom.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/before/zh-1440-light.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/before/zh-1440-dark.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/before/en-360-light.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/before/en-1280-light.png`
-
-**改后（`/Volumes/Base512/tmp/xxd-icons-grid-shots/after/`）**：
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/zh-360-light.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/zh-360-dark.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/zh-360-light-bottom.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/zh-360-light-sheet.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/zh-768-light.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/zh-768-dark.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/zh-1024-light.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/zh-1024-dark.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/zh-1280-light.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/zh-1280-dark.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/zh-1280-light-bottom.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/zh-1440-light.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/zh-1440-dark.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/en-360-light.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/en-1024-light.png`
-- `/Volumes/Base512/tmp/xxd-icons-grid-shots/after/en-1280-light.png`
+改前 / 改后截图在临时目录里，没有提交进仓库：5 个宽度 × 亮暗两种主题，外加 360 宽的底部抽屉和页面底部。
