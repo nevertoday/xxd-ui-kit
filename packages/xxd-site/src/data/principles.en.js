@@ -31,7 +31,7 @@ export const principles = [
     id: "one-frame",
     title: "One box is one box",
     ref: "§4",
-    doMarkup: `<input class="xxd-input" aria-label="Example input" style="width:200px;border-color:color-mix(in srgb,var(--action) 70%,var(--line-strong))" value="Border darkens on focus">`,
+    doMarkup: `<input class="xxd-input" aria-label="Example input" style="width:200px;border-color:var(--ink)" value="Border darkens on focus">`,
     doText: "Darkening the border once on focus is enough.",
     dontMarkup: `<input class="xxd-input" aria-label="Example input" style="width:200px;border-color:var(--action);box-shadow:0 0 0 4px color-mix(in srgb,var(--action) 25%,transparent),inset 0 0 0 1px var(--action)" value="Glow + inner frame">`,
     dontText: "A glow outside and a frame inside: a box inside a box.",

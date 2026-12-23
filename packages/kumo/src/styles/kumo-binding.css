@@ -528,9 +528,9 @@
   }
   :is(input, textarea)[class*="ring-kumo-line"][class*="bg-kumo-control"]:focus,
   [data-kumo-component="Select"][data-kumo-part="trigger"][data-kumo-component]:focus {
-    /* 边 + 里面 1px，一共 2px（和原生一样，§9）；出错时是红的（下面的 aria-invalid） */
-    --tw-ring-shadow: 0 0 0 1px var(--tw-ring-color), inset 0 0 0 1px var(--tw-ring-color);
-    --tw-ring-color: var(--action, #111111);
+    /* 1px 墨线（和原生一样，§9）；出错又聚焦是 2px 红边（下面的 aria-invalid） */
+    --tw-ring-shadow: 0 0 0 1px var(--tw-ring-color);
+    --tw-ring-color: var(--ink, #111111);
   }
   /* 粗指针：能打字的框字号至少 16px（iOS 聚焦时不放大页面，TOUCH-REVIEW-PLAN D116） */
   @media (pointer: coarse) {
@@ -619,6 +619,10 @@
   [data-kumo-component="Select"][data-kumo-part="trigger"][data-kumo-component][aria-invalid="true"],
   [data-kumo-component="Checkbox"][data-kumo-component][aria-invalid="true"] {
     --tw-ring-color: var(--danger, #b42318) !important;
+  }
+  :is(input, textarea)[class*="ring-kumo-line"][class*="bg-kumo-control"]:is([aria-invalid="true"], [class*="ring-kumo-danger"]):focus,
+  [data-kumo-component="Select"][data-kumo-part="trigger"][data-kumo-component][aria-invalid="true"]:focus {
+    --tw-ring-shadow: 0 0 0 1px var(--tw-ring-color), inset 0 0 0 1px var(--tw-ring-color);
   }
   @media (forced-colors: active) {
     .col-span-full.text-kumo-danger.text-sm::before,

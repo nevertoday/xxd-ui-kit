@@ -101,12 +101,11 @@
     background: var(--wash);
   }
 
-  /* 聚焦：边变成 --action，里面再贴 1px，一共 2px（还是一个框，不往外加光圈）。1px 的变化在暗色主色下只差 1.4:1（ACCEPTANCE-REVIEW） */
+  /* 聚焦：边变成 1px 墨线，外面不加光圈，里面不加内框（§9）。用 --ink 不用 --action：主色和静止的边有的只差 1.03:1 */
   .xxd-input:focus,
   .xxd-textarea:focus,
   .xxd-select > select:focus {
-    border-color: var(--action);
-    box-shadow: inset 0 0 0 1px var(--action);
+    border-color: var(--ink);
     outline: none;
   }
 
@@ -235,8 +234,7 @@
 
   /* 裸下拉平时没有边：聚焦、出错时边要露出来（以前聚焦前后一模一样，WCAG 2.4.7） */
   .xxd-select[data-variant="bare"] > select:focus-visible {
-    border-color: var(--action);
-    box-shadow: inset 0 0 0 1px var(--action);
+    border-color: var(--ink);
   }
 
   .xxd-select[data-variant="bare"] > select[aria-invalid="true"] {
@@ -615,8 +613,7 @@
   }
 
   .xxd-taginput:focus-within {
-    border-color: var(--action);
-    box-shadow: inset 0 0 0 1px var(--action);
+    border-color: var(--ink);
   }
 
   /* 出错：标在框上或里面的输入框上都算（setFieldError 标在输入框上） */
