@@ -24,8 +24,7 @@
   }
 
   .xxd-input-group:focus-within {
-    border-color: var(--action);
-    box-shadow: inset 0 0 0 1px var(--action); /* 和输入框一样 2px */
+    border-color: var(--ink); /* 和输入框一样 1px 墨线 */
   }
 
   /* 出错：标在整组上或里面的输入框上都算（setFieldError 标在输入框上） */
@@ -256,8 +255,7 @@
 
   .xxd-picker__trigger[aria-expanded="true"],
   .xxd-picker__trigger:focus-visible {
-    border-color: var(--action);
-    box-shadow: inset 0 0 0 1px var(--action);
+    border-color: var(--ink);
     outline: none;
   }
 

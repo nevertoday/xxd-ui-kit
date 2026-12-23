@@ -35,7 +35,7 @@ export const principles = [
     id: "one-frame",
     title: "一个框只有一个框",
     ref: "§4",
-    doMarkup: `<input class="xxd-input" aria-label="示例输入框" style="width:200px;border-color:color-mix(in srgb,var(--action) 70%,var(--line-strong))" value="聚焦时边框变深">`,
+    doMarkup: `<input class="xxd-input" aria-label="示例输入框" style="width:200px;border-color:var(--ink)" value="聚焦时边框变深">`,
     doText: "聚焦时边框变深一次就够。",
     dontMarkup: `<input class="xxd-input" aria-label="示例输入框" style="width:200px;border-color:var(--action);box-shadow:0 0 0 4px color-mix(in srgb,var(--action) 25%,transparent),inset 0 0 0 1px var(--action)" value="外圈 + 内框">`,
     dontText: "外面一圈光、里面一层框：框里套框。",

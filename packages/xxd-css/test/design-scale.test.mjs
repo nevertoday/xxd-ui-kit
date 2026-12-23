@@ -206,7 +206,7 @@ describe("圆和线（SHAPE-LINE-PLAN）", () => {
       "--btn-bd", "--btn-bg-hover", "--btn-fg", // 按钮内部：边按变体取上面这些令牌
       "--action-fill", "--switch-on", "--danger-solid", // 实心的东西边和底同色（勾上的复选、开着的开关、主按钮）
       "--accent-solid-hover", // 两个主按钮之间的缝
-      "--ink", // 图上画的记号（前后对比的空心圈、热力格的当前格）、色块的选中环
+      "--ink", // 能打字的框和下拉聚焦的边、图上画的记号（前后对比的空心圈、热力格的当前格）、色块的选中环
       "--accent-border", // 只给正文引用的竖线（装饰）
       "--accent-border-strong", // 只给展示站「间距」页画的辅助线
       "--wash", // 小程序底部面板「取消」上面 8px 的隔带（不是线）
@@ -226,16 +226,17 @@ describe("圆和线（SHAPE-LINE-PLAN）", () => {
     expect(misuse).toEqual([]);
   });
 
-  it("控件的边：有边的按钮、输入框、下拉、选择器都是 --line-control，聚焦是 --action，出错是 --danger", () => {
+  it("控件的边：有边的按钮、输入框、下拉、选择器都是 --line-control，能打字的框和下拉聚焦是 --ink，其他控件的当前是 --action，出错是 --danger", () => {
     const btn = readFileSync(join(root, "src/css/button.css"), "utf8");
     expect(btn).toMatch(/--btn-bd: var\(--line-control\)/);
+    const field = /\.xxd-(input|textarea|select|taginput|input-group|picker__trigger)\b|:where\(input:not/;
     const bad = [];
     for (const [f, sel, prop, value] of decls()) {
       if (!/^(border(-color)?|outline)$/.test(prop) || /sr-only/.test(sel)) continue;
       // 出错又聚焦：边还是出错色（状态优先级：出错 > 聚焦）
       // 高对比度里只能用系统色（Highlight / CanvasText）
       if (f === "forced-colors.css" && /^(Highlight|CanvasText)$|solid (Highlight|CanvasText)$/.test(value)) continue;
-      if (/:focus|focus-within|aria-expanded="true"/.test(sel) && /border|outline/.test(prop) && !/--action\b|none|-1px|currentColor|--focus-color/.test(value) && !(/aria-invalid="true"/.test(sel) && /--danger\)/.test(value))) bad.push(`${f} ${sel} ${prop}: ${value}`);
+      if (/:focus|focus-within|aria-expanded="true"/.test(sel) && /border|outline/.test(prop) && !(field.test(sel) ? /--ink\b|none/ : /--action\b|none|-1px|currentColor|--focus-color/).test(value) && !(/aria-invalid="true"/.test(sel) && /--danger\)/.test(value))) bad.push(`${f} ${sel} ${prop}: ${value}`);
       if (/aria-invalid="true"/.test(sel) && !/--danger\)/.test(value)) bad.push(`${f} ${sel} ${prop}: ${value}`);
     }
     expect(bad).toEqual([]);

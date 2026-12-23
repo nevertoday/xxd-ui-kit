@@ -61,7 +61,7 @@
      焦点环。会员站管理员工作区的搜索框就是被外扩 3px 的环套成了「黑框套灰框」，还比旁边的按钮
      高出一截。没加 .xxd-input 的原生输入框也走这条：1px 线压在它自己的边框上，不占位置。 */
   :where(.xxd-page, [class*="xxd-"]) :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea, select, [contenteditable]):focus-visible {
-    outline: 1px solid var(--action);
+    outline: 1px solid var(--ink);
     outline-offset: -1px;
   }
 

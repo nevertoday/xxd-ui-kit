@@ -298,9 +298,39 @@ describe("能打字的框一个框只有一个框（§4）", () => {
     }
     expect(bad).toEqual([]);
   });
+  it("聚焦只有一条 1px 墨线：边是 --ink，里面不加内框；出错又聚焦还是 2px 红边（§9）", () => {
+    // [聚焦的选择器, 出错又聚焦的选择器]
+    const boxes = [
+      [".xxd-input:focus", '.xxd-input[aria-invalid="true"]:focus'],
+      [".xxd-textarea:focus", '.xxd-textarea[aria-invalid="true"]:focus'],
+      [".xxd-select > select:focus", '.xxd-select > select[aria-invalid="true"]:focus'],
+      ['.xxd-select[data-variant="bare"] > select:focus-visible', '.xxd-select[data-variant="bare"] > select[aria-invalid="true"]:focus-visible'],
+      [".xxd-taginput:focus-within", '.xxd-taginput:is([aria-invalid="true"], :has(> input[aria-invalid="true"])):focus-within'],
+      [".xxd-input-group:focus-within", '.xxd-input-group:is([aria-invalid="true"], :has(> input[aria-invalid="true"])):focus-within'],
+      [".xxd-picker__trigger:focus-visible", '.xxd-picker__trigger[aria-invalid="true"]:is([aria-expanded="true"], :focus-visible)'],
+    ];
+    // 括号可以套两层（:is(…, :has(> input[…]))），只在最外层的逗号处分开
+    const split = (selector) => {
+      const out = [""];
+      let depth = 0;
+      for (const c of selector.replace(/\s+/g, " ")) {
+        if (c === "(") depth += 1;
+        if (c === ")") depth -= 1;
+        if (c === "," && !depth) out.push("");
+        else out[out.length - 1] += c;
+      }
+      return out.map((s) => s.trim());
+    };
+    const decl = (selector) => Object.fromEntries(all.filter((r) => /^form(-plus)?\.css$/.test(r.file) && split(r.selector).includes(selector)).flatMap((r) => r.decls));
+    for (const [focus, invalid] of boxes) {
+      expect(decl(focus)["border-color"], focus).toBe("var(--ink)");
+      expect(decl(focus)["box-shadow"] ?? "none", focus).toBe("none");
+      expect(decl(invalid)["box-shadow"], invalid).toBe("inset 0 0 0 1px var(--danger)");
+    }
+  });
   it("通用焦点环之后，原生文本框改成压在自己边框上的 1px 线", () => {
     const base = all.find((r) => r.file === "base.css" && /:where\(input:not\(/.test(r.selector) && /:focus-visible$/.test(r.selector));
-    expect(Object.fromEntries(base?.decls ?? [])).toMatchObject({ outline: "1px solid var(--action)", "outline-offset": "-1px" });
+    expect(Object.fromEntries(base?.decls ?? [])).toMatchObject({ outline: "1px solid var(--ink)", "outline-offset": "-1px" });
   });
 });
 
